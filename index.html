@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--ac:#0b6e4f;--ac2:#0f8a64;--bg:#f3f6f5;--bd:#dbe3e0;--mu:#5b6b66;--r:#b42318}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#1b2420;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px 18px}
+.brand small{display:block;font-size:.7rem;letter-spacing:.06em;opacity:.85}.brand b{font-size:1rem}
+nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.mi{position:relative}
+.mi>button{background:none;border:0;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.mi>button:hover,.mi>button.on{background:rgba(255,255,255,.2)}
+.sub{display:none;position:absolute;top:100%;left:0;background:#fff;border:1px solid var(--bd);border-radius:10px;min-width:180px;box-shadow:0 8px 20px rgba(0,0,0,.15);z-index:20;padding:4px}
+.mi:hover .sub,.mi:focus-within .sub{display:block}
+.sub button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 12px;color:#1b2420;cursor:pointer;border-radius:6px;font:inherit}
+.sub button:hover{background:#e6f3ee}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+.hero{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:24px;margin-bottom:14px;border-left:6px solid var(--ac)}
+.hero small{color:var(--mu);letter-spacing:.06em}.hero h1{margin:4px 0 10px;font-size:1.5rem;color:var(--ac)}.hero p{margin:0;color:#334}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.hd{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px}
+h2{font-size:1.1rem;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px}.kpi b{display:block;font-size:1.7rem;color:var(--ac)}.kpi span{color:var(--mu);font-size:.85rem}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+.btn.g{background:transparent;color:inherit;border:1px solid var(--bd)}.top .btn.g{border-color:rgba(255,255,255,.6);color:#fff}
+.btn.s{padding:3px 9px;font-size:.8rem}.btn.d{background:var(--r)}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:640px}
+th,td{border-bottom:1px solid var(--bd);padding:7px;text-align:left;vertical-align:top}th{color:var(--mu);font-weight:600;background:#f7faf9}
+td input.q{width:72px;padding:4px 6px}
+input,select,textarea{font:inherit;border:1px solid var(--bd);border-radius:8px;padding:7px 9px;width:100%;background:#fff}
+label{display:block;font-size:.8rem;color:var(--mu);margin:8px 0 3px}
+.bar{height:10px;background:#e3eae7;border-radius:6px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--ac)}
+.tag{padding:2px 9px;border-radius:999px;font-size:.75rem;white-space:nowrap}
+.sb{background:#dcfce7;color:#166534}.ba{background:#dbeafe;color:#1e40af}.cu{background:#fef3c7;color:#92400e}.ku{background:#fee2e2;color:#991b1b}.nn{background:#eceff1;color:#455a64}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+#modal.on{display:flex}.box{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1b2420;color:#fff;padding:9px 16px;border-radius:10px;display:none;z-index:60}
+.mu{color:var(--mu);font-size:.85rem}footer{text-align:center;color:var(--mu);font-size:.8rem;padding:18px}
+.lhe h3{margin:0 0 4px;font-size:1rem}.lhe .l{font-size:.78rem;color:var(--mu);margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><small>PEMERINTAH KABUPATEN BREBES</small><b>BADAN PENDAPATAN DAERAH</b></div>
+  <nav id="nav"></nav>
+  <button class="btn g s" id="adm" onclick="adminBtn()">Masuk Admin</button>
+</header>
+<div class="wrap" id="main"><p class="mu">Memuat data…</p></div>
+<footer>E-SAKIP Bapenda Kabupaten Brebes</footer>
+<div id="modal"><div class="box" id="box"></div></div>
+<div id="toast"></div>
+
+<script>
+var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe'];
+var D = {}, ADMIN = false, PIN = '', VIEW = { t: 'home' }, TH = new Date().getFullYear(), DEL = null, MI = 0;
+
+var MENU = [
+  { t: 'Beranda', v: { t: 'home' } },
+  { t: 'Perencanaan Kinerja', sub: ['Renstra', 'IKU', 'Cascading', 'Pohon Kinerja', 'PK'].map(function (x) { return { t: x, v: { t: 'dok', k: 'dokumen', f: 'kategori', val: x } }; }) },
+  { t: 'Pengukuran Kinerja', v: { t: 'cap' } },
+  { t: 'Laporan Kinerja', sub: ['LKjIP', 'Renaksi', 'Monev Renaksi'].map(function (x) { return { t: x, v: { t: 'dok', k: 'laporan', f: 'jenis', val: x } }; }) },
+  { t: 'Evaluasi Akuntabilitas Kinerja Internal', v: { t: 'lhe' } }
+];
+
+var FORM = {
+  dokumen: [['kategori', 'Kategori', 'select', ['Renstra', 'IKU', 'Cascading', 'Pohon Kinerja', 'PK']], ['tahun', 'Tahun', 'number'], ['judul', 'Judul dokumen', 'text'], ['url', 'Tautan dokumen (Google Drive, akses “siapa saja yang memiliki link”)', 'url']],
+  laporan: [['jenis', 'Jenis', 'select', ['LKjIP', 'Renaksi', 'Monev Renaksi']], ['tahun', 'Tahun', 'number'], ['periode', 'Periode (mis. Tahunan, TW I)', 'text'], ['judul', 'Judul dokumen', 'text'], ['url', 'Tautan dokumen', 'url']],
+  capaian: [['tahun', 'Tahun', 'number'], ['level', 'Level', 'select', ['Kepala OPD', 'Bidang', 'Subbag']], ['unit', 'Unit kerja / jabatan', 'text'], ['indikator', 'Indikator kinerja', 'text'], ['satuan', 'Satuan', 'text'], ['target', 'Target tahunan', 'number'], ['tw1', 'Realisasi TW I', 'number'], ['tw2', 'Realisasi TW II', 'number'], ['tw3', 'Realisasi TW III', 'number'], ['tw4', 'Realisasi TW IV', 'number'], ['keterangan', 'Keterangan', 'text']],
+  lhe: [['tahun', 'Tahun', 'number'], ['nomor', 'Nomor / judul LHE', 'text'], ['temuan', 'Temuan / kelemahan', 'area'], ['rekomendasi', 'Rekomendasi', 'area'], ['tindak_lanjut', 'Tindak lanjut', 'area'], ['progres', 'Progres (%)', 'number'], ['status', 'Status', 'select', ['Belum dimulai', 'Dalam proses', 'Selesai']], ['pj', 'Penanggung jawab', 'text'], ['url', 'Tautan bukti dukung', 'url']]
+};
+
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function su(u) { return /^https?:\/\//i.test(u) ? u : ''; }
+function fmt(n) { return (n === null || n === undefined || n === '') ? '–' : (Math.round(Number(n) * 10) / 10).toLocaleString('id-ID'); }
+function toast(m, err) { var t = $('toast'); t.textContent = m; t.style.background = err ? '#b42318' : '#1b2420'; t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 3200); }
+// Isi dengan URL web app Apps Script (berakhiran /exec) jika halaman ini dihosting di luar Apps Script.
+// Jika dipasang di dalam Apps Script, biarkan kosong.
+var API_URL = 'https://script.google.com/macros/s/AKfycbwHQCbO-2OoBhoX789LdU-DtLjX92rTHA6E6ci-m4fXWWQPoiYjJ7skk0DXEBOhJ6M/exec';
+function call(fn, args, ok) {
+  var bad = function (e) { toast(e.message || String(e), 1); };
+  if (API_URL) {
+    fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), credentials: 'omit' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j.ok) ok(j.data); else bad(new Error(j.error)); })
+      .catch(bad);
+    return;
+  }
+  var r = google.script.run.withSuccessHandler(ok).withFailureHandler(bad);
+  r[fn].apply(r, args);
+}
+function loadAll() {
+  var n = KEYS.length;
+  KEYS.forEach(function (k) { call('apiList', [k], function (v) { D[k] = v; if (--n === 0) draw(); }); });
+}
+function reload(k) { call('apiList', [k], function (v) { D[k] = v; draw(); }); }
+
+/* ---------- navigasi ---------- */
+function navHtml() {
+  return MENU.map(function (m, i) {
+    if (m.sub) {
+      return '<div class="mi"><button class="' + (MI === i ? 'on' : '') + '">' + m.t + ' ▾</button><div class="sub">' +
+        m.sub.map(function (s, j) { return '<button onclick="go(' + i + ',' + j + ')">' + s.t + '</button>'; }).join('') + '</div></div>';
+    }
+    return '<div class="mi"><button class="' + (MI === i ? 'on' : '') + '" onclick="go(' + i + ')">' + m.t + '</button></div>';
+  }).join('');
+}
+function go(i, j) { MI = i; VIEW = j === undefined ? MENU[i].v : MENU[i].sub[j].v; DEL = null; draw(); window.scrollTo(0, 0); }
+
+function draw() {
+  $('nav').innerHTML = navHtml();
+  $('adm').textContent = ADMIN ? 'Keluar Admin' : 'Masuk Admin';
+  var v = VIEW.t;
+  $('main').innerHTML = v === 'home' ? vHome() : v === 'dok' ? vDok() : v === 'cap' ? vCap() : vLhe();
+}
+
+/* ---------- Beranda ---------- */
+function vHome() {
+  var cp = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH && r.level === 'Kepala OPD'; });
+  var pc = cp.map(capP).filter(function (x) { return x !== null; });
+  var avg = pc.length ? pc.reduce(function (a, b) { return a + b; }, 0) / pc.length : null;
+  var lh = D.lhe || [], pr = lh.length ? lh.reduce(function (a, r) { return a + (Number(r.progres) || 0); }, 0) / lh.length : null;
+  return '<div class="hero"><small>PEMERINTAH KABUPATEN BREBES</small><h1>BADAN PENDAPATAN DAERAH</h1>' +
+    '<p>ESAKIP Bapenda Kabupaten Brebes merupakan media informasi untuk memantau dan menyajikan data kinerja instansi Pemerintah Kabupaten Brebes secara terintegrasi, transparan, dan informatif. Sistem ini digunakan untuk menilai dan memastikan bahwa perencanaan, pelaksanaan, pengukuran, pelaporan serta evaluasi kinerja pemerintah daerah berjalan secara efektif, terukur, dan berorientasi pada hasil untuk mewujudkan Bapenda yang lebih akuntabel.</p></div>' +
+    '<div class="grid">' +
+    '<div class="kpi"><b>' + (D.dokumen || []).length + '</b><span>Dokumen perencanaan kinerja</span></div>' +
+    '<div class="kpi"><b>' + fmt(avg) + (avg === null ? '' : '%') + '</b><span>Rata-rata capaian Kepala OPD ' + TH + '</span></div>' +
+    '<div class="kpi"><b>' + (D.laporan || []).length + '</b><span>Dokumen laporan kinerja</span></div>' +
+    '<div class="kpi"><b>' + fmt(pr) + (pr === null ? '' : '%') + '</b><span>Rata-rata progres tindak lanjut LHE</span></div></div>';
+}
+
+/* ---------- Dokumen (Perencanaan & Laporan) ---------- */
+function actBtns(k, id) {
+  if (!ADMIN) return '';
+  return '<button class="btn g s" onclick="openForm(\'' + k + '\',\'' + id + '\')">Ubah</button> ' +
+    (DEL === id ? '<button class="btn d s" onclick="del(\'' + k + '\',\'' + id + '\')">Yakin hapus?</button>' : '<button class="btn g s" onclick="DEL=\'' + id + '\';draw()">Hapus</button>');
+}
+function vDok() {
+  var v = VIEW, L = (D[v.k] || []).filter(function (r) { return r[v.f] === v.val; }).sort(function (a, b) { return b.tahun - a.tahun; });
+  var h = '<div class="card"><div class="hd"><h2>' + esc(v.val) + '</h2>' + (ADMIN ? '<button class="btn" onclick="openForm(\'' + v.k + '\')">+ Tambah dokumen</button>' : '') + '</div><div class="tw"><table><tr><th>Tahun</th>' + (v.k === 'laporan' ? '<th>Periode</th>' : '') + '<th>Judul</th><th>Dokumen</th><th>Diperbarui</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
+  L.forEach(function (r) {
+    h += '<tr><td>' + esc(r.tahun) + '</td>' + (v.k === 'laporan' ? '<td>' + esc(r.periode) + '</td>' : '') + '<td>' + esc(r.judul) + '</td><td>' + (su(r.url) ? '<a href="' + esc(su(r.url)) + '" target="_blank" rel="noopener">Buka dokumen</a>' : '–') + '</td><td class="mu">' + esc(r.diperbarui) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns(v.k, r.id) + '</td>' : '') + '</tr>';
+  });
+  if (!L.length) h += '<tr><td colspan="6" class="mu">Belum ada dokumen.</td></tr>';
+  return h + '</table></div></div>';
+}
+
+/* ---------- Pengukuran Kinerja ---------- */
+function capLast(r) { for (var i = 4; i >= 1; i--) { var x = r['tw' + i]; if (x !== '' && x !== null && x !== undefined) return Number(x); } return null; }
+function capP(r) { var x = capLast(r); return (x === null || !Number(r.target)) ? null : x / Number(r.target) * 100; }
+function kat(p) { return p === null ? ['Belum ada data', 'nn'] : p >= 90 ? ['Sangat baik', 'sb'] : p >= 75 ? ['Baik', 'ba'] : p >= 60 ? ['Cukup', 'cu'] : ['Kurang', 'ku']; }
+function yearSel() {
+  var ys = {}; ys[new Date().getFullYear()] = 1; ys[TH] = 1;
+  (D.capaian || []).forEach(function (r) { ys[r.tahun] = 1; });
+  return '<select style="width:100px" onchange="TH=Number(this.value);draw()">' + Object.keys(ys).sort().map(function (y) { return '<option' + (Number(y) === TH ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
+}
+function vCap() {
+  var order = { 'Kepala OPD': 1, 'Bidang': 2, 'Subbag': 3 };
+  var L = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH; }).sort(function (a, b) { return (order[a.level] || 9) - (order[b.level] || 9) || String(a.unit).localeCompare(String(b.unit)); });
+  var h = '<div class="card"><div class="hd"><h2>Capaian Perjanjian Kinerja ' + TH + '</h2><div style="display:flex;gap:8px;align-items:center">' + yearSel() + (ADMIN ? '<button class="btn" onclick="openForm(\'capaian\')">+ Tambah indikator</button>' : '') + '</div></div>' +
+    '<p class="mu">Realisasi diisi kumulatif sampai akhir triwulan. Capaian dihitung dari triwulan terakhir yang terisi terhadap target tahunan.' + (ADMIN ? ' Isian TW dapat diubah langsung pada tabel.' : '') + '</p><div class="tw"><table><tr><th>Level / Unit</th><th>Indikator</th><th>Satuan</th><th>Target</th><th>TW I</th><th>TW II</th><th>TW III</th><th>TW IV</th><th>Capaian</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
+  var last = '';
+  L.forEach(function (r) {
+    var p = capP(r), k = kat(p);
+    h += '<tr><td><b>' + esc(r.level) + '</b><br><span class="mu">' + esc(r.unit) + '</span></td><td>' + esc(r.indikator) + (r.keterangan ? '<div class="mu">' + esc(r.keterangan) + '</div>' : '') + '</td><td>' + esc(r.satuan) + '</td><td>' + fmt(r.target) + '</td>';
+    for (var i = 1; i <= 4; i++) {
+      h += '<td>' + (ADMIN ? '<input class="q" type="number" step="any" value="' + esc(r['tw' + i]) + '" onchange="setTw(\'' + r.id + '\',' + i + ',this.value)">' : fmt(r['tw' + i])) + '</td>';
+    }
+    h += '<td><b>' + fmt(p) + (p === null ? '' : '%') + '</b><br><span class="tag ' + k[1] + '">' + k[0] + '</span></td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('capaian', r.id) + '</td>' : '') + '</tr>';
+  });
+  if (!L.length) h += '<tr><td colspan="10" class="mu">Belum ada indikator untuk tahun ini.</td></tr>';
+  return h + '</table></div></div>';
+}
+function setTw(id, i, val) {
+  var r = D.capaian.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  var row = JSON.parse(JSON.stringify(r)); row['tw' + i] = val === '' ? '' : Number(val);
+  call('apiSave', ['capaian', row, PIN], function () { toast('Capaian tersimpan'); reload('capaian'); });
+}
+
+/* ---------- Evaluasi (LHE) ---------- */
+function vLhe() {
+  var L = (D.lhe || []).slice().sort(function (a, b) { return b.tahun - a.tahun; });
+  var h = '<div class="card"><div class="hd"><h2>Evaluasi Akuntabilitas Kinerja Internal (LHE)</h2>' + (ADMIN ? '<button class="btn" onclick="openForm(\'lhe\')">+ Tambah LHE</button>' : '') + '</div><p class="mu">Daftar hasil evaluasi beserta tindak lanjut dan progresnya.</p></div>';
+  L.forEach(function (r) {
+    var p = Math.max(0, Math.min(100, Number(r.progres) || 0)), st = r.status === 'Selesai' ? 'sb' : r.status === 'Dalam proses' ? 'cu' : 'nn';
+    h += '<div class="card lhe"><div class="hd"><h3>' + esc(r.tahun) + ' · ' + esc(r.nomor) + '</h3><span class="tag ' + st + '">' + esc(r.status || 'Belum dimulai') + '</span></div>' +
+      '<div class="l">TEMUAN</div>' + esc(r.temuan) + '<div class="l">REKOMENDASI</div>' + esc(r.rekomendasi) + '<div class="l">TINDAK LANJUT</div>' + (esc(r.tindak_lanjut) || '–') +
+      '<div class="l">PROGRES · ' + p + '%</div><div class="bar"><i style="width:' + p + '%"></i></div>' +
+      '<div class="l">PENANGGUNG JAWAB: ' + esc(r.pj || '–') + (su(r.url) ? ' · <a href="' + esc(su(r.url)) + '" target="_blank" rel="noopener">Bukti dukung</a>' : '') + '</div>' +
+      (ADMIN ? '<div style="margin-top:10px">' + actBtns('lhe', r.id) + '</div>' : '') + '</div>';
+  });
+  if (!L.length) h += '<div class="card mu">Belum ada data LHE.</div>';
+  return h;
+}
+
+/* ---------- Form & admin ---------- */
+function openForm(k, id) {
+  var row = id ? D[k].filter(function (x) { return x.id === id; })[0] : {};
+  if (!id) { row.tahun = TH; if (k === VIEW.k) row[VIEW.f] = VIEW.val; if (k === 'capaian') row.level = 'Kepala OPD'; if (k === 'lhe') row.status = 'Belum dimulai'; }
+  var h = '<h2>' + (id ? 'Ubah' : 'Tambah') + ' data</h2>';
+  FORM[k].forEach(function (f) {
+    var val = row[f[0]] === undefined ? '' : row[f[0]];
+    h += '<label>' + f[1] + '</label>';
+    if (f[2] === 'select') h += '<select id="f_' + f[0] + '">' + f[3].map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
+    else if (f[2] === 'area') h += '<textarea id="f_' + f[0] + '" rows="3">' + esc(val) + '</textarea>';
+    else h += '<input id="f_' + f[0] + '" type="' + (f[2] === 'number' ? 'number' : 'text') + '" step="any" value="' + esc(val) + '">';
+  });
+  h += '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="saveForm(\'' + k + '\',\'' + (id || '') + '\')">Simpan</button><button class="btn g" onclick="closeM()">Batal</button></div>';
+  $('box').innerHTML = h; $('modal').className = 'on';
+}
+function saveForm(k, id) {
+  var row = {}; if (id) row.id = id;
+  FORM[k].forEach(function (f) { var v = $('f_' + f[0]).value.trim(); row[f[0]] = (f[2] === 'number' && v !== '') ? Number(v) : v; });
+  call('apiSave', [k, row, PIN], function () { closeM(); toast('Tersimpan'); reload(k); });
+}
+function del(k, id) { call('apiDelete', [k, id, PIN], function () { DEL = null; toast('Dihapus'); reload(k); }); }
+function closeM() { $('modal').className = ''; }
+function adminBtn() {
+  if (ADMIN) { ADMIN = false; PIN = ''; draw(); return; }
+  $('box').innerHTML = '<h2>Masuk Admin</h2><label>PIN admin</label><input id="pin" type="password" onkeydown="if(event.key===\'Enter\')doLogin()"><div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="doLogin()">Masuk</button><button class="btn g" onclick="closeM()">Batal</button></div>';
+  $('modal').className = 'on'; setTimeout(function () { $('pin').focus(); }, 50);
+}
+function doLogin() {
+  var p = $('pin').value;
+  call('apiLogin', [p], function () { ADMIN = true; PIN = p; closeM(); toast('Mode admin aktif'); draw(); });
+}
+loadAll();
+</script>
+</body>
+</html>
