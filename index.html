@@ -85,6 +85,16 @@ footer{background:#00296b;color:#fff;font-weight:700;text-align:center;padding:1
 #modal.on{display:flex}.box{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:540px;max-height:90vh;overflow:auto}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1b2420;color:#fff;padding:9px 16px;border-radius:10px;display:none;z-index:70}
 @media(max-width:820px){.hi{grid-template-columns:1fr}.badge{margin:0}.st{grid-template-columns:repeat(2,1fr)}.hero h1 b{font-size:2rem}}
+/* revisi */
+.st>div{text-align:center;color:#ffe29a;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.st b{color:#fff;font-size:1.8rem;font-weight:800;margin-bottom:4px;text-shadow:0 1px 6px rgba(0,0,0,.55);background:none}
+.badge{margin:0 auto}
+.brb{display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0;font-size:inherit;letter-spacing:0}
+.brb img{height:92px;margin:0}
+.brt{text-align:left;font-size:2.3rem;line-height:1.05;font-weight:800;letter-spacing:.02em}
+.brt span{display:block;font-weight:400}.brt i{font-weight:800;color:#fff;font-size:2.6rem}
+.yp{font-size:.78rem;color:#3a2a00;margin:0;white-space:nowrap;gap:8px;padding:6px 12px 6px 18px}
+.yp select{width:auto;border:0;background:transparent;font:800 1.05rem "Open Sans";color:#111;padding:0;outline:0}
 </style>
 </head>
 <body>
@@ -164,7 +174,7 @@ function draw() {
 function fx() {
   var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
   document.querySelectorAll('.rv').forEach(function (el) { io.observe(el); });
-  document.querySelectorAll('.cu').forEach(function (el) {
+  document.querySelectorAll('.cnt').forEach(function (el) {
     var v = parseFloat(el.dataset.v), s = el.dataset.s || '', d = v % 1 ? 1 : 0, t0 = null;
     (function st(t) { t0 = t0 || t; var p = Math.min(1, (t - t0) / 1100); el.textContent = (v * p).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }) + s; if (p < 1) requestAnimationFrame(st); })(performance.now());
   });
@@ -186,13 +196,13 @@ function vHome() {
   var kp = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH && (r.level === 'Kepala Bapenda' || r.level === 'Kepala OPD'); }).map(capP).filter(function (x) { return x !== null; });
   var avg = kp.length ? kp.reduce(function (a, b) { return a + b; }, 0) / kp.length : null;
   var lh = D.lhe || [], pr = lh.length ? lh.reduce(function (a, r) { return a + (Number(r.progres) || 0); }, 0) / lh.length : null;
-  function st(v, s, t) { return '<div><b' + (v === null ? '>–' : ' class="cu" data-v="' + v + '" data-s="' + s + '">0') + '</b>' + t + '</div>'; }
+  function st(v, s, t) { return '<div><b' + (v === null ? '>–' : ' class="cnt" data-v="' + v + '" data-s="' + s + '">0') + '</b>' + t + '</div>'; }
   function fc(c, i, t, d, a, l) { return '<div class="fc rv" style="transition-delay:' + c * 0.12 + 's"><div class="ic" style="background:' + i[1] + '">' + i[0] + '</div><h4>' + t + '</h4><p>' + d + '</p><a onclick="' + a + '">' + l + ' →</a></div>'; }
   return '<section class="hero"><div class="hi"><div class="rv"><h1>Selamat Datang di<b>B-SMART</b></h1><h3>Bapenda SAKIP Management and Accountability Reporting Tool</h3>' +
     '<p>Platform digital terintegrasi untuk implementasi <b>SAKIP</b> di lingkungan Bapenda Kabupaten Brebes</p><ul><li>Perencanaan Kinerja</li><li>Pengukuran Kinerja</li><li>Pelaporan dan Monitoring Kinerja</li><li>Evaluasi Akuntabilitas Internal</li></ul>' +
     '<div class="qt">“One Platform, Integrated Performance, Strong Accountability.”</div></div>' +
     '<div class="rv" style="transition-delay:.2s"><div class="badge float"><div class="bb">PREDIKAT<b>' + esc(HASIL.predikat) + '</b></div><small><b>HASIL EVALUASI AKIP INTERNAL ' + esc(HASIL.tahun) + '</b><br>Bapenda Brebes meraih Predikat ' + esc(HASIL.predikat) + ' nilai ' + esc(HASIL.nilai) + '</small></div>' +
-    '<div class="brb float" style="animation-delay:-2s"><img src="brebes.png" alt="" onerror="this.style.display=\'none\'">BREBES BERES<i>!</i></div>' +
+    '<div class="brb float" style="animation-delay:-2s"><img src="brebes.png" alt="" onerror="this.style.display=\'none\'"><div class="brt">BREBES<span>BERES<i>!</i></span></div></div>' +
     '<div class="st">' + st((D.dokumen || []).length, '', 'Jumlah Dokumen Perencanaan Kinerja') + st(avg, '%', 'Rata-Rata Capaian IKU Kepala Bapenda') + st((D.laporan || []).length, '', 'Jumlah Dokumen Monev dan Laporan Kinerja') + st(pr, '%', 'Progres Tindak Lanjut LHE AKIP') + '</div></div></div></section>' +
     '<section class="fit"><small>✩ FITUR UTAMA</small><h2 class="rv">Komponen Utama E-SAKIP</h2><p class="rv">SAKIP (Sistem Akuntabilitas Kinerja Instansi Pemerintah) terdiri dari lima komponen utama, yaitu perencanaan kinerja, pengukuran kinerja dan capaian kinerja, pelaporan kinerja, serta evaluasi kinerja.</p><div class="fg">' +
     fc(0, ['📄', '#dbe7f7'], 'Perencanaan Kinerja', 'Dokumen Renstra, Renja, Perjanjian Kinerja, dll.', "go('plan')", 'Lihat Perencanaan') +
