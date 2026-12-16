@@ -176,6 +176,16 @@ footer{background:#00296b;color:#fff;font-weight:700;text-align:center;padding:1
 .tbv{height:50px;display:flex;align-items:flex-end;background:#f1f4fa;border-radius:6px;overflow:hidden}.tbv i{display:block;width:100%;border-radius:6px 6px 0 0;animation:growy 1s ease-out both}
 .tws small{font-size:.66rem;color:var(--mu);font-weight:700}.lb{border-top:1px dashed #dde3ee;padding-top:12px}
 @media(max-width:700px){.sm{grid-template-columns:1fr}.hr{grid-template-columns:110px 1fr 56px}.lcg{grid-template-columns:1fr}}
+/* ===== generator perjanjian kinerja ===== */
+.pkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.pkf h2{margin:0 0 6px;font-size:1.05rem;color:var(--navy)}.pkf table{min-width:640px}.pkf td input{width:100%}.pkf td{border:0;padding:4px}
+.paper{background:#fff;max-width:830px;margin:0 auto;padding:48px 56px;box-shadow:0 10px 30px rgba(2,18,58,.25);font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.5;color:#000}
+.paper table.pt{border-collapse:collapse;width:100%;min-width:0}
+.paper table.pt th,.paper table.pt td{border:1px solid #000;padding:5px 8px;vertical-align:top;font-size:11pt;text-transform:none;letter-spacing:0;color:#000}
+.paper table.pt th{text-align:center;background:#eee;font-weight:bold}
+.paper table.pl,.paper table.pl td{border:0;min-width:0;padding:1px 4px;font-size:12pt;border-bottom:0}
+@media print{header,footer,.noprint,#toast,#modal{display:none!important}body:before,body:after{display:none}body{background:#fff}.wrap{padding:0;max-width:none}.paper{box-shadow:none;padding:0;max-width:none}}
+@media(max-width:700px){.paper{padding:22px 16px;font-size:11pt}}
 </style>
 </head>
 <body>
@@ -193,11 +203,11 @@ footer{background:#00296b;color:#fff;font-weight:700;text-align:center;padding:1
 
 <script>
 // Isi dengan URL web app Apps Script (/exec) jika halaman dihosting di luar Apps Script; kosongkan jika di dalam Apps Script.
-var API_URL = 'https://script.google.com/macros/s/AKfycbwHQCbO-2OoBhoX789LdU-DtLjX92rTHA6E6ci-m4fXWWQPoiYjJ7skk0DXEBOhJ6M/exec';
+var API_URL = '';
 // Kotak predikat di Beranda (ubah sesuai hasil evaluasi terbaru)
 var HASIL = { tahun: 2025, predikat: 'BB', nilai: '77,85' };
 
-var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi'];
+var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi', 'pk'];
 var DOKCAT = ['Renstra', 'Cascading', 'Pohon Kinerja', 'IKU', 'DPA', 'Renja', 'Perjanjian Kinerja', 'Lainnya'];
 var LAPCAT = ['LKjIP', 'Renaksi', 'Monev Renaksi'];
 var UNITS = ['Sekretariat', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah', 'Bidang Pelayanan, Penetapan dan Keberatan', 'Bidang Penagihan, Penindakan dan Pelaporan'];
@@ -231,13 +241,13 @@ function call(fn, args, ok, fail) {
   var r = google.script.run.withSuccessHandler(ok).withFailureHandler(bad);
   r[fn].apply(r, args);
 }
-function loadAll() { var n = KEYS.length; function done() { if (--n === 0) draw(); } KEYS.forEach(function (k) { call('apiList', [k], function (v) { D[k] = v; done(); }, function () { ERR++; D[k] = []; done(); }); }); }
+function loadAll() { var n = KEYS.length; function done() { if (--n === 0) draw(); } KEYS.forEach(function (k) { call('apiList', [k], function (v) { D[k] = v; done(); }, function (e) { ERR++; ERRM.push(k + ': ' + (e && e.message || e)); D[k] = []; done(); }); }); }
 function reload(k) { call('apiList', [k], function (v) { D[k] = v; draw(); }); }
 
 /* ---------- navigasi ---------- */
 function go(t, k, val) { VIEW = { t: t, k: k, val: val }; DEL = null; draw(); window.scrollTo(0, 0); }
 function fld(k) { return k === 'dokumen' ? 'kategori' : 'jenis'; }
-function grp() { var t = VIEW.t; return t === 'home' ? 0 : (t === 'plan' || (t === 'dok' && VIEW.k === 'dokumen')) ? 1 : t === 'cap' ? 2 : (t === 'lap' || (t === 'dok' && VIEW.k === 'laporan')) ? 3 : 4; }
+function grp() { var t = VIEW.t; return t === 'home' ? 0 : (t === 'plan' || t === 'pkview' || t === 'pkform' || (t === 'dok' && VIEW.k === 'dokumen')) ? 1 : t === 'cap' ? 2 : (t === 'lap' || (t === 'dok' && VIEW.k === 'laporan')) ? 3 : 4; }
 function navH() {
   var g = grp();
   function b(i, t, a) { return '<div class="mi"><button class="' + (g === i ? 'on' : '') + '" onclick="' + a + '">' + t + '</button></div>'; }
@@ -249,8 +259,8 @@ function draw() {
   $('adm').textContent = ADMIN ? 'Keluar' : 'Login';
   var t = VIEW.t;
   $('main').innerHTML = t === 'home' ? vHome() : t === 'plan' ? vOct('Perencanaan Kinerja', DOKCAT, 'dokumen') : t === 'lap' ? vOct('Laporan Kinerja', LAPCAT, 'laporan') :
-    t === 'aksi' ? vOct('Aksi Akuntabilitas', UNITS, 'aksiu') : t === 'dok' ? vDokX() : t === 'cap' ? vCap() : t === 'lhe' ? vLhe() : vAksi();
-  if (ERR) $('main').insertAdjacentHTML('afterbegin', '<div style="max-width:1180px;margin:12px auto 0;padding:10px 16px;background:#fff3cd;border-radius:10px;color:#7a5200;font-size:.85rem">⚠️ Sebagian data gagal dimuat. Pastikan Apps Script sudah di-Deploy dengan versi terbaru (Deploy → Manage deployments → New version), lalu muat ulang halaman.</div>');
+    t === 'aksi' ? vOct('Aksi Akuntabilitas', UNITS, 'aksiu') : t === 'dok' ? vDokX() : t === 'cap' ? vCap() : t === 'lhe' ? vLhe() : t === 'pkview' ? vPkView() : t === 'pkform' ? vPkForm() : vAksi();
+  if (ERR) $('main').insertAdjacentHTML('afterbegin', '<div style="max-width:1180px;margin:12px auto 0;padding:10px 16px;background:#fff3cd;border-radius:10px;color:#7a5200;font-size:.85rem">⚠️ Sebagian data gagal dimuat. Pastikan Apps Script sudah di-Deploy dengan versi terbaru (Deploy → Manage deployments → New version), lalu muat ulang halaman.<br><b>Rincian:</b> ' + esc(ERRM.join(' · ')) + '</div>');
   fx();
 }
 function fx() {
@@ -385,7 +395,7 @@ function adminBtn() {
 }
 function doLogin() { var p = $('pin').value; call('apiLogin', [p], function () { ADMIN = true; PIN = p; closeM(); toast('Mode admin aktif'); draw(); }); }
 /* ===== v3: halaman pilihan, LHE, pohon kinerja, cascading, dashboard ===== */
-var ERR = 0, LST = 'Semua', CT = 0, CPJ = 'Semua';
+var ERR = 0, ERRM = [], LST = 'Semua', CT = 0, CPJ = 'Semua';
 var ICON = { 'Renstra': '📘', 'Cascading': '🧭', 'Pohon Kinerja': '🌳', 'IKU': '🎯', 'DPA': '💰', 'Renja': '🗓️', 'Perjanjian Kinerja': '🤝', 'Lainnya': '📂', 'LKjIP': '📑', 'Renaksi': '🚀', 'Monev Renaksi': '📡', 'Sekretariat': '🏛️', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah': '📐', 'Bidang Pelayanan, Penetapan dan Keberatan': '🧾', 'Bidang Penagihan, Penindakan dan Pelaporan': '⚖️' };
 var PAL = [['#ff7e5f', '#d6336c'], ['#1fa2ff', '#1b4fd8'], ['#00b09b', '#00796b'], ['#f7971e', '#e65100'], ['#8e2de2', '#4a00e0'], ['#e52d27', '#b31217'], ['#2193b0', '#0a4d8c'], ['#43a047', '#1b5e20']];
 function vOct(title, list, kind) {
@@ -399,6 +409,7 @@ function vDokX() {
   var v = VIEW, h = vDok();
   if (v.k === 'dokumen' && v.val === 'Pohon Kinerja') return h.replace('<div class="card">', function () { return vPohon() + '<div class="card">'; });
   if (v.k === 'dokumen' && v.val === 'Cascading') return h.replace('<div class="card">', function () { return vCascBody() + '<div class="card">'; });
+  if (v.k === 'dokumen' && v.val === 'Perjanjian Kinerja') return h.replace('<div class="card">', function () { return vPkList() + '<div class="card">'; });
   return h;
 }
 
@@ -575,6 +586,106 @@ function vDash() {
   return h;
 }
 
+/* ===== Generator Perjanjian Kinerja ===== */
+var PKJ = { 'Kepala Bapenda': ['Kepala Badan Pendapatan Daerah Kabupaten Brebes', 'Bupati Brebes'], 'Sekretaris': ['Sekretaris Badan Pendapatan Daerah Kabupaten Brebes', 'Kepala Badan Pendapatan Daerah Kabupaten Brebes'], 'Kepala Bidang Perencanaan': ['Kepala Bidang Perencanaan dan Pengembangan Pendapatan Daerah', 'Kepala Badan Pendapatan Daerah Kabupaten Brebes'], 'Kepala Bidang Pelayanan': ['Kepala Bidang Pelayanan, Penetapan dan Keberatan', 'Kepala Badan Pendapatan Daerah Kabupaten Brebes'], 'Kepala Bidang Penagihan': ['Kepala Bidang Penagihan, Penindakan dan Pelaporan', 'Kepala Badan Pendapatan Daerah Kabupaten Brebes'], 'Kasubbag Progkeu': ['Kepala Subbagian Program dan Keuangan', 'Sekretaris Badan Pendapatan Daerah Kabupaten Brebes'], 'Kasubbag Umpeg': ['Kepala Subbagian Umum dan Kepegawaian', 'Sekretaris Badan Pendapatan Daerah Kabupaten Brebes'] };
+var BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+var PKF = null;
+function pj(s) { try { var a = JSON.parse(s || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function fmtTgl(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? Number(m[3]) + ' ' + BLN[Number(m[2]) - 1] + ' ' + m[1] : String(s || ''); }
+function pkFind(id) { return (D.pk || []).filter(function (r) { return r.id === id; })[0]; }
+function sumA(a) { return a.reduce(function (t, x) { return t + (Number(x.a) || 0); }, 0); }
+
+function pkDoc(r) {
+  var ind = pj(r.indikator), ang = pj(r.anggaran), tgl = fmtTgl(r.tanggal);
+  function ident(n, nip, jb) { return '<table class="pl"><tr><td width="90">Nama</td><td>: ' + esc(n) + '</td></tr>' + (nip ? '<tr><td>NIP</td><td>: ' + esc(nip) + '</td></tr>' : '') + '<tr><td>Jabatan</td><td>: ' + esc(jb) + '</td></tr></table>'; }
+  function sig() {
+    return '<table class="pl" style="width:100%;margin-top:18px"><tr><td width="50%" align="center">Pihak Kedua,<br>' + esc(r.jabatan2) + '<br><br><br><br><br><b><u>' + esc(r.nama2) + '</u></b>' + (r.nip2 ? '<br>NIP. ' + esc(r.nip2) : '') + '</td><td width="50%" align="center">' + esc(r.tempat || 'Brebes') + (tgl ? ', ' + esc(tgl) : '') + '<br>Pihak Pertama,<br>' + esc(r.jabatan1) + '<br><br><br><br><br><b><u>' + esc(r.nama1) + '</u></b>' + (r.nip1 ? '<br>NIP. ' + esc(r.nip1) : '') + '</td></tr></table>';
+  }
+  var h = '<div style="text-align:center;font-weight:bold;line-height:1.4">PEMERINTAH KABUPATEN BREBES<br>BADAN PENDAPATAN DAERAH</div><p style="text-align:center;font-weight:bold;margin:18px 0 14px">PERJANJIAN KINERJA TAHUN ' + esc(r.tahun) + '</p>' +
+    '<p style="text-align:justify">Dalam rangka mewujudkan manajemen pemerintahan yang efektif, transparan, dan akuntabel serta berorientasi pada hasil, kami yang bertanda tangan di bawah ini:</p>' + ident(r.nama1, r.nip1, r.jabatan1) +
+    '<p>selanjutnya disebut <b>Pihak Pertama</b>.</p>' + ident(r.nama2, r.nip2, r.jabatan2) + '<p>selaku atasan langsung Pihak Pertama, selanjutnya disebut <b>Pihak Kedua</b>.</p>' +
+    '<p style="text-align:justify">Pihak Pertama berjanji akan mewujudkan target kinerja yang seharusnya sesuai lampiran perjanjian ini, dalam rangka mencapai target kinerja jangka menengah seperti yang telah ditetapkan dalam dokumen perencanaan. Keberhasilan dan kegagalan pencapaian target kinerja tersebut menjadi tanggung jawab kami.</p>' +
+    '<p style="text-align:justify">Pihak Kedua akan melakukan supervisi yang diperlukan serta akan melakukan evaluasi terhadap capaian kinerja dari perjanjian ini dan mengambil tindakan yang diperlukan dalam rangka pemberian penghargaan dan sanksi.</p>' + sig() +
+    '<div style="page-break-before:always"></div><p style="text-align:center;font-weight:bold;margin:0 0 12px">LAMPIRAN PERJANJIAN KINERJA TAHUN ' + esc(r.tahun) + '<br>' + esc(r.jabatan1) + '</p>' +
+    '<table class="pt" border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%"><tr><th width="30">No</th><th>Sasaran Strategis</th><th>Indikator Kinerja</th><th width="110">Target</th></tr>' +
+    (ind.length ? ind.map(function (x, i) { return '<tr><td align="center">' + (i + 1) + '</td><td>' + esc(x.s) + '</td><td>' + esc(x.i) + '</td><td align="center">' + esc(x.t) + '</td></tr>'; }).join('') : '<tr><td colspan="4" align="center">-</td></tr>') + '</table>' +
+    '<p style="margin:16px 0 6px"><b>Anggaran</b></p><table class="pt" border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse;width:100%"><tr><th width="30">No</th><th>Program / Kegiatan / Subkegiatan</th><th width="140">Anggaran (Rp)</th><th width="110">Keterangan</th></tr>' +
+    (ang.length ? ang.map(function (x, i) { return '<tr><td align="center">' + (i + 1) + '</td><td>' + esc(x.p) + '</td><td align="right">' + pf(Number(x.a) || 0) + '</td><td>' + esc(x.k) + '</td></tr>'; }).join('') + '<tr><td colspan="2" align="right"><b>Jumlah</b></td><td align="right"><b>' + pf(sumA(ang)) + '</b></td><td></td></tr>' : '<tr><td colspan="4" align="center">-</td></tr>') + '</table>' + sig();
+  return h;
+}
+function pkWord(id) {
+  var r = pkFind(id); if (!r) return;
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>Perjanjian Kinerja</title><style>@page{size:21cm 29.7cm;margin:2cm}body{font-family:"Times New Roman",serif;font-size:12pt}table{border-collapse:collapse}</style></head><body>' + pkDoc(r) + '</body></html>';
+  var b = new Blob(['\ufeff', html], { type: 'application/msword' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = 'Perjanjian-Kinerja-' + r.tahun + '-' + String(r.nama1).replace(/[^A-Za-z0-9]+/g, '-') + '.doc';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function vPkList() {
+  var L = (D.pk || []).filter(function (r) { return Number(r.tahun) === TH; });
+  var h = '<div class="card"><div class="bar2"><div><h2>Generate Perjanjian Kinerja ' + TH + '</h2><div class="mu">Isi nama, jabatan, indikator, target, dan anggaran. Dokumen siap dicetak (PDF) atau diunduh sebagai Word.</div></div>' + (ADMIN ? '<button class="btn" onclick="pkNew()">+ Buat Perjanjian Kinerja</button>' : '') + '</div><div class="tw"><table><tr><th>Pihak Pertama</th><th>Pihak Kedua</th><th>Indikator</th><th>Total Anggaran</th><th></th></tr>';
+  L.forEach(function (r) {
+    h += '<tr><td><b>' + esc(r.nama1) + '</b><div class="mu">' + esc(r.jabatan1) + '</div></td><td>' + esc(r.nama2) + '<div class="mu">' + esc(r.jabatan2) + '</div></td><td>' + pj(r.indikator).length + '</td><td>Rp ' + pf(sumA(pj(r.anggaran))) + '</td><td style="white-space:nowrap"><button class="btn s" onclick="go(\'pkview\',null,\'' + r.id + '\')">Lihat / Cetak</button> <button class="btn g s" onclick="pkWord(\'' + r.id + '\')">Word</button>' +
+      (ADMIN ? ' <button class="btn g s" onclick="pkEdit(\'' + r.id + '\')">Ubah</button> ' + (DEL === r.id ? '<button class="btn d s" onclick="del(\'pk\',\'' + r.id + '\')">Yakin hapus?</button>' : '<button class="btn g s" onclick="DEL=\'' + r.id + '\';draw()">Hapus</button>') : '') + '</td></tr>';
+  });
+  if (!L.length) h += '<tr><td colspan="5" class="mu">Belum ada perjanjian kinerja untuk tahun ini.</td></tr>';
+  return h + '</table></div></div>';
+}
+function vPkView() {
+  var r = pkFind(VIEW.val);
+  if (!r) return '<div class="wrap"><div class="card">Data tidak ditemukan.</div></div>';
+  return '<div class="wrap noprint"><div class="bar2"><button class="btn g" onclick="go(\'dok\',\'dokumen\',\'Perjanjian Kinerja\')">← Kembali</button><div style="display:flex;gap:8px"><button class="btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button><button class="btn g" onclick="pkWord(\'' + r.id + '\')">📄 Unduh Word</button></div></div></div><div class="wrap" style="padding-top:0"><div class="paper">' + pkDoc(r) + '</div></div>';
+}
+/* ---- editor ---- */
+function pkNew() { var j = PKJ['Kepala Bapenda']; PKF = { tahun: TH, level: 'Kepala Bapenda', nama1: '', nip1: '', jabatan1: j[0], nama2: '', nip2: '', jabatan2: j[1], tempat: 'Brebes', tanggal: '', ind: [{ s: '', i: '', t: '' }], ang: [{ p: '', a: '', k: '' }] }; go('pkform'); }
+function pkEdit(id) {
+  var r = pkFind(id); if (!r) return;
+  PKF = { id: r.id, tahun: r.tahun, level: r.level || 'Kepala Bapenda', nama1: String(r.nama1 || ''), nip1: String(r.nip1 || ''), jabatan1: String(r.jabatan1 || ''), nama2: String(r.nama2 || ''), nip2: String(r.nip2 || ''), jabatan2: String(r.jabatan2 || ''), tempat: String(r.tempat || ''), tanggal: String(r.tanggal || ''),
+    ind: pj(r.indikator).map(function (x) { return { s: x.s || '', i: x.i || '', t: x.t || '' }; }), ang: pj(r.anggaran).map(function (x) { return { p: x.p || '', a: x.a === undefined ? '' : x.a, k: x.k || '' }; }) };
+  if (!PKF.ind.length) PKF.ind.push({ s: '', i: '', t: '' }); if (!PKF.ang.length) PKF.ang.push({ p: '', a: '', k: '' });
+  go('pkform');
+}
+function pkLvl(l) { var j = PKJ[l]; PKF.level = l; if (j) { PKF.jabatan1 = j[0]; PKF.jabatan2 = j[1]; } draw(); }
+function pkAdd(t) { PKF[t].push(t === 'ind' ? { s: '', i: '', t: '' } : { p: '', a: '', k: '' }); draw(); }
+function pkRm(t, i) { PKF[t].splice(i, 1); if (!PKF[t].length) pkAdd(t); else draw(); }
+function pkTot() { $('pkTot').textContent = pf(sumA(PKF.ang)); }
+function pkImp(t) {
+  var l = PKF.level, y = Number(PKF.tahun), out = [];
+  if (t === 'ind') {
+    out = (D.capaian || []).filter(function (r) { return Number(r.tahun) === y && lvn(r) === l; }).map(function (r) { return { s: '', i: r.indikator, t: (r.target === '' ? '' : r.target) + (r.satuan ? ' ' + r.satuan : '') }; });
+    if (!out.length) { toast('Belum ada indikator level ini di Pengukuran Kinerja tahun ' + y, 1); return; }
+    PKF.ind = out;
+  } else {
+    var ix = y >= 2026 && y <= 2030 ? y - 2026 : 0;
+    if (l === 'Kepala Bapenda') out = KEG.filter(function (r) { return r[0][0] === '#' && /\(5\.02\.0[14]\)/.test(r[0]); }).map(function (r) { return { p: r[0].slice(1), a: Number(r[1].split(';')[ix]), k: '' }; });
+    else if (l === 'Sekretaris') out = KEG.filter(function (r) { return r[0].indexOf('5.02.01.') === 0; }).map(function (r) { return { p: 'Kegiatan ' + r[1] + ' (' + r[0] + ')', a: Number(r[3].split(';')[ix]), k: '' }; });
+    else { var cd = { 'Kepala Bidang Perencanaan': 'P', 'Kepala Bidang Pelayanan': 'L', 'Kepala Bidang Penagihan': 'G', 'Kasubbag Progkeu': 'K', 'Kasubbag Umpeg': 'U' }[l]; out = SUBK.filter(function (r) { return r[6] === cd; }).map(function (r) { return { p: r[1] + ' (' + r[0] + ')', a: Number(r[5]), k: '' }; }); }
+    if (!out.length) { toast('Tidak ada data cascading untuk level ini', 1); return; }
+    PKF.ang = out; toast(l === 'Kepala Bapenda' || l === 'Sekretaris' ? 'Pagu diambil dari Cascading sesuai tahun ' + y + ' (SIPD)' : 'Pagu subkegiatan diambil dari Cascading (pagu indikatif 2026, sesuaikan bila perlu)');
+  }
+  draw();
+}
+function vPkForm() {
+  var f = PKF;
+  function inp(k, l, t) { return '<div><label>' + l + '</label><input type="' + (t || 'text') + '" value="' + esc(f[k]) + '" oninput="PKF.' + k + '=this.value"></div>'; }
+  var h = '<div class="wrap pkf"><div class="bar2"><button class="btn g" onclick="go(\'dok\',\'dokumen\',\'Perjanjian Kinerja\')">← Batal</button><div class="ttl" style="margin:0">' + (f.id ? 'Ubah' : 'Buat') + ' Perjanjian Kinerja</div><button class="btn" onclick="pkSave()">Simpan</button></div>' +
+    '<div class="card"><h2>1. Identitas dokumen</h2><div class="pkg"><div><label>Tahun</label><input type="number" value="' + esc(f.tahun) + '" oninput="PKF.tahun=Number(this.value)"></div><div><label>Level (mengisi jabatan dan data otomatis)</label><select onchange="pkLvl(this.value)">' + LEVELS.map(function (l) { return '<option' + (l === f.level ? ' selected' : '') + '>' + l + '</option>'; }).join('') + '</select></div>' + inp('tempat', 'Tempat penandatanganan') + inp('tanggal', 'Tanggal penandatanganan', 'date') + '</div></div>' +
+    '<div class="card"><h2>2. Pihak Pertama (yang berjanji)</h2><div class="pkg">' + inp('nama1', 'Nama') + inp('nip1', 'NIP (opsional)') + inp('jabatan1', 'Jabatan') + '</div><h2 style="margin-top:18px">3. Pihak Kedua (atasan langsung)</h2><div class="pkg">' + inp('nama2', 'Nama') + inp('nip2', 'NIP (opsional)') + inp('jabatan2', 'Jabatan') + '</div></div>' +
+    '<div class="card"><div class="bar2"><h2>4. Sasaran, indikator, dan target</h2><button class="btn g s" onclick="pkImp(\'ind\')">⚡ Isi otomatis dari Pengukuran Kinerja</button></div><div class="tw"><table><tr><th>Sasaran Strategis</th><th>Indikator Kinerja</th><th width="150">Target</th><th width="40"></th></tr>' +
+    f.ind.map(function (x, i) { return '<tr><td><input value="' + esc(x.s) + '" oninput="PKF.ind[' + i + '].s=this.value"></td><td><input value="' + esc(x.i) + '" oninput="PKF.ind[' + i + '].i=this.value"></td><td><input value="' + esc(x.t) + '" oninput="PKF.ind[' + i + '].t=this.value"></td><td><button class="btn g s" onclick="pkRm(\'ind\',' + i + ')">✕</button></td></tr>'; }).join('') + '</table></div><button class="btn g s" style="margin-top:8px" onclick="pkAdd(\'ind\')">+ Tambah baris</button></div>' +
+    '<div class="card"><div class="bar2"><h2>5. Anggaran</h2><button class="btn g s" onclick="pkImp(\'ang\')">⚡ Isi otomatis dari Cascading</button></div><div class="tw"><table><tr><th>Program / Kegiatan / Subkegiatan</th><th width="170">Anggaran (Rp)</th><th width="170">Keterangan</th><th width="40"></th></tr>' +
+    f.ang.map(function (x, i) { return '<tr><td><input value="' + esc(x.p) + '" oninput="PKF.ang[' + i + '].p=this.value"></td><td><input type="number" step="any" value="' + esc(x.a) + '" oninput="PKF.ang[' + i + '].a=this.value;pkTot()"></td><td><input value="' + esc(x.k) + '" oninput="PKF.ang[' + i + '].k=this.value"></td><td><button class="btn g s" onclick="pkRm(\'ang\',' + i + ')">✕</button></td></tr>'; }).join('') + '</table></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><button class="btn g s" onclick="pkAdd(\'ang\')">+ Tambah baris</button><b>Jumlah: Rp <span id="pkTot">' + pf(sumA(f.ang)) + '</span></b></div></div>' +
+    '<div style="text-align:right"><button class="btn" onclick="pkSave()">Simpan Perjanjian Kinerja</button></div></div>';
+  return h;
+}
+function pkSave() {
+  var f = PKF; if (!f.nama1.trim() || !f.jabatan1.trim()) { toast('Nama dan jabatan Pihak Pertama wajib diisi', 1); return; }
+  var row = { tahun: Number(f.tahun) || TH, level: f.level, nama1: f.nama1.trim(), nip1: (f.nip1 || '').trim(), jabatan1: f.jabatan1.trim(), nama2: (f.nama2 || '').trim(), nip2: (f.nip2 || '').trim(), jabatan2: (f.jabatan2 || '').trim(), tempat: (f.tempat || '').trim(), tanggal: f.tanggal || '',
+    indikator: JSON.stringify(f.ind.filter(function (x) { return x.i.trim() || x.s.trim(); })), anggaran: JSON.stringify(f.ang.filter(function (x) { return x.p.trim() || x.a !== ''; }).map(function (x) { return { p: x.p, a: Number(x.a) || 0, k: x.k }; })) };
+  if (f.id) row.id = f.id;
+  call('apiSave', ['pk', row, PIN], function () { toast('Perjanjian kinerja tersimpan'); call('apiList', ['pk'], function (v) { D.pk = v; TH = row.tahun; go('dok', 'dokumen', 'Perjanjian Kinerja'); }); });
+}
+
+try { call('apiVersion', [], function (v) { document.querySelector('footer').innerHTML += ' <small style="opacity:.6;font-weight:400">· server ' + esc(v) + '</small>'; }, function () { document.querySelector('footer').innerHTML += ' <small style="color:#ffd36a;font-weight:400">· server belum diperbarui</small>'; }); } catch (e) {}
 loadAll();
 </script>
 </body>
