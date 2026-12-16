@@ -95,6 +95,87 @@ footer{background:#00296b;color:#fff;font-weight:700;text-align:center;padding:1
 .brt span{display:block;font-weight:400}.brt i{font-weight:800;color:#fff;font-size:2.6rem}
 .yp{font-size:.78rem;color:#3a2a00;margin:0;white-space:nowrap;gap:8px;padding:6px 12px 6px 18px}
 .yp select{width:auto;border:0;background:transparent;font:800 1.05rem "Open Sans";color:#111;padding:0;outline:0}
+/* ===== v3 ===== */
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0;transform:scale(.5) rotate(-8deg)}}
+@keyframes bob{50%{transform:translateY(-7px)}}
+@keyframes shine{40%,100%{transform:translateX(120%)}}
+@keyframes grow{from{width:0}}
+@keyframes growy{from{height:0}}
+@keyframes slide{from{opacity:0;transform:translateX(-18px)}}
+@keyframes spin1{from{transform:rotate(-140deg) scale(.5);opacity:0}}
+.ttl{animation:fade .6s both}.ttl2{color:#e8f0ff;text-align:center;margin:0 0 4px;font-size:.92rem;animation:fade .8s both}
+.bar i{animation:grow 1.1s ease-out both}
+.octs{max-width:1040px}
+.octw{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*.07s)}
+.octw .fl{animation:bob 4.5s ease-in-out infinite;animation-delay:calc(var(--i)*-.6s)}
+.oct{position:relative;overflow:hidden;width:176px;height:134px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45);background:linear-gradient(135deg,var(--c1),var(--c2));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:.92rem}
+.oct.wd{width:236px;height:152px;font-size:.84rem}
+.oct .ei{font-size:1.9rem;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.oct:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%);transform:translateX(-120%);animation:shine 4s infinite;animation-delay:calc(var(--i)*.5s)}
+.oct:hover{background:linear-gradient(135deg,var(--c2),var(--c1));transform:translateY(-6px) scale(1.08);filter:brightness(1.12)}
+/* LHE */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kc{background:#fff;border-radius:14px;padding:14px 16px;border-left:5px solid var(--k);box-shadow:0 6px 18px rgba(2,18,58,.15);animation:pop .5s both}
+.kc b{display:block;font-size:1.7rem;color:var(--k)}.kc span{font-size:.78rem;color:var(--mu);font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:0;border-radius:999px;padding:7px 16px;font:600 .82rem "Open Sans";cursor:pointer;background:#fff;color:var(--navy);transition:.15s}
+.chip:hover{transform:translateY(-2px)}.chip.on{background:var(--navy);color:#fff}
+.lt{border-collapse:separate;border-spacing:0 8px;min-width:980px}
+.lt th{background:linear-gradient(90deg,#0a8fa3,#14b8c9);color:#fff;text-align:center;padding:13px 8px;font-size:.78rem;text-transform:none;border:0}
+.lt th:first-child{border-radius:12px 0 0 12px}.lt th:last-child{border-radius:0 12px 12px 0}
+.lt td{background:#fff;padding:12px 10px;border:0;vertical-align:middle;box-shadow:0 2px 8px rgba(2,18,58,.07)}
+.lt td:first-child{border-radius:12px 0 0 12px;font-weight:800;color:var(--teal);text-align:center}.lt td:last-child{border-radius:0 12px 12px 0}
+.lt tr.rw{animation:slide .5s both}.lt tr.rw:hover td{background:#effbfd}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:currentColor}
+.pb{height:10px;background:#e3edf2;border-radius:6px;overflow:hidden;margin-top:4px}.pb i{display:block;height:100%;border-radius:6px;animation:grow 1.1s ease-out both}
+.lk{display:inline-block;background:#e6f7fa;color:#0a8fa3;padding:4px 12px;border-radius:999px;font-weight:700;font-size:.8rem;text-decoration:none}.lk:hover{background:#0a8fa3;color:#fff}
+/* pohon kinerja */
+.pohon details{margin:8px 0}.pohon summary{cursor:pointer;list-style:none;border-radius:12px;padding:12px 14px 12px 38px;position:relative;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:.15s}
+.pohon summary::-webkit-details-marker{display:none}
+.pohon summary:before{content:"▸";position:absolute;left:15px;top:11px;transition:.2s}
+.pohon details[open]>summary:before{transform:rotate(90deg)}
+.pohon summary:hover{transform:translateX(4px)}
+.tb{margin-left:22px;padding-left:16px;border-left:3px solid #9bb7e8;animation:fade .35s both}
+.tn.u>summary{background:#ffd63e;border:2px solid #222;font-size:1.02rem}
+.tn.m>summary{background:#2ee6c7;border:1px solid #0a9a85}
+.tn.d>summary{background:#ff9a9a;border:1px solid #d44}
+.tn.o>summary{background:#f1f5e3;border:1.5px dashed #8a9a3c;font-weight:600}
+.tn.x>summary{background:#0d55a0;color:#fff;font-weight:600}
+.ind{font-style:italic;font-weight:600;font-size:.82rem;margin-top:4px}
+.tg{font-size:.6rem;letter-spacing:.06em;background:rgba(0,0,0,.14);padding:1px 8px;border-radius:999px;margin-right:8px;vertical-align:middle;font-style:normal}
+.tn.x .tg{background:rgba(255,255,255,.25)}
+.lst{background:#fff;border:1px solid var(--bd);border-radius:0 0 12px 12px;margin:0;padding:10px 14px 10px 32px;font-size:.84rem;line-height:1.55}
+.xc{display:inline-block;background:#e4eaf3;color:#344;border-radius:6px;padding:0 7px;font-size:.78rem;margin-left:4px}
+.lgd{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.lgd span{font-size:.72rem;font-weight:700;padding:3px 12px;border-radius:999px;border:1px solid rgba(0,0,0,.2)}
+/* cascading */
+.flow{display:flex;flex-direction:column;align-items:stretch;max-width:720px;margin:0 auto}
+.fl4{display:flex;align-items:center;gap:18px;border-radius:16px;padding:16px 22px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.fl4 .nm{font-size:2.3rem;font-weight:800;min-width:64px;text-align:center;line-height:1}.fl4 small{display:block;opacity:.85;font-weight:700;letter-spacing:.08em;font-size:.68rem}
+.fl4 b{display:block;font-size:1.08rem}.fl4 span{font-size:.84rem;opacity:.92}
+.arr{text-align:center;font-size:1.4rem;color:var(--navy);animation:bob 2s ease-in-out infinite}
+.lvh{font-weight:800;font-size:.78rem;letter-spacing:.08em;color:var(--navy);margin:14px 0 6px}
+.cc{border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:#fbfcff}.cc .isr{font-size:.76rem;color:var(--mu);margin-bottom:4px}
+.ycs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.yc{background:#eef3fc;border-radius:8px;padding:3px 9px;font-size:.68rem;color:var(--mu);text-align:center}.yc b{display:block;font-size:.84rem;color:var(--navy)}.yc.b{background:#fff3d6}
+/* dashboard beranda */
+.dsh{background:#eef3fc;padding:46px 18px}.dw{max-width:1180px;margin:0 auto}.dsh h2{color:#0f2150;margin:0;font-size:1.5rem}
+.sm{display:grid;grid-template-columns:230px 1fr;gap:20px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 8px 26px rgba(15,33,80,.08);margin:16px 0;align-items:center}
+.dn{width:200px;height:200px;border-radius:50%;display:grid;place-items:center;position:relative;margin:auto;animation:spin1 1.2s ease-out both}
+.dn:after{content:"";position:absolute;inset:36px;background:#fff;border-radius:50%}
+.dn b{position:relative;z-index:1;text-align:center;font-size:2rem;color:#0f2150;line-height:1}.dn b small{display:block;font-size:.7rem;color:var(--mu);font-weight:600}
+.tls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.tl{border:1px solid #e3e9f3;border-radius:12px;padding:10px 12px}.tl span{font-size:.76rem;color:var(--mu);font-weight:600;display:flex;align-items:center;gap:6px}.tl span i{width:8px;height:8px;border-radius:50%}.tl b{font-size:1.6rem;color:#0f2150}
+.sg{display:flex;height:11px;border-radius:6px;overflow:hidden;gap:2px;background:#e8edf5}.sg i{animation:grow 1s ease-out both}
+.lg2{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.78rem;color:#445}.lg2 span{display:flex;align-items:center;gap:6px}.lg2 i{width:10px;height:10px;border-radius:3px}
+.hr{display:grid;grid-template-columns:200px 1fr 70px;gap:12px;align-items:center;margin:11px 0;font-size:.86rem}.hr b{text-align:right}
+.lcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:16px}
+.lc{background:#fff;border:1px solid #e3e9f3;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(15,33,80,.06);transition:.2s}.lc:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(27,132,255,.15)}
+.lh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.av{width:42px;height:42px;border-radius:12px;background:#eef2ff;color:#3b4cca;display:grid;place-items:center;font-weight:800;flex:none}
+.lt2{flex:1}.lt2 b{display:block;color:#0f2150}.lt2 span{font-size:.76rem;color:var(--mu)}
+.pc{text-align:right}.pc b{display:block;font-size:1.5rem;line-height:1}.pc span{font-size:.62rem;color:var(--mu);letter-spacing:.08em;font-weight:700}
+.tws{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0;text-align:center}
+.tbv{height:50px;display:flex;align-items:flex-end;background:#f1f4fa;border-radius:6px;overflow:hidden}.tbv i{display:block;width:100%;border-radius:6px 6px 0 0;animation:growy 1s ease-out both}
+.tws small{font-size:.66rem;color:var(--mu);font-weight:700}.lb{border-top:1px dashed #dde3ee;padding-top:12px}
+@media(max-width:700px){.sm{grid-template-columns:1fr}.hr{grid-template-columns:110px 1fr 56px}.lcg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -119,7 +200,7 @@ var HASIL = { tahun: 2025, predikat: 'BB', nilai: '77,85' };
 var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi'];
 var DOKCAT = ['Renstra', 'Cascading', 'Pohon Kinerja', 'IKU', 'DPA', 'Renja', 'Perjanjian Kinerja', 'Lainnya'];
 var LAPCAT = ['LKjIP', 'Renaksi', 'Monev Renaksi'];
-var UNITS = ['Sekretariat', 'Bidang Perencanaan', 'Bidang Pelayanan', 'Bidang Penagihan'];
+var UNITS = ['Sekretariat', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah', 'Bidang Pelayanan, Penetapan dan Keberatan', 'Bidang Penagihan, Penindakan dan Pelaporan'];
 var LEVELS = ['Kepala Bapenda', 'Sekretaris', 'Kepala Bidang Perencanaan', 'Kepala Bidang Pelayanan', 'Kepala Bidang Penagihan', 'Kasubbag Progkeu', 'Kasubbag Umpeg'];
 var D = {}, ADMIN = false, PIN = '', VIEW = { t: 'home' }, TH = new Date().getFullYear(), DEL = null;
 
@@ -138,8 +219,8 @@ function fmt(n) { return (n === null || n === undefined || n === '') ? '–' : (
 function dsp(v) { return (v === '' || v == null) ? '–' : (isNaN(Number(v)) ? esc(v) : fmt(v)); }
 function mix(v) { v = String(v).trim(); return v === '' ? '' : /^-?\d+([.,]\d+)?$/.test(v) ? Number(v.replace(',', '.')) : v; }
 function toast(m, err) { var t = $('toast'); t.textContent = m; t.style.background = err ? '#b42318' : '#1b2420'; t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 3200); }
-function call(fn, args, ok) {
-  var bad = function (e) { toast(e.message || String(e), 1); };
+function call(fn, args, ok, fail) {
+  var bad = function (e) { toast(e.message || String(e), 1); if (fail) fail(e); };
   if (API_URL) {
     fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }), credentials: 'omit' })
       .then(function (r) { return r.json(); })
@@ -150,7 +231,7 @@ function call(fn, args, ok) {
   var r = google.script.run.withSuccessHandler(ok).withFailureHandler(bad);
   r[fn].apply(r, args);
 }
-function loadAll() { var n = KEYS.length; KEYS.forEach(function (k) { call('apiList', [k], function (v) { D[k] = v; if (--n === 0) draw(); }); }); }
+function loadAll() { var n = KEYS.length; function done() { if (--n === 0) draw(); } KEYS.forEach(function (k) { call('apiList', [k], function (v) { D[k] = v; done(); }, function () { ERR++; D[k] = []; done(); }); }); }
 function reload(k) { call('apiList', [k], function (v) { D[k] = v; draw(); }); }
 
 /* ---------- navigasi ---------- */
@@ -168,7 +249,8 @@ function draw() {
   $('adm').textContent = ADMIN ? 'Keluar' : 'Login';
   var t = VIEW.t;
   $('main').innerHTML = t === 'home' ? vHome() : t === 'plan' ? vOct('Perencanaan Kinerja', DOKCAT, 'dokumen') : t === 'lap' ? vOct('Laporan Kinerja', LAPCAT, 'laporan') :
-    t === 'aksi' ? vOct('Aksi Akuntabilitas', UNITS, 'aksiu') : t === 'dok' ? vDok() : t === 'cap' ? vCap() : t === 'lhe' ? vLhe() : vAksi();
+    t === 'aksi' ? vOct('Aksi Akuntabilitas', UNITS, 'aksiu') : t === 'dok' ? vDokX() : t === 'cap' ? vCap() : t === 'lhe' ? vLhe() : vAksi();
+  if (ERR) $('main').insertAdjacentHTML('afterbegin', '<div style="max-width:1180px;margin:12px auto 0;padding:10px 16px;background:#fff3cd;border-radius:10px;color:#7a5200;font-size:.85rem">⚠️ Sebagian data gagal dimuat. Pastikan Apps Script sudah di-Deploy dengan versi terbaru (Deploy → Manage deployments → New version), lalu muat ulang halaman.</div>');
   fx();
 }
 function fx() {
@@ -204,7 +286,7 @@ function vHome() {
     '<div class="rv" style="transition-delay:.2s"><div class="badge float"><div class="bb">PREDIKAT<b>' + esc(HASIL.predikat) + '</b></div><small><b>HASIL EVALUASI AKIP INTERNAL ' + esc(HASIL.tahun) + '</b><br>Bapenda Brebes meraih Predikat ' + esc(HASIL.predikat) + ' nilai ' + esc(HASIL.nilai) + '</small></div>' +
     '<div class="brb float" style="animation-delay:-2s"><img src="brebes.png" alt="" onerror="this.style.display=\'none\'"><div class="brt">BREBES<span>BERES<i>!</i></span></div></div>' +
     '<div class="st">' + st((D.dokumen || []).length, '', 'Jumlah Dokumen Perencanaan Kinerja') + st(avg, '%', 'Rata-Rata Capaian IKU Kepala Bapenda') + st((D.laporan || []).length, '', 'Jumlah Dokumen Monev dan Laporan Kinerja') + st(pr, '%', 'Progres Tindak Lanjut LHE AKIP') + '</div></div></div></section>' +
-    '<section class="fit"><small>✩ FITUR UTAMA</small><h2 class="rv">Komponen Utama E-SAKIP</h2><p class="rv">SAKIP (Sistem Akuntabilitas Kinerja Instansi Pemerintah) terdiri dari lima komponen utama, yaitu perencanaan kinerja, pengukuran kinerja dan capaian kinerja, pelaporan kinerja, serta evaluasi kinerja.</p><div class="fg">' +
+    vDash() + '<section class="fit"><small>✩ FITUR UTAMA</small><h2 class="rv">Komponen Utama E-SAKIP</h2><p class="rv">SAKIP (Sistem Akuntabilitas Kinerja Instansi Pemerintah) terdiri dari lima komponen utama, yaitu perencanaan kinerja, pengukuran kinerja dan capaian kinerja, pelaporan kinerja, serta evaluasi kinerja.</p><div class="fg">' +
     fc(0, ['📄', '#dbe7f7'], 'Perencanaan Kinerja', 'Dokumen Renstra, Renja, Perjanjian Kinerja, dll.', "go('plan')", 'Lihat Perencanaan') +
     fc(1, ['📊', '#ffeccf'], 'Pengukuran &amp; Capaian Kinerja', 'Pemantauan realisasi indikator kinerja secara berkala, per triwulan dan tahunan, dengan visualisasi yang mudah dipahami.', "go('cap')", 'Lihat Capaian') +
     fc(2, ['🗒️', '#e6dcf7'], 'Pelaporan Kinerja', 'Penyusunan LKjIP dan laporan kinerja periodik secara sistematis sebagai wujud akuntabilitas instansi pemerintah.', "go('lap')", 'Lihat Laporan') +
@@ -212,12 +294,6 @@ function vHome() {
 }
 
 /* ---------- Halaman pilihan (segi delapan) ---------- */
-function vOct(title, list, kind) {
-  return '<div class="wrap"><div class="ttl">' + title + '</div><div class="octs">' + list.map(function (x) {
-    var a = kind === 'aksiu' ? "go('aksiu',null,'" + x + "')" : "go('dok','" + kind + "','" + x + "')";
-    return '<div class="octw"><button class="oct" onclick="' + a + '">' + x + '</button></div>';
-  }).join('') + '</div></div>';
-}
 
 /* ---------- Daftar dokumen ---------- */
 function vDok() {
@@ -255,16 +331,6 @@ function setF(id, f, val) {
 }
 
 /* ---------- Evaluasi: TL LHE ---------- */
-function vLhe() {
-  var L = (D.lhe || []).filter(function (r) { return Number(r.tahun) === TH; });
-  var h = '<div class="wrap"><div class="bar2">' + yp() + (ADMIN ? '<button class="btn" onclick="openForm(\'lhe\')">+ Tambah tindak lanjut</button>' : '') + '</div><div class="card" style="padding:0;overflow:hidden"><div class="tw"><table class="teal" style="min-width:900px"><tr><th>No</th><th>Permasalahan</th><th>Rekomendasi Perbaikan</th><th>Rencana Aksi Tindak Lanjut</th><th>Progress</th><th>Status</th><th>Penanggung Jawab</th><th>Link Bukti Dukung</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
-  L.forEach(function (r, i) {
-    var p = Math.max(0, Math.min(100, Number(r.progres) || 0)), s = r.status === 'Selesai' ? 'sb' : r.status === 'Dalam proses' ? 'cu' : 'nn';
-    h += '<tr><td>' + (i + 1) + '</td><td>' + (r.nomor ? '<b>' + esc(r.nomor) + '</b><br>' : '') + esc(r.temuan) + '</td><td>' + esc(r.rekomendasi) + '</td><td>' + esc(r.tindak_lanjut) + '</td><td style="min-width:110px"><b>' + p + '%</b><div class="bar"><i style="width:' + p + '%"></i></div></td><td><span class="tag ' + s + '">' + esc(r.status || 'Belum dimulai') + '</span></td><td>' + esc(r.pj) + '</td><td>' + lnk(r.url) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('lhe', r.id) + '</td>' : '') + '</tr>';
-  });
-  if (!L.length) h += '<tr><td colspan="9" style="background:#d9f5f9;color:#355">Belum ada data tindak lanjut untuk tahun ini.</td></tr>';
-  return h + '</table></div></div></div>';
-}
 
 /* ---------- Evaluasi: Aksi Akuntabilitas ---------- */
 function vAksi() {
@@ -318,6 +384,197 @@ function adminBtn() {
   $('modal').className = 'on'; setTimeout(function () { $('pin').focus(); }, 50);
 }
 function doLogin() { var p = $('pin').value; call('apiLogin', [p], function () { ADMIN = true; PIN = p; closeM(); toast('Mode admin aktif'); draw(); }); }
+/* ===== v3: halaman pilihan, LHE, pohon kinerja, cascading, dashboard ===== */
+var ERR = 0, LST = 'Semua', CT = 0, CPJ = 'Semua';
+var ICON = { 'Renstra': '📘', 'Cascading': '🧭', 'Pohon Kinerja': '🌳', 'IKU': '🎯', 'DPA': '💰', 'Renja': '🗓️', 'Perjanjian Kinerja': '🤝', 'Lainnya': '📂', 'LKjIP': '📑', 'Renaksi': '🚀', 'Monev Renaksi': '📡', 'Sekretariat': '🏛️', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah': '📐', 'Bidang Pelayanan, Penetapan dan Keberatan': '🧾', 'Bidang Penagihan, Penindakan dan Pelaporan': '⚖️' };
+var PAL = [['#ff7e5f', '#d6336c'], ['#1fa2ff', '#1b4fd8'], ['#00b09b', '#00796b'], ['#f7971e', '#e65100'], ['#8e2de2', '#4a00e0'], ['#e52d27', '#b31217'], ['#2193b0', '#0a4d8c'], ['#43a047', '#1b5e20']];
+function vOct(title, list, kind) {
+  var sub = { dokumen: 'Pilih jenis dokumen perencanaan kinerja', laporan: 'Pilih jenis laporan kinerja', aksiu: 'Pilih unit kerja untuk melihat kegiatan akuntabilitas' }[kind];
+  return '<div class="wrap"><div class="ttl">' + title + '</div><div class="ttl2">' + sub + '</div><div class="octs">' + list.map(function (x, i) {
+    var a = kind === 'aksiu' ? "go('aksiu',null,'" + x + "')" : "go('dok','" + kind + "','" + x + "')", c = PAL[i % PAL.length];
+    return '<div class="octw" style="--i:' + i + '"><div class="fl"><button class="oct' + (x.length > 22 ? ' wd' : '') + '" style="--c1:' + c[0] + ';--c2:' + c[1] + ';--i:' + i + '" onclick="' + a + '"><span class="ei">' + (ICON[x] || '📁') + '</span>' + x + '</button></div></div>';
+  }).join('') + '</div></div>';
+}
+function vDokX() {
+  var v = VIEW, h = vDok();
+  if (v.k === 'dokumen' && v.val === 'Pohon Kinerja') return h.replace('<div class="card">', function () { return vPohon() + '<div class="card">'; });
+  if (v.k === 'dokumen' && v.val === 'Cascading') return h.replace('<div class="card">', function () { return vCascBody() + '<div class="card">'; });
+  return h;
+}
+
+/* ---------- TL LHE ---------- */
+function vLhe() {
+  var all = (D.lhe || []).filter(function (r) { return Number(r.tahun) === TH; });
+  function sx(r) { return r.status || 'Belum dimulai'; }
+  var c = { 'Belum dimulai': 0, 'Dalam proses': 0, 'Selesai': 0 }; all.forEach(function (r) { c[sx(r)] = (c[sx(r)] || 0) + 1; });
+  var avg = all.length ? all.reduce(function (a, r) { return a + (Number(r.progres) || 0); }, 0) / all.length : 0;
+  var L = all.filter(function (r) { return LST === 'Semua' || sx(r) === LST; });
+  function kc(col, n, t, i) { return '<div class="kc" style="--k:' + col + ';animation-delay:' + i * .08 + 's"><b>' + n + '</b><span>' + t + '</span></div>'; }
+  var h = '<div class="wrap"><div class="bar2"><div class="ttl" style="margin:0;text-align:left">TL LHE AKIP Internal</div>' + yp() + '</div><div class="kpis">' +
+    kc('#0a8fa3', all.length, 'Total tindak lanjut', 0) + kc('#16a34a', c['Selesai'], 'Selesai', 1) + kc('#d97706', c['Dalam proses'], 'Dalam proses', 2) + kc('#64748b', c['Belum dimulai'], 'Belum dimulai', 3) + kc('#1b84ff', fmt(avg) + '%', 'Rata-rata progres', 4) + '</div>' +
+    '<div class="bar2"><div class="chips">' + ['Semua', 'Belum dimulai', 'Dalam proses', 'Selesai'].map(function (s) { return '<button class="chip' + (LST === s ? ' on' : '') + '" onclick="LST=\'' + s + '\';draw()">' + s + '</button>'; }).join('') + '</div>' + (ADMIN ? '<button class="btn" onclick="openForm(\'lhe\')">+ Tambah tindak lanjut</button>' : '') + '</div>' +
+    '<div class="tw"><table class="lt"><tr><th>No</th><th>Permasalahan</th><th>Rekomendasi Perbaikan</th><th>Rencana Aksi Tindak Lanjut</th><th>Progress</th><th>Status</th><th>Penanggung Jawab</th><th>Link Bukti Dukung</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
+  L.forEach(function (r, i) {
+    var p = Math.max(0, Math.min(100, Number(r.progres) || 0)), s = sx(r), sc = s === 'Selesai' ? 'sb' : s === 'Dalam proses' ? 'cu' : 'nn';
+    var g = p >= 100 ? '#16a34a,#4ade80' : p >= 50 ? '#1b84ff,#5fe3ff' : p > 0 ? '#f59e0b,#fcd34d' : '#94a3b8,#cbd5e1';
+    h += '<tr class="rw" style="animation-delay:' + i * .06 + 's"><td>' + (i + 1) + '</td><td>' + (r.nomor ? '<b>' + esc(r.nomor) + '</b><br>' : '') + esc(r.temuan) + '</td><td>' + esc(r.rekomendasi) + '</td><td>' + esc(r.tindak_lanjut) + '</td><td style="min-width:120px"><b>' + p + '%</b><div class="pb"><i style="width:' + p + '%;background:linear-gradient(90deg,' + g + ')"></i></div></td><td><span class="tag ' + sc + '"><span class="dot"></span>' + esc(s) + '</span></td><td>' + esc(r.pj) + '</td><td>' + (su(r.url) ? '<a class="lk" href="' + esc(su(r.url)) + '" target="_blank" rel="noopener">📎 Buka</a>' : '–') + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('lhe', r.id) + '</td>' : '') + '</tr>';
+  });
+  if (!L.length) h += '<tr><td colspan="9" style="text-align:center;color:var(--mu)">Belum ada data tindak lanjut.</td></tr>';
+  return h + '</table></div></div>';
+}
+
+/* ---------- Pohon Kinerja ---------- */
+var POHON = { t: 'Terciptanya Tata Kelola Pemerintahan yang Berintegritas, Akuntabel, Transparan, dan Partisipatif', i: ['Rasio Pajak Daerah terhadap PDRB', 'Realisasi Pendapatan Asli Daerah'], c: [
+  { t: 'Meningkatnya Pendapatan Asli Daerah (PAD)', i: ['Realisasi Pendapatan Asli Daerah'], c: [
+    { t: 'Meningkatnya upaya ekstensifikasi dan intensifikasi pendapatan', i: ['Persentase Pajak Daerah terhadap PAD'],
+      o: ['Perencanaan Pengelolaan Pajak Daerah', 'Analisa dan Pengembangan Pajak Daerah serta Penyusunan Kebijakan Pajak Daerah', 'Pendataan dan Pendaftaran Objek Pajak Daerah', 'Penilaian PBB-P2 dan BPHTB', 'Penetapan Wajib Pajak Daerah', 'Penagihan Pajak Daerah'],
+      x: ['Kajian potensi dan sinkronisasi target PAD|Bappeda dan BPKAD', 'Pendaftaran NPWPD usaha baru|DPMPTSP, Disbudpar, Dinas PSDA dan Penataan Ruang, Dishub, dan Dinas PU (data perizinan dan usaha)', 'Penilaian PBB-P2 dan BPHTB|ATR/BPN serta notaris/PPAT', 'Penyampaian SPPT, penagihan PBB-P2, dan stimulus PBB miskin ekstrem|Kecamatan, DPMD, pemerintah desa, dan Dinsos', 'Penagihan dan penindakan|Satpol PP dan Kejaksaan'] },
+    { t: 'Meningkatnya kualitas pengawasan dan pelaporan', i: ['Cakupan pembinaan dan pengawasan pengelolaan pendapatan'],
+      o: ['Penelitian dan Verifikasi Data Pelaporan Pajak Daerah', 'Pengendalian, Pemeriksaan dan Pengawasan Pajak Daerah', 'Pembinaan dan Pengawasan Pengelolaan Pajak Daerah dan Retribusi Daerah'],
+      x: ['Pembinaan dan pengawasan retribusi|OPD pemungut retribusi (antara lain Dinas Koperasi, UM dan Perdagangan)', 'Pemeriksaan dan pengendalian|Inspektorat', 'Verifikasi pelaporan dan bagi hasil|BPKAD', 'Monitoring dan evaluasi ke desa|Kecamatan, DPMD, dan pemerintah desa'] },
+    { t: 'Meningkatnya penerapan Sistem Informasi Pajak Daerah', i: ['Persentase penerapan Sistem Informasi Pajak Daerah'],
+      o: ['Pengolahan, Pemeliharaan, dan Pelaporan Basis Data Pajak Daerah', 'Elektronifikasi Transaksi Pemerintah Daerah'],
+      x: ['Pengembangan sistem informasi dan aplikasi layanan pajak|Diskominfo (infrastruktur TIK dan keamanan data)', 'Integrasi data subjek pajak|Disdukcapil', 'Elektronifikasi transaksi|BPKAD, bank penyalur, dan Diskominfo', 'Koordinasi pajak provinsi|Bapenda Provinsi Jawa Tengah'] }] },
+  { t: 'Meningkatnya Kualitas Pelayanan Perangkat Daerah', i: ['Nilai Survei Kepuasan Masyarakat (SKM) Bapenda', 'Nilai SAKIP Bapenda'], c: [
+    { t: 'Meningkatnya kualitas layanan perpajakan kepada wajib pajak*', i: ['Jumlah layanan dan konsultasi pajak daerah; jumlah dokumen penyelesaian keberatan'],
+      o: ['Pelayanan dan Konsultasi Pajak Daerah', 'Penyelesaian Keberatan Pajak Daerah'],
+      x: ['Sosialisasi dan penyuluhan pajak|Diskominfo, Kecamatan, dan pemerintah desa', 'Penguatan landasan hukum dan penyelesaian keberatan|Bagian Hukum Setda', 'Layanan dan pengaduan terpadu|DPMPTSP'] },
+    { t: 'Meningkatnya kualitas layanan administrasi dan dokumen perencanaan perangkat daerah*', i: ['Jumlah laporan capaian kinerja dan ikhtisar realisasi kinerja SKPD'],
+      o: ['Perencanaan, Penganggaran, dan Evaluasi Kinerja Perangkat Daerah', 'Administrasi Keuangan dan Administrasi Kepegawaian Perangkat Daerah', 'Administrasi Umum Perangkat Daerah', 'Pengadaan, Pemeliharaan Barang Milik Daerah dan Jasa Penunjang'],
+      x: ['Penyusunan dokumen perencanaan dan laporan kinerja|Bappeda, Inspektorat, dan Bagian Organisasi Setda', 'Administrasi keuangan, kepegawaian, dan aset|BPKAD dan BKPSDM', 'Pengadaan barang/jasa|Bagian Pengadaan Barang dan Jasa Setda'] }] }] };
+var TG = { u: 'ULTIMATE OUTCOME', m: 'INTERMEDIATE OUTCOME', d: 'IMMEDIATE OUTCOME', o: 'OPERASIONAL', x: 'CROSSCUTTING' };
+function tn(c, t, ind, body, open) {
+  var lst = c === 'o' || c === 'x';
+  return '<details class="tn ' + c + '"' + (open ? ' open' : '') + '><summary><span class="tg">' + TG[c] + '</span>' + t + (ind && ind.length ? '<div class="ind">Indikator: ' + ind.map(esc).join('; ') + '</div>' : '') + '</summary>' + (lst ? body : '<div class="tb">' + body + '</div>') + '</details>';
+}
+function tg(o) { document.querySelectorAll('.pohon details').forEach(function (d) { d.open = o; }); }
+function vPohon() {
+  var P = POHON, lg = [['u', '#ffd63e'], ['m', '#2ee6c7'], ['d', '#ff9a9a'], ['o', '#f1f5e3'], ['x', '#cfd6e0']].map(function (x) { return '<span style="background:' + x[1] + '">' + TG[x[0]] + '</span>'; }).join('');
+  var inner = P.c.map(function (m) {
+    return tn('m', esc(m.t), m.i, m.c.map(function (d) {
+      return tn('d', esc(d.t), d.i,
+        tn('o', 'Kegiatan operasional (' + d.o.length + ')', null, '<ul class="lst">' + d.o.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>') +
+        tn('x', 'Crosscutting (' + d.x.length + ' kegiatan terkait)', null, '<ol class="lst">' + d.x.map(function (x) { var a = x.split('|'); return '<li>' + esc(a[0]) + ' <span class="xc">⇄ ' + esc(a[1]) + '</span></li>'; }).join('') + '</ol>'));
+    }).join(''), true);
+  }).join('');
+  return '<div class="card pohon"><div class="bar2"><h2>Pohon Kinerja Bapenda</h2><div style="display:flex;gap:8px"><button class="btn g s" onclick="tg(true)">Buka semua</button><button class="btn g s" onclick="tg(false)">Tutup semua</button></div></div><div class="lgd">' + lg + '</div><p class="mu">Klik kotak untuk membuka atau menutup jenjang di bawahnya.</p>' + tn('u', esc(P.t), P.i, inner, true) + '</div>';
+}
+
+/* ---------- Cascading (dari dokumen Cascading Bapenda 2025-2029) ---------- */
+var PJ = { P: 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah', L: 'Bidang Pelayanan, Penetapan dan Keberatan', G: 'Bidang Penagihan, Penindakan dan Pelaporan', K: 'Kasubbag Program dan Keuangan', U: 'Kasubbag Umum dan Kepegawaian' };
+function rows(s) { return s.trim().split('\n').map(function (l) { return l.split('|'); }); }
+var C12 = rows(`Pemda|Sasaran 3.1 RPJMD: Meningkatnya efektivitas regulasi dan tata kelola pemerintahan yang berintegritas dan partisipatif|Indeks Kepuasan Masyarakat (tingkat Pemda)|Indeks|-|85,07;85,57;86,07;86,57;87,07;87,57|Bupati
+Pemda|Sasaran 3.1 RPJMD (lanjutan)|Nilai SAKIP (tingkat Pemda)|Indeks|-|64,79;65,29;65,79;66,29;66,79;67,29|Bupati
+Badan|TUJUAN: Terwujudnya optimalisasi pendapatan asli daerah|Rasio Pajak Daerah terhadap PDRB|%|0,32|0,32;0,33;0,34;0,35;0,36;0,37|Kepala Badan
+Badan|SASARAN 1: Meningkatnya Pendapatan Asli Daerah (PAD)|Realisasi Pendapatan Asli Daerah|Milyar Rupiah|613,89|811,52;852,09;894,70;939,44;986,40;1.035,72|Kepala Badan
+Badan|SASARAN 2: Meningkatnya Kualitas Pelayanan Perangkat Daerah|Indeks Kepuasan Masyarakat Perangkat Daerah|Indeks|87,43|89;90;91;92;93;94|Kepala Badan
+Badan|SASARAN 2 (lanjutan)|Nilai SAKIP Perangkat Daerah|Nilai|79,80|79,82;79,84;79,86;79,88;79,90;80,02|Kepala Badan`);
+var PROG = rows(`5.02.04|Pengelolaan Pendapatan Daerah|Meningkatnya upaya ekstensifikasi dan intensifikasi pendapatan|Rasio Pajak Daerah terhadap PAD|%|32,65|45,08;50,11;52,44;54,50;56,70;58,83|Kepala Badan (penanggung jawab); Kepala Bidang (pelaksana kegiatan)
+5.02.04|Pengelolaan Pendapatan Daerah|Meningkatnya upaya ekstensifikasi dan intensifikasi pendapatan|Cakupan pembinaan dan pengawasan pengelolaan pendapatan|%|100|100;100;100;100;100;100|Kepala Badan (penanggung jawab); Kepala Bidang (pelaksana kegiatan)
+5.02.01|Penunjang Urusan Pemerintahan Daerah Kabupaten/Kota|Meningkatnya Kualitas Pelayanan Umum, Kepegawaian, Keuangan dan Perencanaan Perangkat Daerah|Persentase tingkat pelayanan umum, kepegawaian, keuangan, dan perencanaan perangkat daerah|%|100|100;100;100;100;100;100|Sekretaris`);
+var KEG = rows(`#Program Pengelolaan Pendapatan Daerah (5.02.04)|5899118268;6102000000;6191540000;6282870800;6376028216
+5.02.04.2.01|Pengelolaan Pendapatan Daerah|Terlaksananya Pengelolaan Pendapatan Daerah|5899118268;6102000000;6191540000;6282870800;6376028216|Tiga Kepala Bidang
+#Program Penunjang Urusan Pemerintahan Daerah Kabupaten/Kota (5.02.01)|9090010843;9275518943;9310518943;9275518943;9275518943
+5.02.01.2.01|Perencanaan, Penganggaran dan Evaluasi Kinerja Perangkat Daerah|Meningkatnya kualitas dokumen perencanaan, dan evaluasi perangkat daerah|46551900;76060000;76060000;76060000;76060000|K
+5.02.01.2.02|Administrasi Keuangan Perangkat Daerah|Meningkatnya layanan administrasi keuangan perangkat daerah|6634433582;6634433582;6634433582;6634433582;6634433582|K
+5.02.01.2.05|Administrasi Kepegawaian Perangkat Daerah|Meningkatnya layanan administrasi kepegawaian perangkat daerah|50000000;29282000;29282000;29282000;29282000|U
+5.02.01.2.06|Administrasi Umum Perangkat Daerah|Meningkatnya kualitas layanan administrasi umum perangkat daerah|623973511;669958611;669958611;669958611;669958611|U
+5.02.01.2.07|Pengadaan Barang Milik Daerah Penunjang Urusan Pemerintah Daerah|Tersedianya barang milik daerah penunjang urusan pemerintah daerah|162464500;140000000;140000000;140000000;140000000|U
+5.02.01.2.08|Penyediaan Jasa Penunjang Urusan Pemerintahan Daerah|Tersedianya jasa penunjang urusan pemerintahan daerah sesuai dengan kebutuhan perangkat daerah|1250651000;1249996000;1249996000;1249996000;1249996000|U
+5.02.01.2.09|Pemeliharaan Barang Milik Daerah Penunjang Urusan Pemerintahan Daerah|Tersedianya jasa pemeliharaan barang milik daerah penunjang urusan pemerintahan daerah|321936350;475788750;510788750;475788750;475788750|U
+#TOTAL SELURUH PROGRAM (5.02 - KEUANGAN)|14989129111;15377518943;15502058943;15558389743;15651547159`);
+var SUBK = rows(`5.02.04.2.01.0001|Perencanaan Pengelolaan Pajak Daerah|Jumlah Dokumen Rencana Pengelolaan Pajak Daerah (Dokumen)|2|2|27186000|P
+5.02.04.2.01.0002|Analisa dan Pengembangan Pajak Daerah, serta Penyusunan Kebijakan Pajak Daerah|Jumlah Dokumen Hasil Analis Pajak Daerah serta Pengembangan Pajak Daerah dan Kebijakan Pajak Daerah (Dokumen)|1|1|37075600|P
+5.02.04.2.01.0005|Pendataan dan Pendaftaran Objek Pajak Daerah|Jumlah Laporan Hasil Pendataan dan Pendaftaran Objek Pajak Daerah, Subjek Pajak dan Wajib Pajak Daerah (Laporan)|3|12|900520600|P
+5.02.04.2.01.0006|Pengolahan, Pemeliharaan, dan Pelaporan Basis Data Pajak Daerah|Jumlah Laporan Hasil Pengolahan, Pemeliharaan, dan Pelaporan Basis Data Pajak Daerah (Laporan)|2|2|1909467500|P
+5.02.04.2.01.0007|Penilaian PBB-P2 serta BPHTB|Jumlah Objek Pajak yang Disesuaikan NJOP nya (Obyek Pajak)|1.500|13.000|63450000|L
+5.02.04.2.01.0008|Penetapan Wajib Pajak Daerah|Jumlah Dokumen Ketetapan Pajak Daerah (Dokumen)|1.000|2.000|376760000|L
+5.02.04.2.01.0009|Pelayanan dan Konsultasi Pajak Daerah|Jumlah Layanan dan Konsultasi Pajak Daerah (Layanan)|3|3|15331000|L
+5.02.04.2.01.0010|Penelitian dan Verifikasi Data Pelaporan Pajak Daerah|Jumlah Data Pelaporan Pajak Daerah yang Telah Dilakukan Penelitian dan Verifikasi (Dokumen)|12|12|12682000|G
+5.02.04.2.01.0011|Penagihan Pajak Daerah|Jumlah Dokumen Hasil Pelaksanaan Penagihan Pajak Daerah (Dokumen)|12|12|2368015160|G
+5.02.04.2.01.0012|Penyelesaian Keberatan Pajak Daerah|Jumlah Dokumen Hasil Penyelesaian Keberatan Pajak Daerah (Dokumen)|2|2|61608600|L
+5.02.04.2.01.0013|Pengendalian, Pemeriksaan dan Pengawasan Pajak Daerah|Jumlah Dokumen Hasil Pemeriksaan serta Pengendalian dan Pengawasan Pajak Daerah (Dokumen)|4|4|7350000|G
+5.02.04.2.01.0014|Pembinaan dan Pengawasan Pengelolaan Pajak Daerah dan Retribusi Daerah|Jumlah Laporan Hasil Pembinaan dan Pengawasan Pengelolaan Retribusi Daerah (Laporan)|4|4|85843758|G
+5.02.04.2.01.0015|Elektronifikasi Transaksi Pemerintah Daerah|Jumlah Laporan Perkembangan Elektronifikasi Transaksi Pemerintah Daerah (Laporan)|1|1|33828050|P
+5.02.01.2.01.0006|Koordinasi dan Penyusunan Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD|Jumlah Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD dan Laporan Hasil Koordinasi Penyusunan Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD (Laporan)|9|9|45491900|K
+5.02.01.2.01.0008|Penyelenggaraan Walidata Pendukung Statistik Sektoral Daerah|Jumlah Dokumen Hasil Penyelenggaraan Walidata Pendukung Statistik Sektoral Daerah (Dokumen)|1|1|530000|K
+5.02.01.2.01.0009|Pelaksanaan Pengumpulan Data Statistik Sektoral Daerah|Jumlah Data Statistik Sektoral Daerah yang Telah Dikumpulkan dan Diperiksa Lingkup Perangkat Daerah (Data)|0|1|530000|K
+5.02.01.2.02.0001|Penyediaan Gaji dan Tunjangan ASN|Jumlah Orang yang Menerima Gaji dan Tunjangan ASN (Orang/bulan)|60|50|6634433582|K
+5.02.01.2.05.0002|Pengadaan Pakaian Dinas beserta Atribut Kelengkapannya|Jumlah Paket Pakaian Dinas beserta Atribut Kelengkapan (Paket)|0|100|50000000|U
+5.02.01.2.06.0001|Penyediaan Komponen Instalasi Listrik/Penerangan Bangunan Kantor|Jumlah Paket Komponen Instalasi Listrik/Penerangan Bangunan Kantor yang Disediakan (Paket)|11|11|9344600|U
+5.02.01.2.06.0002|Penyediaan Peralatan dan Perlengkapan Kantor|Jumlah Paket Peralatan dan Perlengkapan Kantor yang Disediakan (Paket)|34|34|50222800|U
+5.02.01.2.06.0003|Penyediaan Peralatan Rumah Tangga|Jumlah Paket Peralatan Rumah Tangga yang Disediakan (Paket)|27|27|30616050|U
+5.02.01.2.06.0004|Penyediaan Bahan Logistik Kantor|Jumlah Paket Bahan Logistik Kantor yang Disediakan (Paket)|3|3|82830000|U
+5.02.01.2.06.0005|Penyediaan Barang Cetakan dan Penggandaan|Jumlah Paket Barang Cetakan dan Penggandaan yang Disediakan (Paket)|12|12|48067000|U
+5.02.01.2.06.0009|Penyelenggaraan Rapat Koordinasi dan Konsultasi SKPD|Jumlah Laporan Penyelenggaraan Rapat Koordinasi dan Konsultasi SKPD (Laporan)|50|50|402893061|U
+5.02.01.2.07.0006|Pengadaan Peralatan dan Mesin Lainnya|Jumlah Unit Peralatan dan Mesin Lainnya yang Disediakan (Unit)|7|15|125094400|U
+5.02.01.2.07.0010|Pengadaan Sarana dan Prasarana Gedung Kantor atau Bangunan Lainnya|Jumlah Unit Sarana dan Prasarana Gedung Kantor atau Bangunan Lainnya yang Disediakan (Unit)|0|7|37370100|U
+5.02.01.2.08.0001|Penyediaan Jasa Surat Menyurat|Jumlah Laporan Penyediaan Jasa Surat Menyurat (Laporan)|1.100|1.200|15335000|U
+5.02.01.2.08.0002|Penyediaan Jasa Komunikasi, Sumber Daya Air dan Listrik|Jumlah Laporan Penyediaan Jasa Komunikasi, Sumber Daya Air dan Listrik yang Disediakan (Laporan)|5|5|212160000|U
+5.02.01.2.08.0004|Penyediaan Jasa Pelayanan Umum Kantor|Jumlah Laporan Penyediaan Jasa Pelayanan Umum Kantor yang Disediakan (Laporan)|3|4|1023156000|U
+5.02.01.2.09.0002|Penyediaan Jasa Pemeliharaan, Biaya Pemeliharaan, Pajak dan Perizinan Kendaraan Dinas Operasional atau Lapangan|Jumlah Kendaraan Dinas Operasional atau Lapangan yang Dipelihara dan dibayarkan Pajak dan Perizinannya (Unit)|15|15|157858750|U
+5.02.01.2.09.0006|Pemeliharaan Peralatan dan Mesin Lainnya|Jumlah Peralatan dan Mesin Lainnya yang Dipelihara (Unit)|80|80|72975000|U
+5.02.01.2.09.0009|Pemeliharaan/Rehabilitasi Gedung Kantor dan Bangunan Lainnya|Jumlah Gedung Kantor dan Bangunan Lainnya yang Dipelihara/Direhabilitasi (Unit)|2|2|91102600|U`);
+var MATR = rows(`Rasio Pajak Daerah terhadap PDRB|Tujuan|Program Pengelolaan Pendapatan Daerah (Kegiatan Pengelolaan Pendapatan Daerah)|Pendataan dan Pendaftaran Objek Pajak; Penilaian PBB-P2 dan BPHTB; Penetapan Wajib Pajak; Penagihan Pajak; Pengendalian, Pemeriksaan dan Pengawasan|Pembilang rasio adalah realisasi pajak daerah; penyebut (PDRB) dari BPS
+Realisasi Pendapatan Asli Daerah|Sasaran 1|Program Pengelolaan Pendapatan Daerah|Perencanaan Pengelolaan; Analisa dan Pengembangan; Pengolahan Basis Data; Penetapan; Penagihan; Penyelesaian Keberatan; Elektronifikasi Transaksi|Realisasi PAD mencakup pajak, retribusi, kekayaan daerah yang dipisahkan, dan lain-lain PAD yang sah
+Indeks Kepuasan Masyarakat Perangkat Daerah|Sasaran 2|Program Pengelolaan Pendapatan Daerah dan Program Penunjang (layanan umum kantor, sarana dan prasarana)|Pelayanan dan Konsultasi Pajak Daerah; Penyelesaian Keberatan Pajak Daerah; Elektronifikasi Transaksi; Penyediaan Jasa Pelayanan Umum Kantor; Pengadaan Sarana dan Prasarana Gedung Kantor|Selaras dengan strategi RPJMD: Feedback Publik dan Digitalisasi Layanan Publik
+Nilai SAKIP Perangkat Daerah|Sasaran 2|Program Penunjang (Kegiatan Perencanaan, Penganggaran dan Evaluasi Kinerja; Administrasi Keuangan)|Koordinasi dan Penyusunan Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD; Penyelenggaraan Walidata; Pengumpulan Data Statistik Sektoral; Penyediaan Gaji dan Tunjangan ASN|Selaras dengan strategi RPJMD: Transparansi dan Akuntabilitas`);
+var CTABS = ['Peta Cascading', 'Level 1–2', 'Program', 'Kegiatan & Pagu', 'Subkegiatan', 'Matriks IKU'];
+function pf(n) { return Number(n).toLocaleString('id-ID'); }
+function yc(b, v) { return '<div class="ycs"><span class="yc b">2024<b>' + esc(b) + '</b></span>' + v.split(';').map(function (x, i) { return '<span class="yc">' + (2025 + i) + '<b>' + esc(x) + '</b></span>'; }).join('') + '</div>'; }
+function vCascBody() {
+  var KG = KEG.filter(function (r) { return r[0][0] !== '#'; });
+  var h = '<div class="card"><h2>Cascading Kinerja Bapenda 2025–2029</h2><p class="mu" style="line-height:1.6;font-size:.86rem">Cascading kinerja adalah penjabaran kinerja secara berjenjang dari Pemerintah Daerah ke Perangkat Daerah, program, kegiatan, hingga subkegiatan, sehingga setiap level selaras dan dapat ditelusuri. Menjadi acuan penyusunan perjanjian kinerja, IKU, dan laporan kinerja Bapenda.</p><div class="chips" style="margin:6px 0 14px">' + CTABS.map(function (t, i) { return '<button class="chip' + (CT === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CT=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
+  if (CT === 0) {
+    var nP = C12.filter(function (r) { return r[0] === 'Pemda'; }).length;
+    var lv = [['LEVEL 1', 'Pemerintah Daerah (RPJMD)', 'Sasaran 3.1 tata kelola pemerintahan: IKM dan Nilai SAKIP tingkat Pemda', nP, 'indikator', '#1fa2ff', '#1b4fd8'], ['LEVEL 2', 'Kepala Badan', 'Tujuan, sasaran, dan IKU Bapenda sesuai SIPD', C12.length - nP, 'indikator', '#00b09b', '#00796b'], ['LEVEL 3', 'Program dan Kegiatan', 'Program, kegiatan, dan pagu indikatif 2026–2030', KG.length, 'kegiatan', '#f7971e', '#e65100'], ['LEVEL 4', 'Subkegiatan', 'Indikator output, target, dan pagu 2026', SUBK.length, 'subkegiatan', '#8e2de2', '#4a00e0']];
+    h += '<div class="flow">' + lv.map(function (l, i) { return (i ? '<div class="arr">⬇</div>' : '') + '<div class="fl4 rv" style="--c1:' + l[5] + ';--c2:' + l[6] + ';transition-delay:' + i * .12 + 's"><div class="nm">' + l[3] + '<small>' + l[4] + '</small></div><div><small>' + l[0] + '</small><b>' + l[1] + '</b><span>' + l[2] + '</span></div></div>'; }).join('') + '</div>';
+  } else if (CT === 1) {
+    var cur = ''; h += C12.map(function (r) { var hd = r[0] !== cur ? (cur = r[0], '<div class="lvh">' + (r[0] === 'Pemda' ? 'LEVEL 1 · PEMERINTAH DAERAH (RPJMD)' : 'LEVEL 2 · KEPALA BADAN') + '</div>') : ''; return hd + '<div class="cc"><div class="isr">' + esc(r[1]) + '</div><b>' + esc(r[2]) + '</b> <span class="tag nn">' + esc(r[3]) + '</span>' + yc(r[4], r[5]) + '<div class="mu">Penanggung jawab: ' + esc(r[6]) + '</div></div>'; }).join('');
+  } else if (CT === 2) {
+    h += '<div class="lvh">LEVEL 3 · PROGRAM</div>' + PROG.map(function (r) { return '<div class="cc"><div class="isr">' + esc(r[0]) + ' · ' + esc(r[1]) + '</div><div class="isr">Outcome: ' + esc(r[2]) + '</div><b>' + esc(r[3]) + '</b> <span class="tag nn">' + esc(r[4]) + '</span>' + yc(r[5], r[6]) + '<div class="mu">Penanggung jawab: ' + esc(r[7]) + '</div></div>'; }).join('');
+  } else if (CT === 3) {
+    h += '<div class="tw"><table style="min-width:900px"><tr><th>Kode</th><th>Kegiatan</th><th>Outcome / Output</th><th>Pagu 2026</th><th>2027</th><th>2028</th><th>2029</th><th>2030</th><th>Penanggung Jawab</th></tr>' + KEG.map(function (r) {
+      if (r[0][0] === '#') return '<tr class="gr"><td colspan="3">' + esc(r[0].slice(1)) + '</td>' + r[1].split(';').map(function (v) { return '<td>' + pf(v) + '</td>'; }).join('') + '<td></td></tr>';
+      return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td>' + r[3].split(';').map(function (v) { return '<td>' + pf(v) + '</td>'; }).join('') + '<td>' + esc(PJ[r[4]] || r[4]) + '</td></tr>';
+    }).join('') + '</table></div><p class="mu">Pagu dalam rupiah, mengikuti pagu indikatif SIPD.</p>';
+  } else if (CT === 4) {
+    var S = SUBK.filter(function (r) { return CPJ === 'Semua' || r[6] === CPJ; }), tot = S.reduce(function (a, r) { return a + Number(r[5]); }, 0);
+    h += '<div class="chips" style="margin-bottom:10px">' + [['Semua', 'Semua']].concat(Object.keys(PJ).map(function (k) { return [k, PJ[k]]; })).map(function (x) { return '<button class="chip' + (CPJ === x[0] ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CPJ=\'' + x[0] + '\';draw()">' + x[1] + '</button>'; }).join('') + '</div><p><b>' + S.length + '</b> subkegiatan · total pagu 2026 <b>Rp ' + pf(tot) + '</b></p><div class="tw"><table style="min-width:900px"><tr><th>No</th><th>Kode</th><th>Subkegiatan</th><th>Indikator Output</th><th>Baseline 2024</th><th>Target 2026</th><th>Pagu 2026 (Rp)</th><th>Penanggung Jawab</th></tr>' + S.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td><td><b>' + esc(r[4]) + '</b></td><td>' + pf(r[5]) + '</td><td>' + esc(PJ[r[6]]) + '</td></tr>'; }).join('') + '</table></div>';
+  } else {
+    h += MATR.map(function (r) { return '<div class="cc"><b>' + esc(r[0]) + '</b> <span class="tag ba">' + esc(r[1]) + '</span><div class="mu" style="margin-top:6px"><b>Program / kegiatan:</b> ' + esc(r[2]) + '</div><div class="mu"><b>Subkegiatan kunci:</b> ' + esc(r[3]) + '</div><div class="mu"><b>Keterangan:</b> ' + esc(r[4]) + '</div></div>'; }).join('');
+  }
+  return h + '</div>';
+}
+
+/* ---------- Dashboard capaian di Beranda ---------- */
+var LABR = { 'Kepala Bapenda': 'KB', 'Sekretaris': 'SK', 'Kepala Bidang Perencanaan': 'BP', 'Kepala Bidang Pelayanan': 'BL', 'Kepala Bidang Penagihan': 'BG', 'Kasubbag Progkeu': 'PK', 'Kasubbag Umpeg': 'UP' };
+var BK = [['Tercapai (≥100%)', '#16a34a'], ['90 – 99,99%', '#84cc16'], ['75 – 89,99%', '#f59e0b'], ['Di bawah 75%', '#ef4444'], ['Belum diisi / n/a', '#cbd5e1']];
+function pcol(p) { return p === null ? '#94a3b8' : p >= 90 ? '#16a34a' : p >= 75 ? '#d97706' : p >= 60 ? '#ea580c' : '#dc2626'; }
+function bkt(p) { return p === null ? 4 : p >= 100 ? 0 : p >= 90 ? 1 : p >= 75 ? 2 : 3; }
+function lvn(r) { return r.level === 'Kepala OPD' ? 'Kepala Bapenda' : r.level; }
+function avgOf(a) { a = a.filter(function (x) { return x !== null; }); return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
+function twAvg(L, f) { return avgOf(L.map(function (r) { var v = Number(String(r[f]).replace(',', '.')), t = Number(String(r.target).replace(',', '.')); return (r[f] !== '' && r[f] != null && !isNaN(v) && t) ? v / t * 100 : null; })); }
+function vDash() {
+  var R = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH; });
+  var h = '<section class="dsh"><div class="dw"><div class="bar2"><div><h2>Capaian Kinerja Bapenda</h2><div class="mu">Kepala Bapenda sampai Kasubbag · tahun ' + TH + '</div></div>' + yp() + '</div>';
+  if (!R.length) return h + '<div class="card" style="text-align:center;color:var(--mu)">Belum ada data capaian untuk tahun ' + TH + '.</div></div></section>';
+  var cnt = [0, 0, 0, 0, 0]; R.forEach(function (r) { cnt[bkt(capP(r))]++; });
+  var n = R.length, acc = 0;
+  var stops = BK.map(function (b, i) { var s = acc; acc += cnt[i] / n * 360; return b[1] + ' ' + s.toFixed(1) + 'deg ' + acc.toFixed(1) + 'deg'; }).join(',');
+  function tile(c, t, v) { return '<div class="tl"><span><i style="background:' + c + '"></i>' + t + '</span><b>' + v + '</b></div>'; }
+  h += '<div class="sm rv"><div class="dn" style="background:conic-gradient(' + stops + ')"><b>' + n + '<small>indikator</small></b></div><div><div class="tls">' + tile('#1b84ff', 'Indikator', n) + tile('#16a34a', 'Tercapai', cnt[0]) + tile('#ef4444', 'Belum tercapai', cnt[1] + cnt[2] + cnt[3]) + tile('#cbd5e1', 'Belum diisi / n/a', cnt[4]) + '</div><div class="sg">' + BK.map(function (b, i) { return cnt[i] ? '<i style="flex:' + cnt[i] + ';background:' + b[1] + '"></i>' : ''; }).join('') + '</div><div class="lg2">' + BK.map(function (b, i) { return '<span><i style="background:' + b[1] + '"></i>' + b[0] + ' <b>' + cnt[i] + '</b></span>'; }).join('') + '</div></div></div>';
+  var lvs = LEVELS.map(function (l) { return [l, R.filter(function (r) { return lvn(r) === l; })]; }).filter(function (x) { return x[1].length; });
+  var avgs = lvs.map(function (x) { return avgOf(x[1].map(capP)); });
+  h += '<div class="card rv"><h2 style="font-size:1.05rem">Rata-rata capaian per jabatan</h2>' + lvs.map(function (x, i) { var a = avgs[i]; return '<div class="hr"><span>' + esc(x[0]) + '</span><div class="bar"><i style="width:' + Math.min(100, a || 0) + '%;background:' + pcol(a) + '"></i></div><b style="color:' + pcol(a) + '">' + (a === null ? '–' : fmt(a) + '%') + '</b></div>'; }).join('') + '</div>';
+  h += '<div class="lcg">' + lvs.map(function (x, i) {
+    var L = x[1], a = avgs[i], ok = 0; L.forEach(function (r) { if (bkt(capP(r)) === 0) ok++; });
+    var tws = ['tw1', 'tw2', 'tw3', 'tw4'].map(function (f, j) { return ['TW ' + ['I', 'II', 'III', 'IV'][j], twAvg(L, f)]; }); tws.push(['TH', a]);
+    return '<div class="lc rv" style="transition-delay:' + i * .08 + 's"><div class="lh"><div class="av">' + (LABR[x[0]] || '•') + '</div><div class="lt2"><b>' + esc(x[0]) + '</b><span>' + L.length + ' indikator · ' + ok + ' tercapai</span></div><div class="pc"><b style="color:' + pcol(a) + '">' + (a === null ? '–' : fmt(a) + '%') + '</b><span>CAPAIAN</span></div></div><div class="sg">' + L.map(function (r) { return '<i style="flex:1;background:' + BK[bkt(capP(r))][1] + '"></i>'; }).join('') + '</div><div class="tws">' + tws.map(function (t) { return '<div><div class="tbv"><i style="height:' + (t[1] === null ? 6 : Math.max(6, Math.min(100, t[1]))) + '%;background:' + (t[1] === null ? '#dbe3f0' : pcol(t[1])) + '"></i></div><small>' + t[0] + '</small></div>'; }).join('') + '</div><div class="lb"><button class="btn s" onclick="go(\'cap\')">Rincian</button></div></div>';
+  }).join('') + '</div></div></section>';
+  return h;
+}
+
 loadAll();
 </script>
 </body>
