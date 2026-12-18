@@ -180,12 +180,12 @@ footer{background:#00296b;color:#fff;font-weight:700;text-align:center;padding:1
 .hr2{display:grid;grid-template-columns:minmax(180px,300px) 1fr 64px;gap:12px;align-items:center;margin:11px 0;font-size:.86rem}.hr2 b:last-child{text-align:right}
 .tl.rp b{font-size:1.15rem;word-break:break-word}
 td input.rq{width:122px}
-.paper{background:#fff;max-width:21.59cm;margin:0 auto;padding:1.5cm 1.5cm 1cm 2cm;box-shadow:0 10px 30px rgba(2,18,58,.25);font-family:Tahoma,Verdana,Geneva,sans-serif;font-size:11pt;color:#000;box-sizing:border-box}
+.paper{background:#fff;max-width:21cm;margin:0 auto;padding:.75cm 1.5cm 1cm 2cm;box-shadow:0 10px 30px rgba(2,18,58,.25);font-family:Tahoma,Verdana,Geneva,sans-serif;font-size:11pt;color:#000;box-sizing:border-box}
 .paper table{min-width:0;width:100%;font-size:inherit}
 .paper td,.paper th{border:0;padding:1px 4px;font-size:inherit;text-transform:none;letter-spacing:0;color:#000;vertical-align:top;background:none}
 .paper table.pt td,.paper table.pt th{border:1px solid #000;padding:4px 6px}.paper table.pt th{text-align:center;font-weight:bold}
 .paper img{display:block}
-@media print{@page{size:215.9mm 355.6mm;margin:15mm 15mm 10mm 20mm}.paper{padding:0}}
+@media print{@page{size:210mm 297mm;margin:7.5mm 15mm 10mm 20mm}.paper{padding:0}}
 @media(max-width:700px){.paper{padding:18px 12px;font-size:10pt}.hr2{grid-template-columns:120px 1fr 54px}}
 .pkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
 .pkf h2{margin:0 0 6px;font-size:1.05rem;color:var(--navy)}.pkf table{min-width:640px}.pkf td input{width:100%}.pkf td{border:0;padding:4px}
@@ -367,6 +367,7 @@ footer:before{opacity:.11}
 .otree ul.pli,.otree ol.pli{display:block;position:static;padding:0 0 0 18px;margin:8px 0 0;justify-content:flex-start}
 .otree .pli::before{display:none!important}
 .pn{overflow-wrap:anywhere}
+.pejrow{display:flex;gap:8px;align-items:center;margin:4px 0 12px;flex-wrap:wrap}.pejrow select{flex:1;min-width:260px}
 </style>
 </head>
 <body>
@@ -401,7 +402,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwHQCbO-2OoBhoX789LdU-DtL
 // Kotak predikat di Beranda (ubah sesuai hasil evaluasi terbaru)
 var HASIL = { tahun: 2025, predikat: 'BB', nilai: '77,85' };
 
-var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi', 'pk', 'anggaran', 'iku', 'nilai'];
+var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi', 'pk', 'anggaran', 'iku', 'nilai', 'pejabat'];
 var DOKCAT = ['Renstra', 'Cascading', 'Pohon Kinerja', 'IKU', 'Manajemen Risiko', 'Perjanjian Kinerja', 'Renja', 'DPA', 'Rencana Aksi', 'Dokumen Lainnya'];
 var LAPCAT = ['LKjIP', 'Laporan Monev Triwulan'];
 var UNITS = ['Sekretariat', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah', 'Bidang Pelayanan, Penetapan dan Keberatan', 'Bidang Penagihan, Penindakan dan Pelaporan'];
@@ -445,7 +446,7 @@ function draw() {
   $('adm').textContent = ADMIN ? 'Keluar' : 'Login';
   var t = VIEW.t;
   $('main').innerHTML = t === 'home' ? vHome() : t === 'plan' ? vPlan() : t === 'lap' ? vOct('Pelaporan Kinerja', LAPMENU, 'laporan', 'Pilih laporan, atau lihat capaian kinerja dan anggaran') :
-    t === 'aksi' ? vOct('Aksi Akuntabilitas', UNITS, 'aksiu', null, 'eval') : t === 'dok' ? vDokX() : t === 'cap' ? ckTabs('cap') + vCap() : t === 'angg' ? ckTabs('angg') + vAngg() : t === 'eval' ? vOct('Evaluasi Akuntabilitas Kinerja Internal', ['LHE AKIP Internal', 'TL LHE AKIP Internal', 'Aksi Akuntabilitas'], 'nav', 'Pilih menu evaluasi') : t === 'lheak' ? vLheAk() : t === 'lhe' ? vLhe() : t === 'ukur' ? vOct('Pengukuran Kinerja', ['Capaian Kinerja', 'Capaian Anggaran'], 'nav', 'Pilih jenis pengukuran kinerja') : t === 'lapcap' ? vLapCap() : t === 'pkview' ? vPkView() : t === 'pkform' ? vPkForm() : vAksi();
+    t === 'aksi' ? vOct('Aksi Akuntabilitas', UNITS, 'aksiu', null, 'eval') : t === 'dok' ? vDokX() : t === 'cap' ? ckTabs('cap') + vCap() : t === 'angg' ? ckTabs('angg') + vAngg() : t === 'eval' ? vOct('Evaluasi Akuntabilitas Kinerja Internal', ['LHE AKIP Internal', 'TL LHE AKIP Internal', 'Aksi Akuntabilitas'], 'nav', 'Pilih menu evaluasi') : t === 'lheak' ? vLheAk() : t === 'lhe' ? vLhe() : t === 'ukur' ? vOct('Pengukuran Kinerja', ['Capaian Kinerja', 'Capaian Anggaran'], 'nav', 'Pilih jenis pengukuran kinerja') : t === 'lapcap' ? vLapCap() : t === 'pkview' ? vPkView() : t === 'pkform' ? vPkForm() : t === 'pejabat' ? vPejabat() : vAksi();
   if (ERR) $('main').insertAdjacentHTML('afterbegin', '<div style="max-width:1180px;margin:12px auto 0;padding:10px 16px;background:#fff3cd;border-radius:10px;color:#7a5200;font-size:.85rem">⚠️ Sebagian data gagal dimuat. Pastikan Apps Script sudah di-Deploy dengan versi terbaru (Deploy → Manage deployments → New version), lalu muat ulang halaman.<br><b>Rincian:</b> ' + esc(ERRM.join(' · ')) + '</div>');
   fx();
 }
@@ -893,14 +894,14 @@ function pkDoc(r, w) {
   var kop = '<table width="100%" cellspacing="0" cellpadding="0" style="width:100%"><tr><td width="95" valign="top"><img src="' + logo + '" width="84" height="79" alt=""></td><td align="center" style="font-family:Arial,Helvetica,sans-serif;line-height:1.2"><span style="font-size:14pt">PEMERINTAH KABUPATEN BREBES</span><br><b style="font-size:18pt">BADAN PENDAPATAN DAERAH</b><br><span style="font-size:10pt">Jalan Veteran Nomor 11 Telepon (0283) 672545&nbsp; Brebes 52211</span><br><span style="font-size:10pt">Pos-el: bapenda.brebeskab@gmail.go.id</span></td><td width="95"></td></tr></table><div style="border-top:3pt solid #000;margin:4px 0 22px"></div>';
   function ident(n, jb) { return '<table class="pl" cellspacing="0" cellpadding="0" style="' + FT + 'line-height:1.5"><tr><td width="80">&nbsp;&nbsp;Nama</td><td>: ' + esc(n) + '</td></tr><tr><td>&nbsp;&nbsp;Jabatan</td><td>: ' + esc(jb) + '</td></tr></table>'; }
   function pg(t, ind2) { return '<p style="' + FT + 'text-align:justify;line-height:1.5;margin:0 0 8px;' + (ind2 ? 'text-indent:1.9cm' : '') + '">' + t + '</p>'; }
-  function side(lbl, jb, n, pk, nip) { return '<td align="center" valign="top" width="50%">' + lbl + '<br>' + esc(jb) + '<br><br><br><br><br><b>' + esc(n) + '</b>' + (pk ? '<br>' + esc(pk) : '') + (nip ? '<br>NIP. ' + esc(nip) : '') + '</td>'; }
+  function side(lbl, jb, n, pk, nip) { return '<td align="center" valign="top" width="50%">' + lbl + '<br>' + esc(jb) + '<br><br><br><br><br><b>' + esc(n) + '</b>' + (pk && pk !== '-' ? '<br>' + esc(pk) : '') + (nip ? '<br>NIP. ' + esc(nip) : '') + '</td>'; }
   function sig() { return '<table class="pl" width="100%" cellspacing="0" cellpadding="0" style="width:100%;' + FT + 'text-align:center;line-height:1.45;margin-top:14px"><tr><td width="50%"></td><td width="50%" align="center">' + tgl + '</td></tr><tr>' + side('Pihak Kedua,', r.jabatan2, r.nama2, r.pangkat2, r.nip2) + side('Pihak Pertama,', r.jabatan1, r.nama1, r.pangkat1, r.nip1) + '</tr></table>'; }
-  var h = kop + '<p style="' + FT + 'text-align:center;font-weight:bold;text-decoration:underline;margin:0 0 18px">' + esc(jn) + ' TAHUN ' + esc(y) + '</p>' +
+  var h = kop + '<p style="' + FT + 'text-align:center;font-weight:bold;text-decoration:underline;margin:0 0 18px">' + pkTtl(r) + '</p>' +
     pg('Dalam rangka mewujudkan manajemen pemerintahan yang efektif, transparan, dan akuntabel serta berorientasi pada hasil, kami yang bertanda tangan di bawah ini :', 1) +
     ident(r.nama1, r.jabatan1) + pg('selanjutnya disebut pihak pertama') + ident(r.nama2, r.jabatan2) + pg('selaku atasan langsung pihak pertama,&nbsp; selanjutnya disebut pihak kedua') +
     pg('Pihak pertama berjanji akan mewujudkan target kinerja yang seharusnya sesuai lampiran perjanjian ini, dalam rangka mencapai target kinerja jangka menengah seperti yang telah ditetapkan dalam dokumen perencanaan. Keberhasilan dan kegagalan pencapaian target kinerja tersebut menjadi tanggung jawab kami.', 1) +
     pg('Pihak kedua akan melakukan supervisi yang diperlukan serta akan melakukan evaluasi terhadap capaian kinerja dari perjanjian ini dan mengambil tindakan yang diperlukan dalam rangka pemberian penghargaan dan sanksi.') + sig() +
-    '<p style="page-break-before:always;' + FT + 'text-align:center;font-weight:bold;margin:0 0 14px;line-height:1.35">' + esc(jn) + ' TAHUN ' + esc(y) + (f > 1 ? '<br>' + esc(String(r.jabatan1).toUpperCase()) : '') + '<br><span style="color:#e00000">(PERANGKAT DAERAH)</span></p>';
+    '<p style="page-break-before:always;' + FT + 'text-align:center;font-weight:bold;margin:0 0 14px;line-height:1.35">' + pkTtl(r) + (f > 1 ? '<br>' + esc(pkHdJab(r.jabatan1)) : '') + '<br>BADAN PENDAPATAN DAERAH</p>';
   var head1 = f === 1 ? 'SASARAN STRATEGIS' : f === 2 ? 'SASARAN PROGRAM DAN KEGIATAN' : 'SASARAN SUB KEGIATAN', head2 = f === 1 ? 'PROGRAM' : f === 2 ? 'PROGRAM/KEGIATAN' : 'KEGIATAN/SUBKEGIATAN';
   h += '<table class="pt" border="1" cellspacing="0" cellpadding="4" width="100%" style="width:100%;border-collapse:collapse;' + FT + '"><tr><th width="32%">' + head1 + '</th><th width="33%">INDIKATOR KINERJA</th><th width="35%">TARGET</th></tr><tr><td align="center">(1)</td><td align="center">(2)</td><td align="center">(3)</td></tr>';
   var i = 0, num = f > 1;
@@ -923,7 +924,7 @@ function pkDoc(r, w) {
 }
 function pkWord(id) {
   var r = pkFind(id); if (!r) return;
-  var css = '@page Section1{size:21.59cm 35.56cm;margin:1.5cm 1.5cm 1cm 2cm;mso-page-orientation:portrait}div.Section1{page:Section1}body{' + FT + '}table{border-collapse:collapse}td,th{vertical-align:top;color:#000}table.pt td,table.pt th{border:1px solid #000;padding:4px 6px}table.pt th{text-align:center}table.pl td{border:0;padding:1px 4px}';
+  var css = '@page Section1{size:21cm 29.7cm;margin:.75cm 1.5cm 1cm 2cm;mso-page-orientation:portrait}div.Section1{page:Section1}body{' + FT + '}table{border-collapse:collapse}td,th{vertical-align:top;color:#000}table.pt td,table.pt th{border:1px solid #000;padding:4px 6px}table.pt th{text-align:center}table.pl td{border:0;padding:1px 4px}';
   var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Perjanjian Kinerja</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>' + css + '</style></head><body><div class="Section1">' + pkDoc(r, true) + '</div></body></html>';
   var B = '----=_NextPart_pk_' + Date.now();
   var mht = 'MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary="' + B + '"; type="text/html"\r\n\r\n--' + B + '\r\nContent-Type: text/html; charset="utf-8"\r\nContent-Transfer-Encoding: 8bit\r\nContent-Location: file:///C:/pk/pk.htm\r\n\r\n' + html + '\r\n\r\n--' + B + '\r\nContent-Type: image/png\r\nContent-Transfer-Encoding: base64\r\nContent-Location: file:///C:/pk/logo.png\r\n\r\n' + LOGO_B64 + '\r\n\r\n--' + B + '--\r\n';
@@ -935,7 +936,7 @@ function pkWord(id) {
 /* ---- daftar & tampilan ---- */
 function vPkList() {
   var L = (D.pk || []).filter(function (r) { return Number(r.tahun) === TH; });
-  var h = '<div class="card"><div class="bar2"><div><h2>Generate Perjanjian Kinerja ' + TH + '</h2><div class="mu">Format mengikuti template Bapenda: Kepala Badan, Sekretaris/Kepala Bidang, dan Kasubbag. Dokumen siap dicetak (PDF) atau diunduh sebagai Word.</div></div>' + (ADMIN ? '<button class="btn" onclick="pkNew()">+ Buat Perjanjian Kinerja</button>' : '') + '</div><div class="tw"><table><tr><th>Pihak Pertama</th><th>Pihak Kedua</th><th>Indikator</th><th>Total Anggaran</th><th></th></tr>';
+  var h = '<div class="card"><div class="bar2"><div><h2>Generate Perjanjian Kinerja ' + TH + '</h2><div class="mu">Format mengikuti template Bapenda: Kepala Badan, Sekretaris/Kepala Bidang, dan Kasubbag. Dokumen siap dicetak (PDF) atau diunduh sebagai Word.</div></div>' + (ADMIN ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="go(\'pejabat\')">👥 Data Pejabat</button><button class="btn" onclick="pkNew()">+ Buat Perjanjian Kinerja</button></div>' : '') + '</div><div class="tw"><table><tr><th>Pihak Pertama</th><th>Pihak Kedua</th><th>Indikator</th><th>Total Anggaran</th><th></th></tr>';
   L.forEach(function (r) {
     h += '<tr><td><b>' + esc(r.nama1) + '</b><div class="mu">' + esc(r.jabatan1) + '</div></td><td>' + esc(r.nama2) + '<div class="mu">' + esc(r.jabatan2) + '</div></td><td>' + pj(r.indikator).filter(function (x) { return !x.h; }).length + '</td><td>' + rp(angTot(pj(r.anggaran))) + '</td><td style="white-space:nowrap"><button class="btn s" onclick="go(\'pkview\',null,\'' + r.id + '\')">Lihat / Cetak</button> <button class="btn g s" onclick="pkWord(\'' + r.id + '\')">Word</button>' +
       (ADMIN ? ' <button class="btn g s" onclick="pkEdit(\'' + r.id + '\')">Ubah</button> ' + (DEL === r.id ? '<button class="btn d s" onclick="del(\'pk\',\'' + r.id + '\')">Yakin hapus?</button>' : '<button class="btn g s" onclick="DEL=\'' + r.id + '\';draw()">Hapus</button>') : '') + '</td></tr>';
@@ -946,7 +947,7 @@ function vPkList() {
 function vPkView() {
   var r = pkFind(VIEW.val);
   if (!r) return '<div class="wrap"><div class="card">Data tidak ditemukan.</div></div>';
-  return '<div class="wrap noprint"><div class="bar2"><button class="btn g" onclick="go(\'dok\',\'dokumen\',\'Perjanjian Kinerja\')">← Kembali</button><div style="display:flex;gap:8px"><button class="btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button><button class="btn g" onclick="pkWord(\'' + r.id + '\')">📄 Unduh Word</button></div></div><div class="mu" style="color:#fff">Ukuran kertas F4/Legal (21,59 × 35,56 cm). Saat mencetak, pilih ukuran kertas Legal dan matikan "Header dan footer".</div></div><div class="wrap" style="padding-top:8px"><div class="paper">' + pkDoc(r) + '</div></div>';
+  return '<div class="wrap noprint"><div class="bar2"><button class="btn g" onclick="go(\'dok\',\'dokumen\',\'Perjanjian Kinerja\')">← Kembali</button><div style="display:flex;gap:8px"><button class="btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button><button class="btn g" onclick="pkWord(\'' + r.id + '\')">📄 Unduh Word</button></div></div><div class="mu" style="color:#fff">Ukuran kertas A4 (21 × 29,7 cm). Saat mencetak, pilih ukuran kertas A4 dan matikan "Header dan footer".</div></div><div class="wrap" style="padding-top:8px"><div class="paper">' + pkDoc(r) + '</div></div>';
 }
 
 /* ---- editor ---- */
@@ -956,7 +957,6 @@ function pkAuto(q) {
   PKF.ind = g.ind.length ? g.ind : [{ s: '', i: '', t: '' }]; PKF.ang = g.ang.length ? g.ang : [{ t: 'p', p: '', a: '', k: '' }];
   if (!q) { toast('Terisi otomatis: ' + g.ind.length + ' baris indikator, ' + g.ang.length + ' baris anggaran' + (Number(PKF.tahun) === 2027 ? ' (DPA 2027)' : ' (pagu indikatif cascading)')); draw(); }
 }
-function pkNew() { PKF = pkBlank('Kepala Bapenda'); pkAuto(true); go('pkform'); }
 function pkEdit(id) {
   var r = pkFind(id); if (!r) return;
   function S(x) { return String(x == null ? '' : x); }
@@ -964,11 +964,6 @@ function pkEdit(id) {
     ind: pj(r.indikator).map(function (x) { return { s: x.s || '', i: x.i || '', t: x.t || '', h: x.h ? 1 : 0 }; }), ang: pj(r.anggaran).map(function (x) { return { t: x.t === 's' ? 's' : 'p', p: x.p || '', a: x.a === undefined ? '' : x.a, k: x.k || '' }; }) };
   if (!PKF.ind.length) PKF.ind.push({ s: '', i: '', t: '' }); if (!PKF.ang.length) PKF.ang.push({ t: 'p', p: '', a: '', k: '' });
   go('pkform');
-}
-function pkLvl(l) {
-  var j = PKJ[l], old = PKF.level; PKF.level = l; PKF.jabatan1 = j[0]; PKF.jabatan2 = j[1];
-  if (pkFmt(l) === 1) PKF.nama2 = BUPATI; else if (PKF.nama2 === BUPATI) PKF.nama2 = '';
-  pkAuto(true); draw();
 }
 function pkAdd(t) { PKF[t].push(t === 'ind' ? { s: '', i: '', t: '' } : { t: 's', p: '', a: '', k: '' }); draw(); }
 function pkRm(t, i) { PKF[t].splice(i, 1); if (!PKF[t].length) pkAdd(t); else draw(); }
@@ -979,7 +974,7 @@ function vPkForm() {
   function opt(a, v) { return a.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join(''); }
   var h = '<div class="wrap pkf"><div class="bar2"><button class="btn g" onclick="go(\'dok\',\'dokumen\',\'Perjanjian Kinerja\')">← Batal</button><div class="ttl" style="margin:0">' + (f.id ? 'Ubah' : 'Buat') + ' Perjanjian Kinerja</div><button class="btn" onclick="pkSave()">Simpan</button></div>' +
     '<div class="card"><h2>1. Identitas dokumen</h2><div class="pkg"><div><label>Jenis</label><select onchange="PKF.jenis=this.value">' + opt(['Perjanjian Kinerja', 'Perubahan Perjanjian Kinerja'], f.jenis) + '</select></div><div><label>Tahun</label><input type="number" value="' + esc(f.tahun) + '" oninput="PKF.tahun=Number(this.value)"></div><div><label>Level (menentukan format dokumen)</label><select onchange="pkLvl(this.value)">' + opt(LEVELS, f.level) + '</select></div>' + inp('tempat', 'Tempat penandatanganan') + inp('tanggal', 'Tanggal penandatanganan', 'date') + '</div><div class="mu" style="margin-top:6px">Format: ' + (['', 'Kepala Badan (Perangkat Daerah)', 'Sekretaris / Kepala Bidang', 'Kasubbag (sub kegiatan)'][pkFmt(f.level)]) + '. Mengganti level atau tahun lalu menekan tombol ⚡ mengisi ulang indikator dan anggaran.</div></div>' +
-    '<div class="card"><h2>2. Pihak Pertama (yang berjanji)</h2><div class="pkg">' + inp('nama1', 'Nama') + inp('pangkat1', 'Pangkat / golongan') + inp('nip1', 'NIP') + inp('jabatan1', 'Jabatan') + '</div><h2 style="margin-top:18px">3. Pihak Kedua (atasan langsung)</h2><div class="pkg">' + inp('nama2', 'Nama') + inp('pangkat2', 'Pangkat / golongan') + inp('nip2', 'NIP') + inp('jabatan2', 'Jabatan') + '</div></div>' +
+    '<div class="card"><h2>2. Pihak Pertama (yang berjanji)</h2>' + pejSel(1) + '<div class="pkg">' + inp('nama1', 'Nama') + inp('pangkat1', 'Pangkat / golongan') + inp('nip1', 'NIP') + inp('jabatan1', 'Jabatan') + '</div><h2 style="margin-top:18px">3. Pihak Kedua (atasan langsung)</h2>' + pejSel(2) + '<div class="pkg">' + inp('nama2', 'Nama') + inp('pangkat2', 'Pangkat / golongan') + inp('nip2', 'NIP') + inp('jabatan2', 'Jabatan') + '</div></div>' +
     '<div class="card"><div class="bar2"><h2>4. Sasaran, indikator, dan target</h2><button class="btn s" onclick="pkAuto()">⚡ Isi otomatis indikator &amp; anggaran</button></div><div class="mu" style="margin-bottom:6px">Baris dengan sasaran yang sama digabung otomatis di dokumen. Pilih tipe "Judul" untuk baris judul (mis. Output Kegiatan) yang melebar penuh.</div><div class="tw"><table><tr><th width="100">Tipe</th><th>Sasaran / kelompok</th><th>Indikator kinerja</th><th width="150">Target</th><th width="40"></th></tr>' +
     f.ind.map(function (x, i) { return '<tr><td><select onchange="PKF.ind[' + i + '].h=this.value===\'Judul\'?1:0"><option' + (x.h ? '' : ' selected') + '>Indikator</option><option' + (x.h ? ' selected' : '') + '>Judul</option></select></td><td><input value="' + esc(x.s) + '" oninput="PKF.ind[' + i + '].s=this.value"></td><td><input value="' + esc(x.i) + '" oninput="PKF.ind[' + i + '].i=this.value"></td><td><input value="' + esc(x.t) + '" oninput="PKF.ind[' + i + '].t=this.value"></td><td><button class="btn g s" onclick="pkRm(\'ind\',' + i + ')">✕</button></td></tr>'; }).join('') + '</table></div><button class="btn g s" style="margin-top:8px" onclick="pkAdd(\'ind\')">+ Tambah baris</button></div>' +
     '<div class="card"><h2>5. Anggaran</h2><div class="mu" style="margin-bottom:6px">Baris "Induk" bernomor (program/kegiatan); baris "Rincian" berhuruf a, b, c di bawahnya. Jumlah induk dihitung otomatis dari rinciannya.</div><div class="tw"><table><tr><th width="110">Tipe</th><th>Uraian</th><th width="170">Anggaran (Rp)</th><th width="170">Keterangan</th><th width="40"></th></tr>' +
@@ -1145,7 +1140,7 @@ function vPohon() {
 
 /* ===== v6: Pengukuran dikembalikan; bagan capaian ada di Pelaporan ===== */
 NAVMAP['Capaian Kinerja dan Anggaran'] = 'lapcap';
-function grp() { var t = VIEW.t; return t === 'home' ? 0 : (t === 'plan' || t === 'pkview' || t === 'pkform' || (t === 'dok' && VIEW.k === 'dokumen')) ? 1 : (t === 'ukur' || t === 'cap' || t === 'angg') ? 2 : (t === 'lap' || t === 'lapcap' || (t === 'dok' && VIEW.k === 'laporan')) ? 3 : 4; }
+function grp() { var t = VIEW.t; return t === 'home' ? 0 : (t === 'plan' || t === 'pkview' || t === 'pkform' || t === 'pejabat' || (t === 'dok' && VIEW.k === 'dokumen')) ? 1 : (t === 'ukur' || t === 'cap' || t === 'angg') ? 2 : (t === 'lap' || t === 'lapcap' || (t === 'dok' && VIEW.k === 'laporan')) ? 3 : 4; }
 function navH() {
   var g = grp();
   function b(i, t, a) { return '<div class="mi"><button class="' + (g === i ? 'on' : '') + '" onclick="' + a + '">' + t + '</button></div>'; }
@@ -1314,6 +1309,50 @@ function vLheAk() {
   docs.forEach(function (r, i) { h += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.tahun) + '</td><td>' + esc(r.judul) + '</td><td>' + lnk(r.url) + '</td><td class="mu">' + esc(r.diperbarui) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('dokumen', r.id) + '</td>' : '') + '</tr>'; });
   if (!docs.length) h += '<tr><td colspan="6" class="mu">Belum ada dokumen LHE SAKIP.</td></tr>';
   return h + '</table></div></div></div>';
+}
+
+/* ===== v9: format PK mengikuti TEMPLATE_PK_1 (A4, judul Perubahan) + database pejabat ===== */
+// nama, jabatan, pangkat/golongan, NIP (dari tabel "Daftar Nama Pejabat Bapenda" pada template)
+var PEJ_DEFAULT = [["PARAMITHA WIDYA KUSUMA, S.E., M.M.", "Bupati Brebes", "-", ""], ["ANNA DWI RAHAYUNING RIZKY, S.T., M.T.", "Kepala BAPENDA Kab. Brebes", "Pembina Tk. I / IVb", "19830606 200604 2 011"], ["", "Sekretaris Bapenda Kab. Brebes", "", ""], ["HAYBAN NAZHIR, S.STP., M.Si.", "Kepala Bidang Perencanaan dan Pengembangan Pendapatan Daerah", "Penata Tk.I / IIId", "19900611 201206 1 002"], ["ISMA NURFEA HARDINI, S.E., M.Si.", "Kepala Bidang Pelayanan, Penetapan dan Keberatan", "Penata Tk.I / IIId", "19850208 201101 2 007"], ["SAEFUL BAKHTIAR, S.STP.", "Kepala Bidang Penagihan, Penindakan dan Pelaporan", "Penata / IIIc", "19930516 201406 1 001"], ["AGUS REDI SUSANTO, S.Kom., M.M.", "Kepala Subbagian Program dan Keuangan", "Penata / IIIc", "19830801 200901 1 014"], ["JOELITA PRAMUDYANTI, S.E.", "Kepala Subbagian Umum dan Kepegawaian", "Penata Muda Tk. I / IIIb", "19720721 20100 1 2001"]];
+var ATASAN = { 'Kepala Bapenda': 'Bupati', 'Sekretaris': 'Kepala Bapenda', 'Kepala Bidang Perencanaan': 'Kepala Bapenda', 'Kepala Bidang Pelayanan': 'Kepala Bapenda', 'Kepala Bidang Penagihan': 'Kepala Bapenda', 'Kasubbag Progkeu': 'Sekretaris', 'Kasubbag Umpeg': 'Sekretaris' };
+FORM.pejabat = [['nama', 'Nama (lengkap dengan gelar)', 'text'], ['jabatan', 'Jabatan', 'text'], ['pangkat', 'Pangkat / golongan', 'text'], ['nip', 'NIP', 'text']];
+function pejList() { var L = D.pejabat || []; return L.length ? L : PEJ_DEFAULT.map(function (p) { return { nama: p[0], jabatan: p[1], pangkat: p[2], nip: p[3] }; }); }
+function pejLevel(j) {
+  j = String(j || '');
+  return /bupati/i.test(j) ? 'Bupati' : /kepala\s+(bapenda|badan)/i.test(j) ? 'Kepala Bapenda' : /^sekretaris/i.test(j) ? 'Sekretaris' : /bidang perencanaan/i.test(j) ? 'Kepala Bidang Perencanaan' : /bidang pelayanan/i.test(j) ? 'Kepala Bidang Pelayanan' : /bidang penagihan/i.test(j) ? 'Kepala Bidang Penagihan' : /sub\s?bagian program|kasubbag.*program/i.test(j) ? 'Kasubbag Progkeu' : /sub\s?bagian umum|kasubbag.*umum/i.test(j) ? 'Kasubbag Umpeg' : '';
+}
+function pejFind(l) { return pejList().filter(function (p) { return pejLevel(p.jabatan) === l; })[0]; }
+// jabatan pada dokumen memakai penulisan resmi (sama dengan template PK), bukan singkatan di database
+function pejFormal(p) {
+  var l = pejLevel(p.jabatan);
+  return l === 'Bupati' ? 'Bupati Brebes' : (l && PKJ[l]) ? PKJ[l][0] : (p.jabatan || '');
+}
+function pkApplyPej(side, p, fb) {
+  PKF['nama' + side] = p ? (p.nama || '') : ''; PKF['pangkat' + side] = p ? (p.pangkat || '') : ''; PKF['nip' + side] = p ? (p.nip || '') : '';
+  PKF['jabatan' + side] = (p && p.jabatan) ? pejFormal(p) : fb;
+}
+function pkAutoPej() { var l = PKF.level; pkApplyPej(1, pejFind(l), PKJ[l][0]); pkApplyPej(2, pejFind(ATASAN[l]), PKJ[l][1]); }
+function pkLvl(l) { PKF.level = l; pkAutoPej(); pkAuto(true); draw(); }
+function pkNew() { PKF = pkBlank('Kepala Bapenda'); pkAutoPej(); pkAuto(true); go('pkform'); }
+function pkPick(side, i) { if (i === '') return; var p = pejList()[Number(i)]; if (p) { pkApplyPej(side, p, PKF['jabatan' + side]); draw(); } }
+function pkClear(side) { PKF['nama' + side] = ''; PKF['pangkat' + side] = ''; PKF['nip' + side] = ''; draw(); }
+function pejSel(side) {
+  return '<div class="pejrow"><select onchange="pkPick(' + side + ',this.value)"><option value="">👥 Pilih pejabat dari database…</option>' + pejList().map(function (p, i) { return '<option value="' + i + '">' + esc((p.nama || '(nama belum diisi)') + ' — ' + p.jabatan) + '</option>'; }).join('') + '</select><button class="btn g s" onclick="pkClear(' + side + ')">✕ Kosongkan nama, pangkat, NIP</button><button class="btn g s" onclick="go(\'pejabat\')">👥 Kelola data pejabat</button></div><div class="mu" style="margin:-6px 0 10px">Pilih pejabat dari database; hasilnya tetap bisa dihapus atau diketik ulang pada kolom di bawah.</div>';
+}
+function pkTtl(r) { var jn = String(r.jenis || 'Perjanjian Kinerja').toUpperCase(); return (jn.indexOf('PERUBAHAN') === 0 ? 'PERUBAHAN<br>' : '') + 'PERJANJIAN KINERJA TAHUN ' + esc(r.tahun); }
+function pkHdJab(j) { return String(j || '').replace(/\s+(bapenda|badan pendapatan daerah)(\s+kab(\.|upaten)?\s*brebes)?\s*$/i, '').toUpperCase(); }
+function vPejabat() {
+  var L = pejList(), dflt = !(D.pejabat || []).length;
+  var h = '<div class="wrap"><div class="bar2"><button class="btn g" onclick="go(\'dok\',\'dokumen\',\'Perjanjian Kinerja\')">← Kembali</button><div class="ttl" style="margin:0">Data Pejabat</div><span></span></div><div class="card"><div class="bar2"><div><h2>Daftar Pejabat Bapenda</h2><div class="mu">Dipakai untuk memilih Pihak Pertama dan Pihak Kedua saat membuat Perjanjian Kinerja. Di formulir PK, isian hasil pilihan tetap bisa dihapus atau diganti.</div></div>' +
+    (ADMIN ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (dflt ? '<button class="btn" onclick="pejImport()">⬇ Simpan daftar template ke database</button>' : '') + '<button class="btn g" onclick="openForm(\'pejabat\')">+ Tambah pejabat</button></div>' : '') + '</div>' +
+    (dflt ? '<div class="anw" style="margin:6px 0 10px">Database masih kosong, jadi yang dipakai adalah daftar bawaan dari template (' + L.length + ' pejabat).' + (ADMIN ? ' Klik "Simpan daftar template ke database" agar daftar ini bisa diubah dan dihapus.' : '') + '</div>' : '') +
+    '<div class="tw"><table><tr><th>No</th><th>Nama</th><th>Jabatan</th><th>Pangkat / Gol.</th><th>NIP</th><th>Terisi otomatis untuk</th>' + (ADMIN && !dflt ? '<th></th>' : '') + '</tr>';
+  L.forEach(function (p, i) { h += '<tr><td>' + (i + 1) + '</td><td><b>' + (esc(p.nama) || '<span class="mu">(nama belum diisi)</span>') + '</b></td><td>' + esc(p.jabatan) + '</td><td>' + (esc(p.pangkat) || '–') + '</td><td>' + (esc(p.nip) || '–') + '</td><td class="mu">' + (esc(pejLevel(p.jabatan)) || '–') + '</td>' + (ADMIN && !dflt ? '<td style="white-space:nowrap">' + actBtns('pejabat', p.id) + '</td>' : '') + '</tr>'; });
+  return h + '</table></div></div></div>';
+}
+function pejImport() {
+  var rows2 = PEJ_DEFAULT.map(function (p) { return { nama: p[0], jabatan: p[1], pangkat: p[2], nip: p[3] }; });
+  call('apiSaveMany', ['pejabat', rows2, PIN], function (n) { toast(n + ' pejabat disimpan ke database'); reload('pejabat'); });
 }
 
 try { call('apiVersion', [], function (v) { document.getElementById('ver').innerHTML += ' <small style="opacity:.6;font-weight:400">· server ' + esc(v) + '</small>'; }, function () { document.getElementById('ver').innerHTML += ' <small style="color:#ffd36a;font-weight:400">· server belum diperbarui</small>'; }); } catch (e) {}
