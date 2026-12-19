@@ -403,7 +403,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwHQCbO-2OoBhoX789LdU-DtL
 // Kotak predikat di Beranda (ubah sesuai hasil evaluasi terbaru)
 var HASIL = { tahun: 2025, predikat: 'BB', nilai: '77,85' };
 
-var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi', 'pk', 'anggaran', 'iku', 'nilai', 'pejabat'];
+var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi', 'pk', 'anggaran', 'iku', 'nilai', 'pejabat', 'dpa'];
 var DOKCAT = ['Renstra', 'Cascading', 'Pohon Kinerja', 'IKU', 'Manajemen Risiko', 'Perjanjian Kinerja', 'Renja', 'DPA', 'Rencana Aksi', 'Dokumen Lainnya'];
 var LAPCAT = ['LKjIP', 'Laporan Monev Triwulan'];
 var UNITS = ['Sekretariat', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah', 'Bidang Pelayanan, Penetapan dan Keberatan', 'Bidang Penagihan, Penindakan dan Pelaporan'];
@@ -536,6 +536,7 @@ function openForm(k, id) {
     if (k === 'dokumen' && VIEW.t === 'lheak') row.kategori = 'LHE AKIP Internal';
     if (k === 'capaian') row.level = 'Kepala Bapenda';
     if (k === 'lhe') row.status = 'Belum dimulai';
+    if (k === 'dpa') { var ds = dpaSel(); row.versi = ds.v; row.urut = ds.u; row.unit = 'Sekretariat'; }
   }
   var five = k === 'dokumen' && PLAN5.indexOf(row.kategori) >= 0;
   var h = '<h2 style="margin:0 0 6px;color:var(--navy)">' + (id ? 'Ubah' : 'Tambah') + ' data</h2>';
@@ -573,7 +574,7 @@ function adminBtn() {
 }
 function doLogin() { var p = $('pin').value; call('apiLogin', [p], function () { ADMIN = true; PIN = p; closeM(); toast('Mode admin aktif'); draw(); }); }
 /* ===== v3: halaman pilihan, LHE, pohon kinerja, cascading, dashboard ===== */
-var ERR = 0, ERRM = [], LST = 'Semua', CT = 0, CPJ = 'Semua', CY = 2026;
+var ERR = 0, ERRM = [], LST = 'Semua', CT = 0, CPJ = 'Semua', CY = 2026, CVV = '';
 var ICON = { 'Renstra': '📘', 'Cascading': '🧭', 'Pohon Kinerja': '🌳', 'IKU': '🎯', 'DPA': '💰', 'Renja': '🗓️', 'Perjanjian Kinerja': '🤝', 'Lainnya': '📂', 'LKjIP': '📑', 'Renaksi': '🚀', 'Monev Renaksi': '📡', 'Sekretariat': '🏛️', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah': '📐', 'Bidang Pelayanan, Penetapan dan Keberatan': '🧾', 'Bidang Penagihan, Penindakan dan Pelaporan': '⚖️' };
 var PAL = [['#ff7e5f', '#d6336c'], ['#1fa2ff', '#1b4fd8'], ['#00b09b', '#00796b'], ['#f7971e', '#e65100'], ['#8e2de2', '#4a00e0'], ['#e52d27', '#b31217'], ['#2193b0', '#0a4d8c'], ['#43a047', '#1b5e20']];
 
@@ -683,7 +684,7 @@ function pf(n) { return Number(n).toLocaleString('id-ID'); }
 function yc(b, v) { return '<div class="ycs"><span class="yc b">2024<b>' + esc(b) + '</b></span>' + v.split(';').map(function (x, i) { return '<span class="yc">' + (2025 + i) + '<b>' + esc(x) + '</b></span>'; }).join('') + '</div>'; }
 function vCascBody() {
   var KG = KEG.filter(function (r) { return r[0][0] !== '#'; });
-  var h = '<div class="card"><h2>Cascading Kinerja Bapenda 2025–2029</h2><p class="mu" style="line-height:1.6;font-size:.86rem">Cascading kinerja adalah penjabaran kinerja secara berjenjang dari Pemerintah Daerah ke Perangkat Daerah, program, kegiatan, hingga subkegiatan, sehingga setiap level selaras dan dapat ditelusuri. Menjadi acuan penyusunan perjanjian kinerja, IKU, dan laporan kinerja Bapenda.</p><div class="chips" style="margin:6px 0 14px">' + CTABS.map(function (t, i) { return '<button class="chip' + (CT === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CT=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
+  var h = '<div class="card"><div class="bar2"><h2 style="margin:0">Cascading Kinerja Bapenda 2025–2029</h2><button class="btn g" onclick="cascDownload()">⬇ Unduh Excel</button></div><p class="mu" style="line-height:1.6;font-size:.86rem">Cascading kinerja adalah penjabaran kinerja secara berjenjang dari Pemerintah Daerah ke Perangkat Daerah, program, kegiatan, hingga subkegiatan, sehingga setiap level selaras dan dapat ditelusuri. Menjadi acuan penyusunan perjanjian kinerja, IKU, dan laporan kinerja Bapenda.</p><div class="chips" style="margin:6px 0 14px">' + CTABS.map(function (t, i) { return '<button class="chip' + (CT === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CT=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
   if (CT === 0) {
     var nP = C12.filter(function (r) { return r[0] === 'Pemda'; }).length;
     var lv = [['LEVEL 1', 'Pemerintah Daerah (RPJMD)', 'Sasaran 3.1 tata kelola pemerintahan: IKM dan Nilai SAKIP tingkat Pemda', nP, 'indikator', '#1fa2ff', '#1b4fd8'], ['LEVEL 2', 'Kepala Badan', 'Tujuan, sasaran, dan IKU Bapenda sesuai SIPD', C12.length - nP, 'indikator', '#00b09b', '#00796b'], ['LEVEL 3', 'Program dan Kegiatan', 'Program, kegiatan, dan pagu indikatif 2026–2030', KG.length, 'kegiatan', '#f7971e', '#e65100'], ['LEVEL 4', 'Subkegiatan', 'Indikator output, target, dan pagu 2026', SUBK.length, 'subkegiatan', '#8e2de2', '#4a00e0']];
@@ -698,17 +699,19 @@ function vCascBody() {
       return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td>' + r[3].split(';').map(function (v) { return '<td>' + pf(v) + '</td>'; }).join('') + '<td>' + esc(PJ[r[4]] || r[4]) + '</td></tr>';
     }).join('') + '</table></div><p class="mu">Pagu dalam rupiah, mengikuti pagu indikatif SIPD.</p>';
   } else if (CT === 4) {
-    /* subkegiatan per tahun: 2026 (Cascading/SIPD) dan 2027 (DPA 2027) */
-    var Y = CY === 2027 ? 2027 : 2026, UL = Object.assign({ S: 'Sekretariat' }, PJ);
-    var L4 = Y === 2027 ? DPA27.map(function (r) { return { k: r[0], n: r[1], g: r[4], i: r[5], b: '', t: r[6], a: Number(r[3]), u: r[2] }; })
+    /* subkegiatan per tahun dan versi: Cascading/SIPD (2026) atau database DPA */
+    var YR = cYears(), Y = YR.indexOf(CY) >= 0 ? CY : YR[0], UL = Object.assign({ S: 'Sekretariat' }, PJ), dd = dpaSrc(Y, CVV), vsx = dpaVers(Y);
+    var L4 = dd ? dd.rows.map(function (r) { return { k: r.k, n: r.n, g: r.g, i: r.i, b: '', t: r.t, a: r.a, u: r.u }; })
       : SUBK.map(function (r) { return { k: r[0], n: r[1], g: '', i: r[2], b: r[3], t: r[4], a: Number(r[5]), u: r[6] }; });
-    var KY = Y === 2027 ? ['P', 'L', 'G', 'S'] : Object.keys(PJ);
+    var isD = !!dd, KY = isD ? ['P', 'L', 'G', 'S'] : Object.keys(PJ);
     if (CPJ !== 'Semua' && KY.indexOf(CPJ) < 0) CPJ = 'Semua';
     var S = L4.filter(function (r) { return CPJ === 'Semua' || r.u === CPJ; }), tot = S.reduce(function (x, r) { return x + r.a; }, 0);
-    h += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><label class="yp" style="margin:0">Tahun : <select onchange="CY=Number(this.value);CPJ=\'Semua\';draw()">' + [2026, 2027].map(function (y) { return '<option' + (y === Y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>' +
+    h += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><label class="yp" style="margin:0">Tahun : <select onchange="CY=Number(this.value);CPJ=\'Semua\';CVV=\'\';draw()">' + YR.map(function (y) { return '<option' + (y === Y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>' +
+      (vsx.length > 1 ? '<label class="yp" style="margin:0">Versi DPA : <select onchange="CVV=this.value;draw()">' + vsx.map(function (x, i) { return '<option value="' + esc(x.v) + '"' + (dd && x.v === dd.v ? ' selected' : '') + '>' + esc(x.v) + (i === vsx.length - 1 ? ' (terbaru)' : '') + '</option>'; }).join('') + '</select></label>' : '') +
       '<div class="chips" style="margin:0">' + [['Semua', 'Semua']].concat(KY.map(function (k) { return [k, UL[k]]; })).map(function (x) { return '<button class="chip' + (CPJ === x[0] ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CPJ=\'' + x[0] + '\';draw()">' + x[1] + '</button>'; }).join('') + '</div></div>' +
-      '<p><b>' + S.length + '</b> subkegiatan · total pagu ' + Y + ' <b>Rp ' + pf(tot) + '</b></p><div class="tw"><table style="min-width:900px"><tr><th>No</th><th>Kode</th><th>Subkegiatan</th>' + (Y === 2027 ? '<th>Kegiatan</th>' : '') + '<th>Indikator Output</th>' + (Y === 2027 ? '' : '<th>Baseline 2024</th>') + '<th>Target ' + Y + '</th><th>Pagu ' + Y + ' (Rp)</th><th>Penanggung Jawab</th></tr>' +
-      S.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td>' + (Y === 2027 ? '<td>' + esc(r.g) + '</td>' : '') + '<td>' + esc(r.i) + '</td>' + (Y === 2027 ? '' : '<td>' + esc(r.b) + '</td>') + '<td><b>' + esc(r.t) + '</b></td><td>' + pf(r.a) + '</td><td>' + esc(UL[r.u] || r.u) + '</td></tr>'; }).join('') + '</table></div>' + (Y === 2027 ? '<p class="mu">Sumber: DPA 2027. Penanggung jawab Sekretariat mencakup Kasubbag Program dan Keuangan serta Kasubbag Umum dan Kepegawaian.</p>' : '');
+      '<p><b>' + S.length + '</b> subkegiatan · total pagu ' + Y + ' <b>Rp ' + pf(tot) + '</b></p><div class="tw"><table style="min-width:900px"><tr><th>No</th><th>Kode</th><th>Subkegiatan</th>' + (isD ? '<th>Kegiatan</th>' : '') + '<th>Indikator Output</th>' + (isD ? '' : '<th>Baseline 2024</th>') + '<th>Target ' + Y + '</th><th>Pagu ' + Y + ' (Rp)</th><th>Penanggung Jawab</th></tr>' +
+      S.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td>' + (isD ? '<td>' + esc(r.g) + '</td>' : '') + '<td>' + esc(r.i) + '</td>' + (isD ? '' : '<td>' + esc(r.b) + '</td>') + '<td><b>' + esc(r.t) + '</b></td><td>' + pf(r.a) + '</td><td>' + esc(UL[r.u] || r.u) + '</td></tr>'; }).join('') + '</table></div>' +
+      '<p class="mu">' + (isD ? 'Sumber: DPA ' + Y + ' versi ' + esc(dd.v) + (dd.db ? '. Data dikelola di Perencanaan Kinerja → DPA.' : ' (data bawaan aplikasi).') + ' Penanggung jawab Sekretariat mencakup Kasubbag Program dan Keuangan serta Kasubbag Umum dan Kepegawaian.' : 'Sumber: Cascading / SIPD (pagu indikatif).') + '</p>';
   } else {
     h += MATR.map(function (r) { return '<div class="cc"><b>' + esc(r[0]) + '</b> <span class="tag ba">' + esc(r[1]) + '</span><div class="mu" style="margin-top:6px"><b>Program / kegiatan:</b> ' + esc(r[2]) + '</div><div class="mu"><b>Subkegiatan kunci:</b> ' + esc(r[3]) + '</div><div class="mu"><b>Keterangan:</b> ' + esc(r[4]) + '</div></div>'; }).join('');
   }
@@ -798,15 +801,16 @@ function setAng(id, f, val) {
   call('apiSave', ['anggaran', row, PIN], function () { toast('Realisasi tersimpan'); reload('anggaran'); });
 }
 function aImport() {
-  var rows2 = DPA27.map(function (r) { return { tahun: 2027, kode: r[0], subkegiatan: r[1], unit: UN[r[2]], pagu: Number(r[3]), tw1: '', tw2: '', tw3: '', tw4: '', keterangan: '' }; });
-  call('apiSaveMany', ['anggaran', rows2, PIN], function (n) { toast(n + ' sub kegiatan DPA 2027 dimuat'); TH = 2027; reload('anggaran'); });
+  var d = dpaSrc(TH); if (!d) { toast('Belum ada data DPA tahun ' + TH, 1); return; }
+  var rows2 = d.rows.map(function (r) { return { tahun: TH, kode: r.k, subkegiatan: r.n, unit: UN[r.u], pagu: r.a, tw1: '', tw2: '', tw3: '', tw4: '', keterangan: '' }; });
+  call('apiSaveMany', ['anggaran', rows2, PIN], function (n) { toast(n + ' sub kegiatan DPA ' + TH + ' dimuat'); reload('anggaran'); });
 }
 
 /* ---------- Penyerapan anggaran di Beranda ---------- */
 function vAnggDash() {
   var y = ay(), R = aRows(y);
   var h = '<section class="dsh" style="background:#fff"><div class="dw"><div class="bar2"><div><h2>Penyerapan Anggaran Bapenda</h2><div class="mu">Total, Sekretariat, dan bidang · DPA tahun ' + y + '</div></div><button class="btn" onclick="go(\'angg\')">Lihat rincian →</button></div>';
-  if (!R.length) return h + '<div class="card" style="text-align:center;color:var(--mu)">Belum ada data anggaran.' + (ADMIN ? ' Buka Pengukuran Kinerja → Capaian Anggaran, lalu klik "Muat DPA 2027".' : '') + '</div></div></section>';
+  if (!R.length) return h + '<div class="card" style="text-align:center;color:var(--mu)">Belum ada data anggaran.' + (ADMIN ? ' Buka Pengukuran Kinerja → Capaian Anggaran, lalu klik "Muat DPA".' : '') + '</div></div></section>';
   var T = aSum(R), x = Math.max(0, Math.min(100, T.x || 0)), units = AU.map(function (u) { return [u, R.filter(function (r) { return r.unit === u; })]; }).filter(function (z) { return z[1].length; });
   h += '<div class="sm rv"><div class="dn" style="background:conic-gradient(#16a34a 0 ' + x * 3.6 + 'deg,#fca5a5 ' + x * 3.6 + 'deg 360deg)"><b>' + pc1(T.x) + '<small>terserap</small></b></div><div><div class="tls">' + tl('#1b84ff', 'Total pagu', rp(T.p)) + tl('#16a34a', 'Terserap', rp(T.t), '#16a34a') + tl('#ef4444', 'Belum terserap', rp(T.s), '#dc2626') + tl('#94a3b8', 'Sub kegiatan', R.length) + '</div><div class="sg" style="height:14px"><i style="flex:' + x + ';background:#16a34a"></i><i style="flex:' + (100 - x) + ';background:#fca5a5"></i></div><div class="lg2"><span><i style="background:#16a34a"></i>Terserap</span><span><i style="background:#fca5a5"></i>Belum terserap</span></div></div></div>';
   h += spBlock(R);
@@ -846,7 +850,7 @@ function angTot(ang) { return angN(ang).filter(function (x) { return x.t === 'p'
 
 /* ---- sumber data: DPA 2027 (aktual) atau Cascading (indikatif) untuk tahun lain ---- */
 function pkSrc(y) {
-  if (y === 2027) return DPA27.map(function (r) { return { k: r[0], n: r[1], u: r[2], a: Number(r[3]), g: r[4], i: r[5], t: r[6] }; });
+  var dq = dpaSrc(y); if (dq) return dq.rows.map(function (r) { return { k: r.k, n: r.n, u: r.u, a: r.a, g: r.g, i: r.i, t: r.t }; });
   return SUBK.map(function (r) {
     var m = /^(.*)\s\(([^)]+)\)$/.exec(r[2]), kg = KEG.filter(function (x) { return x[0] === r[0].slice(0, 12); })[0];
     return { k: r[0], n: r[1], u: (r[6] === 'K' || r[6] === 'U') ? 'S' : r[6], a: Number(r[5]), g: kg ? kg[1] : '', i: m ? m[1] : r[2], t: r[4] + (m ? ' ' + m[2] : '') };
@@ -1089,7 +1093,8 @@ function pkBefore(force) {
   var bi = base ? pj(base.indikator) : [], ba = base ? pj(base.anggaran) : [];
   function key(x) { return String(x || '').trim().toLowerCase(); }
   PKF.ind.forEach(function (x) { if (x.h) return; if (force || x.tb === '' || x.tb == null) { var m = bi.filter(function (y) { return key(y.i) === key(x.i) && key(y.s) === key(x.s); })[0] || bi.filter(function (y) { return key(y.i) === key(x.i); })[0]; x.tb = m ? m.t : x.t; } });
-  PKF.ang.forEach(function (x) { if (force || x.ab === '' || x.ab == null) { var m = ba.filter(function (y) { return key(y.p) === key(x.p); })[0]; x.ab = m ? m.a : x.a; } });
+  var pv = dpaPrev(Number(PKF.tahun));
+  PKF.ang.forEach(function (x) { if (force || x.ab === '' || x.ab == null) { var m = ba.filter(function (y) { return key(y.p) === key(x.p); })[0], q = pv ? pv.filter(function (y) { return key(y.n) === key(x.p); })[0] : null; x.ab = m ? m.a : (q ? q.a : x.a); } });
 }
 function pkJenis(v) { PKF.jenis = v; if (/^perubahan/i.test(v)) pkBefore(false); draw(); }
 function pkEdit(id) {
@@ -1210,7 +1215,7 @@ function vDok5() {
 }
 function vDokX() {
   var v = VIEW, five = v.k === 'dokumen' && PLAN5.indexOf(v.val) >= 0, h = five ? vDok5() : vDok(), ins = '';
-  if (v.k === 'dokumen') ins = v.val === 'Pohon Kinerja' ? vPohon() : v.val === 'Cascading' ? vCascBody() : v.val === 'IKU' ? vIku() : v.val === 'Perjanjian Kinerja' ? vPkList() : v.val === 'Rencana Aksi' ? vRenaksi() : '';
+  if (v.k === 'dokumen') ins = v.val === 'Pohon Kinerja' ? vPohon() : v.val === 'Cascading' ? vCascBody() : v.val === 'IKU' ? vIku() : v.val === 'Perjanjian Kinerja' ? vPkList() : v.val === 'Rencana Aksi' ? vRenaksi() : v.val === 'DPA' ? vDpa() : '';
   else if (v.k === 'laporan' && v.val === 'Laporan Monev Triwulan') ins = vMonev();
   if (ins) return h.replace('<div class="card">', function () { return ins + '<div class="card">'; });
   return h;
@@ -1267,9 +1272,295 @@ function vPohon() {
   }).join(''), P.c.length, true);
   var cl = { u: '#f5b700', m: '#14b8a6', d: '#f87171', o: '#a3b84a', x: '#0d55a0' };
   return '<div class="card"><div class="bar2"><div><h2>Pohon Kinerja Bapenda</h2><div class="mu">Klik tombol di bawah setiap kotak (+ / −) untuk membuka atau menutup jenjang di bawahnya.</div></div></div>' +
-    '<div class="pctl"><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><label class="pchk"><input type="checkbox" checked onchange="pInd(this.checked)"> Tampilkan indikator</label><span class="pz"><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">85%</b><button class="btn g s" onclick="pZoom(.1)">+</button><button class="btn g s" onclick="pFit()">Pas layar</button></span></div>' +
+    '<div class="pctl"><button class="btn s" onclick="pohonPng()">⬇ Gambar (PNG)</button><button class="btn s" onclick="pohonExcel()">⬇ Excel</button><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><label class="pchk"><input type="checkbox" checked onchange="pInd(this.checked)"> Tampilkan indikator</label><span class="pz"><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">85%</b><button class="btn g s" onclick="pZoom(.1)">+</button><button class="btn g s" onclick="pFit()">Pas layar</button></span></div>' +
     '<div class="pscroll" id="pscroll"><div class="otree" id="otree"><ul>' + tree + '</ul></div></div>' +
     '<div class="plg">' + ['u', 'm', 'd', 'o', 'x'].map(function (k) { return '<span><i style="background:' + cl[k] + '"></i>' + TG[k] + ' <b>' + cnt[k] + '</b></span>'; }).join('') + '</div></div>';
+}
+
+
+/* ===== DPA sebagai database: per tahun dan versi (murni, pergeseran, perubahan) ===== */
+var UNL = { S: 'Sekretariat', P: 'Bidang Perencanaan', L: 'Bidang Pelayanan', G: 'Bidang Penagihan' }, DSEL = { y: 0, v: '' };
+FORM.dpa = [['tahun', 'Tahun', 'number'], ['versi', 'Nama versi (mis. Murni, Pergeseran 1, Perubahan)', 'text'], ['urut', 'Urutan versi (1 = murni, 2 = berikutnya, dst.)', 'number'], ['kode', 'Kode sub kegiatan', 'text'], ['subkegiatan', 'Sub kegiatan', 'text'], ['kegiatan', 'Kegiatan', 'text'], ['unit', 'Penanggung jawab', 'select', ['Sekretariat', 'Bidang Perencanaan', 'Bidang Pelayanan', 'Bidang Penagihan']], ['indikator', 'Indikator output', 'text'], ['target', 'Target (mis. 12 Dokumen)', 'text'], ['pagu', 'Pagu (Rp)', 'number']];
+function unitCode(u) {
+  u = String(u == null ? '' : u).trim(); if (UNL[u]) return u; var l = u.toLowerCase();
+  if (/perencanaan|pengembangan/.test(l)) return 'P'; if (/pelayanan|penetapan|keberatan/.test(l)) return 'L'; if (/penagihan|penindakan|pelaporan/.test(l)) return 'G'; return 'S';
+}
+function dpaYears() { var o = {}; (D.dpa || []).forEach(function (r) { if (Number(r.tahun)) o[Number(r.tahun)] = 1; }); return Object.keys(o).map(Number).sort(); }
+function dpaVers(y) {
+  var o = {}; (D.dpa || []).forEach(function (r) { if (Number(r.tahun) === y && r.versi !== '') o[r.versi] = Number(r.urut) || 0; });
+  return Object.keys(o).map(function (v) { return { v: v, u: o[v] }; }).sort(function (a, b) { return a.u - b.u; });
+}
+function dpaRows(y, v) {
+  return (D.dpa || []).filter(function (r) { return Number(r.tahun) === y && r.versi === v; }).map(function (r) {
+    return { id: r.id, k: String(r.kode == null ? '' : r.kode).replace(/^'/, ''), n: r.subkegiatan, g: r.kegiatan, u: unitCode(r.unit), i: r.indikator, t: r.target, a: Number(r.pagu) || 0 };
+  });
+}
+function dpaBuiltin(y) { return y === 2027 ? DPA27.map(function (r) { return { id: '', k: r[0], n: r[1], g: r[4], u: r[2], i: r[5], t: r[6], a: Number(r[3]) }; }) : null; }
+/* versi terbaru bila v kosong; jika belum ada di database, 2027 memakai DPA bawaan aplikasi */
+function dpaSrc(y, v) {
+  var vs = dpaVers(y);
+  if (vs.length) { var vv = v && vs.some(function (x) { return x.v === v; }) ? v : vs[vs.length - 1].v; return { v: vv, rows: dpaRows(y, vv), db: true }; }
+  var b = dpaBuiltin(y); return b ? { v: 'Murni (bawaan aplikasi)', rows: b, db: false } : null;
+}
+function dpaPrev(y) { var vs = dpaVers(y); return vs.length > 1 ? dpaRows(y, vs[vs.length - 2].v) : null; }
+function dpaSel() {
+  var vs = dpaVers(TH); if (!vs.length) return { v: 'Murni', u: 1 };
+  var m = DSEL.y === TH ? vs.filter(function (x) { return x.v === DSEL.v; })[0] : null; return m || vs[vs.length - 1];
+}
+function dpaPickI(i) { var vs = dpaVers(TH); if (vs[i]) DSEL = { y: TH, v: vs[i].v }; draw(); }
+function cYears() { var o = { 2026: 1, 2027: 1 }; dpaYears().forEach(function (y) { o[y] = 1; }); return Object.keys(o).map(Number).sort(); }
+function numDpa(v) {
+  if (typeof v === 'number') return v;
+  var s = String(v == null ? '' : v).replace(/[^0-9,.\-]/g, ''); if (!s) return null;
+  if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); else if ((s.match(/\./g) || []).length > 1 || /\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
+  var n = Number(s); return isNaN(n) ? null : n;
+}
+function dlBlob(blob, name) {
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function xlsxSave(wb, name) {
+  return wb.xlsx.writeBuffer().then(function (buf) { dlBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), name); toast('File diunduh'); });
+}
+function xlsxSheet(wb, name, head, rows, widths, numCols) {
+  var ws = wb.addWorksheet(String(name).slice(0, 31), { views: [{ state: 'frozen', ySplit: 1 }] }), thin = { style: 'thin', color: { argb: 'FF94A3B8' } };
+  ws.addRow(head); rows.forEach(function (r) { ws.addRow(r); });
+  ws.columns.forEach(function (c, i) { c.width = widths[i] || 18; });
+  ws.eachRow(function (r, n) {
+    r.eachCell({ includeEmpty: true }, function (c, ci) {
+      c.border = { top: thin, bottom: thin, left: thin, right: thin };
+      if (n === 1) { c.font = { bold: true, color: { argb: 'FFFFFFFF' } }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1B4FD8' } }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; }
+      else { c.alignment = { vertical: 'top', wrapText: true, horizontal: (numCols || []).indexOf(ci) >= 0 ? 'right' : 'left' }; if ((numCols || []).indexOf(ci) >= 0 && typeof c.value === 'number') c.numFmt = '#,##0'; }
+    });
+  });
+  return ws;
+}
+
+/* ---------- menu DPA di Perencanaan ---------- */
+function vDpa() {
+  var y = TH, vs = dpaVers(y), d = dpaSrc(y, DSEL.y === y ? DSEL.v : '');
+  var h = '<div class="card"><div class="bar2"><div><h2>Database DPA ' + y + '</h2><div class="mu">Data DPA per tahun dan versi (murni, pergeseran, perubahan). Versi terbaru dipakai otomatis oleh Cascading, Perjanjian Kinerja, Rencana Aksi, dan Capaian Anggaran.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+    (d ? '<button class="btn g" onclick="dpaExcel()">⬇ Unduh Excel</button>' : '') + (ADMIN ? '<button class="btn" onclick="dpaNew()">+ Versi baru</button>' + (d && d.db ? '<button class="btn g" onclick="openForm(\'dpa\')">+ Tambah sub kegiatan</button><button class="btn g" onclick="dpaDelVer()">Hapus versi ini</button>' : '') : '') + '</div></div>';
+  if (!d) return h + '<p class="mu">Belum ada data DPA untuk tahun ' + y + '.' + (ADMIN ? ' Klik "+ Versi baru", lalu impor dari file Excel.' : '') + '</p></div>';
+  var idx = vs.map(function (x) { return x.v; }).indexOf(d.v), prev = idx > 0 ? dpaRows(y, vs[idx - 1].v) : null, pm = {}, sum = function (L) { return L.reduce(function (a, r) { return a + r.a; }, 0); };
+  if (prev) prev.forEach(function (r) { pm[r.k] = r; });
+  var tot = sum(d.rows), ptot = prev ? sum(prev) : null, cur = {}; d.rows.forEach(function (r) { cur[r.k] = 1; });
+  var gone = prev ? prev.filter(function (r) { return !cur[r.k]; }).length : 0;
+  if (vs.length) h += '<div class="chips" style="margin:6px 0 12px">' + vs.map(function (x, i) { return '<button class="chip' + (x.v === d.v ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaPickI(' + i + ')">' + esc(x.v) + (i === vs.length - 1 ? ' · terbaru' : '') + '</button>'; }).join('') + '</div>';
+  if (!d.db) h += '<div class="mu" style="background:#fff7e6;padding:10px 12px;border-radius:10px;margin-bottom:10px">Menampilkan DPA bawaan aplikasi (belum tersimpan di database).' + (ADMIN ? ' <button class="btn s" onclick="dpaSaveBuiltin()">Simpan ke database</button>' : '') + '</div>';
+  h += '<p><b>' + d.rows.length + '</b> sub kegiatan · total pagu <b>Rp ' + pf(tot) + '</b>' + (prev ? ' · selisih dari versi sebelumnya <b style="color:' + (tot - ptot >= 0 ? '#16a34a' : '#dc2626') + '">' + (tot - ptot >= 0 ? '+' : '−') + 'Rp ' + pf(Math.abs(tot - ptot)) + '</b>' + (gone ? ' · ' + gone + ' sub kegiatan tidak ada di versi ini' : '') : '') + '</p>' +
+    '<div class="tw"><table style="min-width:1000px"><tr><th>No</th><th>Kode</th><th>Sub Kegiatan</th><th>Kegiatan</th><th>Penanggung Jawab</th><th>Indikator Output</th><th>Target</th><th>Pagu (Rp)</th>' + (prev ? '<th>Selisih</th>' : '') + (ADMIN && d.db ? '<th></th>' : '') + '</tr>' +
+    d.rows.map(function (r, i) {
+      var p = pm[r.k], df = prev ? r.a - (p ? p.a : 0) : 0;
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.g) + '</td><td>' + esc(UNL[r.u]) + '</td><td>' + esc(r.i) + '</td><td>' + esc(r.t) + '</td><td>' + pf(r.a) + '</td>' +
+        (prev ? '<td>' + (!p ? '<span class="tag nn">baru</span>' : df === 0 ? '<span class="mu">–</span>' : '<b style="color:' + (df > 0 ? '#16a34a' : '#dc2626') + '">' + (df > 0 ? '+' : '−') + pf(Math.abs(df)) + '</b>') + '</td>' : '') +
+        (ADMIN && d.db ? '<td style="white-space:nowrap">' + actBtns('dpa', r.id) + '</td>' : '') + '</tr>';
+    }).join('') + '<tr class="gr"><td colspan="7"><b>TOTAL</b></td><td><b>' + pf(tot) + '</b></td>' + (prev ? '<td></td>' : '') + (ADMIN && d.db ? '<td></td>' : '') + '</tr></table></div></div>';
+  return h;
+}
+function dpaExcel() {
+  var d = dpaSrc(TH, DSEL.y === TH ? DSEL.v : ''); if (!d) return;
+  toast('Menyusun file Excel…');
+  raLoadLib(function () {
+    var wb = new ExcelJS.Workbook(); wb.creator = 'B-SMART Bapenda Kabupaten Brebes';
+    xlsxSheet(wb, 'DPA ' + TH + ' ' + d.v.replace(/[\\\/\?\*\[\]:]/g, ' '), ['Kode', 'Sub Kegiatan', 'Kegiatan', 'Penanggung Jawab', 'Indikator Output', 'Target', 'Pagu (Rp)'],
+      d.rows.map(function (r) { return [r.k, r.n, r.g, UNL[r.u], r.i, r.t, r.a]; }), [20, 50, 44, 22, 44, 18, 18], [7]);
+    xlsxSave(wb, 'DPA_' + TH + '_' + d.v.replace(/[^A-Za-z0-9]+/g, '_') + '.xlsx');
+  });
+}
+function dpaNew() {
+  var y = TH, vs = dpaVers(y), cur = dpaSrc(y), n = vs.length;
+  var h = '<h2 style="margin:0 0 6px;color:var(--navy)">Versi DPA baru ' + y + '</h2><div class="mu">Gunakan untuk DPA murni, pergeseran, atau perubahan. Versi terbaru otomatis dipakai di seluruh web.</div>' +
+    '<label>Nama versi</label><input id="dn_v" value="' + esc(n === 0 ? 'Murni' : 'Pergeseran ' + n) + '">' +
+    '<label>Sumber data</label><select id="dn_s" onchange="$(\'dn_fw\').style.display=this.value===\'xls\'?\'block\':\'none\'">' + (cur ? '<option value="copy">Salin dari versi terbaru (' + esc(cur.v) + '), lalu ubah pagu satu per satu</option>' : '') + '<option value="xls"' + (cur ? '' : ' selected') + '>Impor dari file Excel</option></select>' +
+    '<div id="dn_fw" style="display:' + (cur ? 'none' : 'block') + '"><label>File Excel (.xlsx)</label><input id="dn_f" type="file" accept=".xlsx"><div class="mu">Kolom: Kode, Sub Kegiatan, Kegiatan, Penanggung Jawab, Indikator Output, Target, Pagu (Rp). Format sama dengan hasil "Unduh Excel", jadi bisa diunduh, diedit di Excel, lalu diimpor sebagai versi baru.</div></div>' +
+    '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="dpaCreate()">Buat versi</button><button class="btn g" onclick="closeM()">Batal</button></div>';
+  $('box').innerHTML = h; $('modal').className = 'on';
+}
+function dpaCreate() {
+  var y = TH, nm = $('dn_v').value.trim(), src = $('dn_s').value, vs = dpaVers(y);
+  if (!nm) { toast('Nama versi wajib diisi', 1); return; }
+  if (vs.some(function (x) { return x.v.toLowerCase() === nm.toLowerCase(); })) { toast('Nama versi sudah ada', 1); return; }
+  var urut = (vs.length ? vs[vs.length - 1].u : 0) + 1;
+  function save(rows) {
+    if (!rows.length) { toast('Tidak ada baris sub kegiatan yang terbaca', 1); return; }
+    var out = rows.map(function (r) { return { tahun: y, versi: nm, urut: urut, kode: r.k, subkegiatan: r.n, kegiatan: r.g, unit: UNL[r.u], indikator: r.i, target: r.t, pagu: r.a }; });
+    call('apiSaveMany', ['dpa', out, PIN], function (n) { closeM(); toast('Versi ' + nm + ' dibuat (' + n + ' sub kegiatan)'); DSEL = { y: y, v: nm }; reload('dpa'); });
+  }
+  if (src === 'copy') { var c = dpaSrc(y); save(c ? c.rows : []); return; }
+  var f = $('dn_f').files[0]; if (!f) { toast('Pilih file Excel terlebih dahulu', 1); return; }
+  dpaParse(f, save);
+}
+function dpaParse(f, cb) {
+  raLoadLib(function () {
+    var fr = new FileReader();
+    fr.onerror = function () { toast('File tidak bisa dibaca', 1); };
+    fr.onload = function () {
+      var wb = new ExcelJS.Workbook();
+      wb.xlsx.load(fr.result).then(function () {
+        var ws = wb.worksheets[0], hr = 0, col = {};
+        function tx(c) { var v = c && c.value; if (v && typeof v === 'object') v = v.result !== undefined ? v.result : (v.richText ? v.richText.map(function (t) { return t.text; }).join('') : (v.text || '')); return v == null ? '' : v; }
+        for (var r = 1; r <= Math.min(ws.rowCount, 20) && !hr; r++) {
+          var m = {};
+          ws.getRow(r).eachCell(function (c, n) {
+            var t = String(tx(c)).toLowerCase().trim();
+            if (/^kode/.test(t)) m.k = n; else if (/sub\s*-?\s*kegiatan/.test(t)) m.n = n; else if (/^kegiatan$/.test(t)) m.g = n; else if (/penanggung|^unit|bidang|^pj$/.test(t)) m.u = n; else if (/indikator/.test(t)) m.i = n; else if (/target/.test(t)) m.t = n; else if (/pagu|anggaran|jumlah/.test(t)) m.a = n;
+          });
+          if (m.k && m.a) { hr = r; col = m; }
+        }
+        if (!hr) { toast('Judul kolom tidak ditemukan. Gunakan format hasil "Unduh Excel" (Kode, Sub Kegiatan, ..., Pagu).', 1); return; }
+        function g(row, c) { return c ? String(tx(row.getCell(c))).trim() : ''; }
+        var out = [];
+        for (var q = hr + 1; q <= ws.rowCount; q++) {
+          var row = ws.getRow(q), k = g(row, col.k), a = numDpa(tx(row.getCell(col.a)));
+          if (!/^\d/.test(k) || a === null) continue;
+          out.push({ k: k, n: g(row, col.n), g: g(row, col.g), u: unitCode(g(row, col.u)), i: g(row, col.i), t: g(row, col.t), a: a });
+        }
+        cb(out);
+      }).catch(function () { toast('File Excel tidak dapat dibaca. Gunakan format .xlsx', 1); });
+    };
+    fr.readAsArrayBuffer(f);
+  });
+}
+function dpaSaveBuiltin() {
+  var b = dpaBuiltin(TH); if (!b) return;
+  var out = b.map(function (r) { return { tahun: TH, versi: 'Murni', urut: 1, kode: r.k, subkegiatan: r.n, kegiatan: r.g, unit: UNL[r.u], indikator: r.i, target: r.t, pagu: r.a }; });
+  call('apiSaveMany', ['dpa', out, PIN], function (n) { toast('DPA ' + TH + ' (Murni) tersimpan: ' + n + ' sub kegiatan'); DSEL = { y: TH, v: 'Murni' }; reload('dpa'); });
+}
+function dpaDelVer() {
+  var d = dpaSrc(TH, DSEL.y === TH ? DSEL.v : ''); if (!d || !d.db) return;
+  if (DSEL.del !== d.v) { DSEL.del = d.v; toast('Klik "Hapus versi ini" sekali lagi untuk menghapus versi ' + d.v, 1); return; }
+  var ids = d.rows.map(function (r) { return r.id; });
+  call('apiDeleteMany', ['dpa', ids, PIN], function (n) { DSEL = { y: TH, v: '' }; toast('Versi ' + d.v + ' dihapus (' + n + ' baris)'); reload('dpa'); });
+}
+/* sinkronisasi pagu pada Capaian Anggaran dengan DPA terbaru (realisasi triwulan tidak berubah) */
+function aSync() {
+  var y = TH, d = dpaSrc(y); if (!d) { toast('Belum ada data DPA tahun ' + y, 1); return; }
+  var map = {}; aRows(y).forEach(function (r) { map[String(r.kode).replace(/^'/, '')] = r; });
+  var upd = [], add = [];
+  d.rows.forEach(function (r) {
+    var e = map[r.k];
+    if (e) { if (Number(e.pagu) !== r.a || e.subkegiatan !== r.n || e.unit !== UN[r.u]) upd.push({ id: e.id, pagu: r.a, subkegiatan: r.n, unit: UN[r.u] }); }
+    else add.push({ tahun: y, kode: r.k, subkegiatan: r.n, unit: UN[r.u], pagu: r.a, tw1: '', tw2: '', tw3: '', tw4: '', keterangan: '' });
+  });
+  if (!upd.length && !add.length) { toast('Pagu sudah sama dengan DPA ' + d.v); return; }
+  $('box').innerHTML = '<h2 style="margin:0 0 6px;color:var(--navy)">Sinkronkan dengan DPA ' + y + ' · ' + esc(d.v) + '</h2><p>' + upd.length + ' sub kegiatan akan diperbarui pagunya, dan ' + add.length + ' sub kegiatan baru akan ditambahkan. Realisasi triwulan tidak berubah.</p><div style="margin-top:14px;display:flex;gap:8px"><button class="btn" id="asy">Terapkan</button><button class="btn g" onclick="closeM()">Batal</button></div>';
+  $('modal').className = 'on';
+  $('asy').onclick = function () {
+    function fin() { closeM(); toast('Pagu disinkronkan dengan DPA ' + d.v); reload('anggaran'); }
+    function ad() { if (add.length) call('apiSaveMany', ['anggaran', add, PIN], fin); else fin(); }
+    if (upd.length) call('apiUpdateMany', ['anggaran', upd, PIN], ad); else ad();
+  };
+}
+
+/* ---------- unduh Cascading (Excel) ---------- */
+function cascDownload() {
+  toast('Menyusun file Excel…');
+  raLoadLib(function () {
+    try {
+      var wb = new ExcelJS.Workbook(); wb.creator = 'B-SMART Bapenda Kabupaten Brebes'; wb.created = new Date();
+      function t6(s) { var a = String(s).split(';'); while (a.length < 6) a.push(''); return a; }
+      var nP = C12.filter(function (r) { return r[0] === 'Pemda'; }).length, KG = KEG.filter(function (r) { return r[0][0] !== '#'; });
+      xlsxSheet(wb, 'Ringkasan Level', ['Level', 'Cakupan', 'Keterangan', 'Jumlah'], [
+        ['Level 1', 'Pemerintah Daerah (RPJMD)', 'Sasaran 3.1 tata kelola pemerintahan: IKM dan Nilai SAKIP tingkat Pemda', nP + ' indikator'],
+        ['Level 2', 'Kepala Badan', 'Tujuan, sasaran, dan IKU Bapenda sesuai SIPD', (C12.length - nP) + ' indikator'],
+        ['Level 3', 'Program dan Kegiatan', 'Program, kegiatan, dan pagu indikatif 2026–2030', KG.length + ' kegiatan'],
+        ['Level 4', 'Subkegiatan', 'Indikator output, target, dan pagu per tahun', SUBK.length + ' subkegiatan (2026)']], [12, 30, 70, 24]);
+      xlsxSheet(wb, 'Level 1-2 Indikator', ['Level', 'Tujuan / Sasaran', 'Indikator', 'Satuan', 'Baseline 2024', '2025', '2026', '2027', '2028', '2029', '2030', 'Penanggung Jawab'],
+        C12.map(function (r) { return [r[0] === 'Pemda' ? 'Level 1 · Pemda' : 'Level 2 · Kepala Badan', r[1], r[2], r[3], r[4]].concat(t6(r[5]), [r[6]]); }), [18, 50, 44, 14, 14, 10, 10, 10, 10, 10, 10, 20]);
+      xlsxSheet(wb, 'Program', ['Kode', 'Program', 'Outcome', 'Indikator', 'Satuan', 'Baseline 2024', '2025', '2026', '2027', '2028', '2029', '2030', 'Penanggung Jawab'],
+        PROG.map(function (r) { return [r[0], r[1], r[2], r[3], r[4], r[5]].concat(t6(r[6]), [r[7]]); }), [12, 34, 44, 44, 12, 14, 10, 10, 10, 10, 10, 10, 40]);
+      xlsxSheet(wb, 'Kegiatan dan Pagu', ['Kode', 'Kegiatan', 'Outcome / Output', 'Pagu 2026', 'Pagu 2027', 'Pagu 2028', 'Pagu 2029', 'Pagu 2030', 'Penanggung Jawab'],
+        KEG.map(function (r) {
+          if (r[0][0] === '#') return [r[0].slice(1), '', ''].concat(r[1].split(';').map(Number), ['']);
+          return [r[0], r[1], r[2]].concat(r[3].split(';').map(Number), [PJ[r[4]] || r[4]]);
+        }), [20, 48, 48, 18, 18, 18, 18, 18, 36], [4, 5, 6, 7, 8]);
+      cYears().forEach(function (y) {
+        var d = dpaSrc(y), L = d ? d.rows.map(function (r) { return [r.k, r.n, r.g, r.i, '', r.t, r.a, (Object.assign({ S: 'Sekretariat' }, PJ))[r.u] || r.u, 'DPA ' + y + ' · ' + d.v]; })
+          : SUBK.map(function (r) { var m = /^(.*)\s\(([^)]+)\)$/.exec(r[2]), kg = KEG.filter(function (x) { return x[0] === r[0].slice(0, 12); })[0]; return [r[0], r[1], kg ? kg[1] : '', m ? m[1] : r[2], r[3], r[4] + (m ? ' ' + m[2] : ''), Number(r[5]), PJ[r[6]] || r[6], 'Cascading / SIPD']; });
+        xlsxSheet(wb, 'Subkegiatan ' + y, ['Kode', 'Subkegiatan', 'Kegiatan', 'Indikator Output', 'Baseline 2024', 'Target ' + y, 'Pagu ' + y + ' (Rp)', 'Penanggung Jawab', 'Sumber'], L, [20, 48, 40, 44, 14, 18, 18, 36, 26], [7]);
+      });
+      xlsxSheet(wb, 'Matriks IKU', ['Indikator', 'Level', 'Program / Kegiatan', 'Subkegiatan Kunci', 'Keterangan'], MATR.map(function (r) { return [r[0], r[1], r[2], r[3], r[4]]; }), [40, 14, 50, 50, 50]);
+      xlsxSave(wb, 'Cascading_Kinerja_Bapenda_Brebes.xlsx');
+    } catch (e) { toast('Gagal menyusun file: ' + (e.message || e), 1); }
+  });
+}
+
+/* ---------- unduh Pohon Kinerja (gambar PNG dan Excel) ---------- */
+function pohonSvg() {
+  var P = POHON, CL = { u: '#f5b700', m: '#14b8a6', d: '#f87171', o: '#a3b84a', x: '#0d55a0' }, FN = 'Arial, Helvetica, sans-serif', BW = 240, GP = 24, M = 24;
+  function wrap(t, n) { var w = String(t).split(/\s+/), l = [], c = ''; w.forEach(function (x) { if ((c ? c + ' ' : '').length + x.length > n && c) { l.push(c); c = x; } else c = c ? c + ' ' + x : x; }); if (c) l.push(c); return l; }
+  function mk(tp, title, ind, items, W, nT, nI) {
+    var b = { tp: tp, w: W, tl: wrap(title, nT), il: [], it: [] };
+    (ind || []).forEach(function (x) { b.il = b.il.concat(wrap(x, nI)); });
+    (items || []).forEach(function (x) { b.it.push(wrap(x, nI - 2)); });
+    b.h = 20 + 10 + b.tl.length * 15 + (b.il.length ? 10 + 14 + b.il.length * 13 : 0) + b.it.reduce(function (a, l) { return a + l.length * 13 + 3; }, 0) + 10;
+    return b;
+  }
+  var cols = [];
+  P.c.forEach(function (m, mi) { m.c.forEach(function (d) { cols.push({ mi: mi, m: m, d: d }); }); });
+  var bu = mk('u', P.t, P.i, null, 420, 56, 66), bms = P.c.map(function (m) { return mk('m', m.t, m.i, null, 330, 42, 50); });
+  var bds = cols.map(function (c) { return mk('d', c.d.t, c.d.i, null, BW, 31, 38); });
+  var bos = cols.map(function (c) { return mk('o', 'Kegiatan operasional · ' + c.d.o.length, null, c.d.o.map(function (z) { return '• ' + z; }), BW, 31, 38); });
+  var bxs = cols.map(function (c) { return mk('x', 'Crosscutting · ' + c.d.x.length + ' kegiatan terkait', null, c.d.x.map(function (z) { var a = z.split('|'); return '• ' + a[0] + ' ⇄ ' + a[1]; }), BW, 31, 38); });
+  var W = Math.max(cols.length * (BW + GP) - GP + 2 * M, bu.w + 2 * M), hm = Math.max.apply(null, bms.map(function (b) { return b.h; })), hd = Math.max.apply(null, bds.map(function (b) { return b.h; }));
+  var yT = 40, yu = yT + 18, ym = yu + bu.h + 40, yd = ym + hm + 40, yo = yd + hd + 28, tx0 = (W - (cols.length * (BW + GP) - GP)) / 2;
+  var cx = cols.map(function (c, i) { return tx0 + i * (BW + GP) + BW / 2; }), svg = '', lines = '', maxY = 0;
+  function box(b, x, y) {
+    var s = '<rect x="' + x + '" y="' + y + '" width="' + b.w + '" height="' + b.h + '" rx="9" fill="' + CL[b.tp] + '"/><rect x="' + (x + 1.5) + '" y="' + (y + 20) + '" width="' + (b.w - 3) + '" height="' + (b.h - 21.5) + '" rx="7" fill="#ffffff"/>' +
+      '<text x="' + (x + 8) + '" y="' + (y + 14) + '" font-family="' + FN + '" font-size="9.5" font-weight="700" fill="#ffffff">' + esc(TG[b.tp]) + '</text>';
+    var yy = y + 20 + 16;
+    b.tl.forEach(function (t) { s += '<text x="' + (x + 8) + '" y="' + yy + '" font-family="' + FN + '" font-size="11.5" font-weight="700" fill="#0f172a">' + esc(t) + '</text>'; yy += 15; });
+    if (b.il.length) { yy += 2; s += '<text x="' + (x + 8) + '" y="' + yy + '" font-family="' + FN + '" font-size="8.5" font-weight="700" fill="#64748b">INDIKATOR</text>'; yy += 13; b.il.forEach(function (t) { s += '<text x="' + (x + 8) + '" y="' + yy + '" font-family="' + FN + '" font-size="10.5" fill="#334155">' + esc(t) + '</text>'; yy += 13; }); }
+    b.it.forEach(function (ls) { ls.forEach(function (t, i) { s += '<text x="' + (x + 8 + (i ? 8 : 0)) + '" y="' + yy + '" font-family="' + FN + '" font-size="10.5" fill="#334155">' + esc(t) + '</text>'; yy += 13; }); yy += 3; });
+    maxY = Math.max(maxY, y + b.h); return s;
+  }
+  function link(px, py, cxs, cy) { var mid = py + (cy - py) / 2; return '<path d="M' + px + ' ' + py + 'V' + mid + 'H' + cxs + 'V' + cy + '" fill="none" stroke="#94a3b8" stroke-width="1.6"/>'; }
+  var mc = P.c.map(function (m, mi) { var ix = []; cols.forEach(function (c, i) { if (c.mi === mi) ix.push(cx[i]); }); return (Math.min.apply(null, ix) + Math.max.apply(null, ix)) / 2; });
+  var ux = (Math.min.apply(null, mc) + Math.max.apply(null, mc)) / 2;
+  svg += box(bu, ux - bu.w / 2, yu);
+  P.c.forEach(function (m, mi) {
+    lines += link(ux, yu + bu.h, mc[mi], ym); svg += box(bms[mi], mc[mi] - bms[mi].w / 2, ym);
+  });
+  cols.forEach(function (c, i) {
+    lines += link(mc[c.mi], ym + bms[c.mi].h, cx[i], yd); svg += box(bds[i], cx[i] - BW / 2, yd);
+    lines += '<path d="M' + cx[i] + ' ' + (yd + bds[i].h) + 'V' + yo + '" stroke="#94a3b8" stroke-width="1.6"/>'; svg += box(bos[i], cx[i] - BW / 2, yo);
+    var yx = yo + bos[i].h + 22; lines += '<path d="M' + cx[i] + ' ' + (yo + bos[i].h) + 'V' + yx + '" stroke="#94a3b8" stroke-width="1.6"/>'; svg += box(bxs[i], cx[i] - BW / 2, yx);
+  });
+  var H = maxY + M;
+  return { w: Math.ceil(W), h: Math.ceil(H), svg: '<svg xmlns="http://www.w3.org/2000/svg" width="' + Math.ceil(W) + '" height="' + Math.ceil(H) + '" viewBox="0 0 ' + Math.ceil(W) + ' ' + Math.ceil(H) + '"><rect width="100%" height="100%" fill="#ffffff"/><text x="' + (W / 2) + '" y="28" text-anchor="middle" font-family="' + FN + '" font-size="18" font-weight="700" fill="#0f172a">Pohon Kinerja Badan Pendapatan Daerah Kabupaten Brebes</text>' + lines + svg + '</svg>' };
+}
+function pohonPng() {
+  toast('Menyusun gambar…');
+  try {
+    var s = pohonSvg(), img = new Image(), sc = 2;
+    img.onload = function () {
+      var cv = document.createElement('canvas'); cv.width = s.w * sc; cv.height = s.h * sc;
+      var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.scale(sc, sc); c.drawImage(img, 0, 0);
+      cv.toBlob(function (b) { if (!b) { toast('Gambar terlalu besar untuk browser ini. Gunakan unduhan Excel.', 1); return; } dlBlob(b, 'Pohon_Kinerja_Bapenda_Brebes.png'); toast('Gambar diunduh'); }, 'image/png');
+    };
+    img.onerror = function () { toast('Gagal membuat gambar', 1); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.svg);
+  } catch (e) { toast('Gagal membuat gambar: ' + (e.message || e), 1); }
+}
+function pohonExcel() {
+  toast('Menyusun file Excel…');
+  raLoadLib(function () {
+    try {
+      var P = POHON, R = [[TG.u, P.t, P.i.join('; '), '', '']];
+      P.c.forEach(function (m) {
+        R.push([TG.m, m.t, m.i.join('; '), P.t, '']);
+        m.c.forEach(function (d) {
+          R.push([TG.d, d.t, d.i.join('; '), m.t, '']);
+          d.o.forEach(function (z) { R.push([TG.o, z, '', d.t, '']); });
+          d.x.forEach(function (z) { var a = z.split('|'); R.push([TG.x, a[0], '', d.t, a[1] || '']); });
+        });
+      });
+      var wb = new ExcelJS.Workbook(); wb.creator = 'B-SMART Bapenda Kabupaten Brebes';
+      xlsxSheet(wb, 'Pohon Kinerja', ['Tingkat', 'Sasaran / Kegiatan', 'Indikator', 'Induk (tingkat di atasnya)', 'Instansi terkait (crosscutting)'], R, [22, 60, 50, 60, 44]);
+      xlsxSave(wb, 'Pohon_Kinerja_Bapenda_Brebes.xlsx');
+    } catch (e) { toast('Gagal menyusun file: ' + (e.message || e), 1); }
+  });
 }
 
 /* ===== v6: Pengukuran dikembalikan; bagan capaian ada di Pelaporan ===== */
@@ -1401,7 +1692,7 @@ function vAngg() {
   var R = AF === 'Semua' ? R0 : R0.filter(function (r) { return r.unit === AF; }), T = aSum(R), cs = ADMIN ? 12 : 11;
   var h = '<div class="wrap wide"><div class="bar2"><button class="btn g" onclick="go(\'ukur\')">← Kembali</button><div class="ttl" style="margin:0;text-align:left">Capaian Anggaran</div>' + yp() + '</div>' +
     '<div class="chips" style="margin-bottom:14px">' + ['Semua'].concat(AU).map(function (u) { var n = u === 'Semua' ? R0.length : R0.filter(function (r) { return r.unit === u; }).length; return '<button class="chip" style="' + (AF === u ? 'background:var(--navy);color:#fff' : '') + '" onclick="AF=\'' + u + '\';draw()">' + u + ' <small>(' + n + ')</small></button>'; }).join('') + '</div>' +
-    '<div class="card"><div class="bar2"><div><h2>Realisasi keuangan per sub kegiatan ' + TH + (AF === 'Semua' ? '' : ' · ' + esc(AF)) + '</h2><div class="mu">Realisasi diisi kumulatif (Rp) sampai akhir triwulan. Penyerapan = realisasi triwulan terakhir yang terisi ÷ pagu DPA.' + (ADMIN ? ' Kolom TW dapat diubah langsung.' : '') + '</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + (ADMIN && !(D.anggaran || []).some(function (r) { return Number(r.tahun) === 2027; }) ? '<button class="btn" onclick="aImport()">⬇ Muat DPA 2027 (29 sub kegiatan)</button>' : '') + (ADMIN ? '<button class="btn g" onclick="openForm(\'anggaran\')">+ Tambah sub kegiatan</button>' : '') + '</div></div>' +
+    '<div class="card"><div class="bar2"><div><h2>Realisasi keuangan per sub kegiatan ' + TH + (AF === 'Semua' ? '' : ' · ' + esc(AF)) + '</h2><div class="mu">Realisasi diisi kumulatif (Rp) sampai akhir triwulan. Penyerapan = realisasi triwulan terakhir yang terisi ÷ pagu DPA.' + (ADMIN ? ' Kolom TW dapat diubah langsung.' : '') + '</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + (ADMIN && dpaSrc(TH) && !aRows(TH).length ? '<button class="btn" onclick="aImport()">⬇ Muat DPA ' + TH + ' (' + dpaSrc(TH).rows.length + ' sub kegiatan)</button>' : '') + (ADMIN && dpaSrc(TH) && aRows(TH).length ? '<button class="btn g" onclick="aSync()">⟳ Sinkronkan pagu dengan DPA terbaru</button>' : '') + (ADMIN ? '<button class="btn g" onclick="openForm(\'anggaran\')">+ Tambah sub kegiatan</button>' : '') + '</div></div>' +
     '<div class="tls">' + tl('#1b84ff', 'Total pagu DPA', rp(T.p)) + tl('#16a34a', 'Terserap', rp(T.t), '#16a34a') + tl('#ef4444', 'Belum terserap', rp(T.s), '#dc2626') + tl(acol(T.x), 'Penyerapan', pc1(T.x), acol(T.x)) + '</div>' +
     '<div class="sg" style="height:14px"><i style="flex:' + Math.max(0, Math.min(100, T.x || 0)) + ';background:#16a34a"></i><i style="flex:' + (100 - Math.max(0, Math.min(100, T.x || 0))) + ';background:#fca5a5"></i></div></div>' +
     '<div class="card"><div class="tw"><table class="tfx">' + cg(ADMIN ? [7.5, 14, 8.6, 7.6, 7.6, 7.6, 7.6, 8.6, 8.6, 7.4, 7.4, 6.2] : [8, 19, 9, 7.8, 7.8, 7.8, 7.8, 9, 9, 8, 7.8]) +
@@ -1414,7 +1705,7 @@ function vAngg() {
     [1, 2, 3, 4].forEach(function (i) { h += '<td class="num">' + (ADMIN ? '<input class="q rq" type="number" step="any" value="' + esc(r['tw' + i]) + '" onchange="setAng(\'' + r.id + '\',\'tw' + i + '\',this.value)">' : (nv(r['tw' + i]) === null ? '–' : pf(r['tw' + i]))) + '</td>'; });
     h += '<td class="num"><b>' + pf(Math.round(t)) + '</b></td><td class="num" style="color:#dc2626">' + pf(Math.round(p - t)) + '</td><td><b style="color:' + acol(pc) + '">' + pc1(pc) + '</b><div class="bar"><i style="width:' + Math.min(100, pc || 0) + '%;background:' + acol(pc) + '"></i></div></td><td>' + anaBtn('anggaran', r, pc) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actIc('anggaran', r.id) + '</td>' : '') + '</tr>';
   });
-  if (!R.length) h += '<tr><td colspan="' + cs + '" class="mu">Belum ada data anggaran untuk tahun ini.' + (ADMIN ? ' Klik "Muat DPA 2027" atau "+ Tambah sub kegiatan".' : '') + '</td></tr>';
+  if (!R.length) h += '<tr><td colspan="' + cs + '" class="mu">Belum ada data anggaran untuk tahun ini.' + (ADMIN ? ' Klik "Muat DPA" atau "+ Tambah sub kegiatan".' : '') + '</td></tr>';
   return h + '<tr class="gr"><td colspan="2">TOTAL' + (AF === 'Semua' ? '' : ' ' + esc(AF).toUpperCase()) + '</td><td class="num">' + pf(T.p) + '</td><td colspan="4"></td><td class="num">' + pf(Math.round(T.t)) + '</td><td class="num" style="color:#dc2626">' + pf(Math.round(T.s)) + '</td><td>' + pc1(T.x) + '</td><td></td>' + (ADMIN ? '<td></td>' : '') + '</tr></table></div></div></div>';
 }
 
