@@ -952,10 +952,11 @@ function pkDocx(r) {
 
   // ---- halaman 1: kop surat
   var logo = Uint8Array.from(atob(LOGO_B64), function (c) { return c.charCodeAt(0); });
-  var kop = TB([1500, W - 1500], [R([
+  var kop = TB([1500, W - 3000, 1500], [R([
     C([new d.Paragraph({ children: [new d.ImageRun({ data: logo, type: 'png', transformation: { width: 80, height: 75 } })] })], 1500, { nb: 1 }),
     C([P('PEMERINTAH KABUPATEN BREBES', { font: 'Arial', size: 28, al: AL.CENTER }), P('BADAN PENDAPATAN DAERAH', { font: 'Arial', size: 36, b: 1, al: AL.CENTER }),
-      P('Jalan Veteran Nomor 11 Telepon (0283) 672545\u00a0 Brebes 52211', { font: 'Arial', size: 20, al: AL.CENTER }), P('Pos-el: bapenda.brebeskab@gmail.go.id', { font: 'Arial', size: 20, al: AL.CENTER })], W - 1500, { nb: 1 })
+      P('Jalan Veteran Nomor 11 Telepon (0283) 672545\u00a0 Brebes 52211', { font: 'Arial', size: 20, al: AL.CENTER }), P('Pos-el: bapenda.brebeskab@gmail.go.id', { font: 'Arial', size: 20, al: AL.CENTER })], W - 3000, { nb: 1 }),
+    C([P('')], 1500, { nb: 1 })
   ])], false);
   var garis = P('', { border: { bottom: { style: d.BorderStyle.SINGLE, size: 24, color: '000000', space: 1 } }, af: 200 });
   var jus = { al: AL.JUSTIFIED, line: 360, af: 120 };
