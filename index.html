@@ -893,12 +893,12 @@ function pkDoc(r, w) {
   var f = pkFmt(r.level), y = r.tahun, jn = String(r.jenis || 'Perjanjian Kinerja').toUpperCase(), ind = pj(r.indikator), ang = angN(pj(r.anggaran));
   var tg = fmtTgl(r.tanggal), tmp = r.tempat || 'Brebes', tgl = tg ? esc(tmp) + ', ' + esc(tg) : esc(tmp) + ',&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Januari ' + esc(y);
   var logo = w ? 'file:///C:/pk/logo.png' : 'data:image/png;base64,' + LOGO_B64;
-  var kop = '<table width="100%" cellspacing="0" cellpadding="0" style="width:100%"><tr><td width="95" valign="top"><img src="' + logo + '" width="84" height="79" alt=""></td><td align="center" style="font-family:Arial,Helvetica,sans-serif;line-height:1.2"><span style="font-size:14pt">PEMERINTAH KABUPATEN BREBES</span><br><b style="font-size:18pt">BADAN PENDAPATAN DAERAH</b><br><span style="font-size:10pt">Jalan Veteran Nomor 11 Telepon (0283) 672545&nbsp; Brebes 52211</span><br><span style="font-size:10pt">Pos-el: bapenda.brebeskab@gmail.go.id</span></td><td width="95"></td></tr></table><div style="border-top:3pt solid #000;margin:4px 0 22px"></div>';
+  var kop = '<table width="100%" cellspacing="0" cellpadding="0" style="width:100%"><tr><td width="95" valign="top"><img src="' + logo + '" width="84" height="79" alt=""></td><td align="center" style="font-family:Arial,Helvetica,sans-serif;line-height:1.2"><span style="font-size:14pt">PEMERINTAH KABUPATEN BREBES</span><br><b style="font-size:18pt">BADAN PENDAPATAN DAERAH</b><br><span style="font-size:10pt">Jalan Veteran Nomor 11 Telepon (0283) 672545&nbsp; Brebes 52211</span><br><span style="font-size:10pt">Pos-el: bapenda.brebeskab@gmail.go.id</span></td><td width="95"></td></tr></table><div style="border-top:3pt solid #000;margin:4px 0 0"></div>';
   function ident(n, jb) { return '<table class="pl" cellspacing="0" cellpadding="0" style="' + FT + 'line-height:1.5"><tr><td width="80">&nbsp;&nbsp;Nama</td><td>: ' + esc(n) + '</td></tr><tr><td>&nbsp;&nbsp;Jabatan</td><td>: ' + esc(jb) + '</td></tr></table>'; }
   function pg(t, ind2) { return '<p style="' + FT + 'text-align:justify;line-height:1.5;margin:0 0 8px;' + (ind2 ? 'text-indent:1.9cm' : '') + '">' + t + '</p>'; }
   function side(lbl, jb, n, pk, nip) { return '<td align="center" valign="top" width="50%">' + lbl + '<br>' + esc(jb) + '<br><br><br><br><br><b>' + esc(n) + '</b>' + (pk && pk !== '-' ? '<br>' + esc(pk) : '') + (nip ? '<br>NIP. ' + esc(nip) : '') + '</td>'; }
   function sig() { return '<table class="pl" width="100%" cellspacing="0" cellpadding="0" style="width:100%;' + FT + 'text-align:center;line-height:1.45;margin-top:14px"><tr><td width="50%"></td><td width="50%" align="center">' + tgl + '</td></tr><tr>' + side('Pihak Kedua,', r.jabatan2, r.nama2, r.pangkat2, r.nip2) + side('Pihak Pertama,', r.jabatan1, r.nama1, r.pangkat1, r.nip1) + '</tr></table>'; }
-  var h = kop + '<p style="' + FT + 'text-align:center;font-weight:bold;text-decoration:underline;margin:0 0 18px">' + pkTtl(r) + '</p>' +
+  var h = kop + '<p style="' + FT + 'text-align:center;font-weight:bold;text-decoration:underline;margin:1.2em 0 1.2em">' + pkTtl(r) + '</p>' +
     pg('Dalam rangka mewujudkan manajemen pemerintahan yang efektif, transparan, dan akuntabel serta berorientasi pada hasil, kami yang bertanda tangan di bawah ini :', 1) +
     ident(r.nama1, r.jabatan1) + pg('selanjutnya disebut pihak pertama') + ident(r.nama2, r.jabatan2) + pg('selaku atasan langsung pihak pertama,&nbsp; selanjutnya disebut pihak kedua') +
     pg('Pihak pertama berjanji akan mewujudkan target kinerja yang seharusnya sesuai lampiran perjanjian ini, dalam rangka mencapai target kinerja jangka menengah seperti yang telah ditetapkan dalam dokumen perencanaan. Keberhasilan dan kegagalan pencapaian target kinerja tersebut menjadi tanggung jawab kami.', 1) +
@@ -913,7 +913,7 @@ function pkDoc(r, w) {
     var x = ind[i];
     if (x.h) { h += '<tr><td colspan="' + n1 + '">' + esc(x.s) + '</td></tr>'; i++; continue; }
     var j = i; while (j < ind.length && !ind[j].h && ind[j].s === x.s) j++;
-    for (var k = i; k < j; k++) h += '<tr>' + (k === i ? '<td rowspan="' + (j - i) + '" valign="top">' + esc(x.s) + '</td>' : '') + '<td>' + (num ? (k - i + 1) + '. ' : '') + esc(ind[k].i) + '</td>' + (P ? '<td align="center">' + esc(ind[k].tb) + '</td>' : '') + '<td align="center">' + esc(ind[k].t) + '</td></tr>';
+    for (var k = i; k < j; k++) h += '<tr>' + (k === i ? '<td rowspan="' + (j - i) + '" valign="top">' + esc(x.s) + '</td>' : '') + '<td>' + (num ? (k - i + 1) + '. ' : '') + esc(pkIU(ind[k]).i) + '</td>' + (P ? '<td align="center">' + esc(pkIU(ind[k]).tb) + '</td>' : '') + '<td align="center">' + esc(pkIU(ind[k]).t) + '</td></tr>';
     i = j;
   }
   if (!ind.length) h += '<tr><td colspan="' + n1 + '" align="center">-</td></tr>';
@@ -958,7 +958,7 @@ function pkDocx(r) {
       P('Jalan Veteran Nomor 11 Telepon (0283) 672545\u00a0 Brebes 52211', { font: 'Arial', size: 20, al: AL.CENTER }), P('Pos-el: bapenda.brebeskab@gmail.go.id', { font: 'Arial', size: 20, al: AL.CENTER })], W - 3000, { nb: 1 }),
     C([P('')], 1500, { nb: 1 })
   ])], false);
-  var garis = P('', { border: { bottom: { style: d.BorderStyle.SINGLE, size: 24, color: '000000', space: 1 } }, af: 200 });
+  var garis = P('', { border: { bottom: { style: d.BorderStyle.SINGLE, size: 24, color: '000000', space: 1 } }, af: 0 });
   var jus = { al: AL.JUSTIFIED, line: 360, af: 120 };
   function pg(t, first) { return P(t, { al: jus.al, line: jus.line, af: jus.af, ind: first ? { firstLine: 1077 } : undefined }); }
   function ident(n, jb) { return TB([1500, W - 1500], [R([C([P('  Nama', { line: 360 })], 1500, { nb: 1, m: 0 }), C([P(': ' + (n || ''), { line: 360 })], W - 1500, { nb: 1, m: 0 })]),
@@ -974,7 +974,7 @@ function pkDocx(r) {
     return TB([4960, 4961], [R([C([P('')], 4960, { nb: 1 }), C([P(tgl, { al: AL.CENTER, line: 300, bf: 200 })], 4961, { nb: 1 })]),
       R([side('Pihak Kedua,', r.jabatan2, r.nama2, r.pangkat2, r.nip2), side('Pihak Pertama,', r.jabatan1, r.nama1, r.pangkat1, r.nip1)])], false);
   }
-  var ch = [kop, garis, P(pkTtlText(), { al: AL.CENTER, b: 1, u: 1, af: 240, bf: 120 }),
+  var ch = [kop, garis, P(pkTtlText(), { al: AL.CENTER, b: 1, u: 1, af: 260, bf: 260 }),
     pg('Dalam rangka mewujudkan manajemen pemerintahan yang efektif, transparan, dan akuntabel serta berorientasi pada hasil, kami yang bertanda tangan di bawah ini :', 1),
     ident(r.nama1, r.jabatan1), pg('selanjutnya disebut pihak pertama'), ident(r.nama2, r.jabatan2), pg('selaku atasan langsung pihak pertama,\u00a0 selanjutnya disebut pihak kedua'),
     pg('Pihak pertama berjanji akan mewujudkan target kinerja yang seharusnya sesuai lampiran perjanjian ini, dalam rangka mencapai target kinerja jangka menengah seperti yang telah ditetapkan dalam dokumen perencanaan. Keberhasilan dan kegagalan pencapaian target kinerja tersebut menjadi tanggung jawab kami.', 1),
@@ -1000,9 +1000,10 @@ function pkDocx(r) {
     for (var k = i; k < j; k++) {
       var cells = [];
       if (k === i) cells.push(C([P(x.s || '')], c1[0], { rs: j - i }));
-      cells.push(C([P((num ? (k - i + 1) + '. ' : '') + (ind[k].i || ''))], c1[1]));
-      if (isP) cells.push(C([P(ind[k].tb == null ? '' : ind[k].tb, { al: AL.CENTER })], c1[2]));
-      cells.push(C([P(ind[k].t || '', { al: AL.CENTER })], c1[n1 - 1]));
+      var iu = pkIU(ind[k]);
+      cells.push(C([P((num ? (k - i + 1) + '. ' : '') + iu.i)], c1[1]));
+      if (isP) cells.push(C([P(String(iu.tb), { al: AL.CENTER })], c1[2]));
+      cells.push(C([P(String(iu.t), { al: AL.CENTER })], c1[n1 - 1]));
       rows1.push(R(cells));
     }
     i = j;
@@ -1505,6 +1506,13 @@ function pkClear(side) { PKF['nama' + side] = ''; PKF['pangkat' + side] = ''; PK
 function pejSel(side) {
   return '<div class="pejrow"><select onchange="pkPick(' + side + ',this.value)"><option value="">👥 Pilih pejabat dari database…</option>' + pejList().map(function (p, i) { return '<option value="' + i + '">' + esc((p.nama || '(nama belum diisi)') + ' — ' + p.jabatan) + '</option>'; }).join('') + '</select><button class="btn g s" onclick="pkClear(' + side + ')">✕ Kosongkan nama, pangkat, NIP</button><button class="btn g s" onclick="go(\'pejabat\')">👥 Kelola data pejabat</button></div><div class="mu" style="margin:-6px 0 10px">Pilih pejabat dari database; hasilnya tetap bisa dihapus atau diketik ulang pada kolom di bawah.</div>';
 }
+/* satuan dipindah dari kolom target ke indikator dalam tanda kurung */
+function pkIU(x) {
+  var re = /^\s*(-?[\d.,]+)\s*(.*)$/, m = re.exec(String(x.t == null ? '' : x.t)), mb = re.exec(String(x.tb == null ? '' : x.tb));
+  var u = ((m && m[2]) || (mb && mb[2]) || '').trim(), i = String(x.i == null ? '' : x.i);
+  if (u && !(/\)\s*$/.test(i) && i.toLowerCase().indexOf(u.toLowerCase()) >= 0)) i += ' (' + u + ')';
+  return { i: i, t: m && m[2] ? m[1] : (x.t == null ? '' : x.t), tb: mb && mb[2] ? mb[1] : (x.tb == null ? '' : x.tb) };
+}
 function pkIsP(r) { return String(r.jenis || '').toUpperCase().indexOf('PERUBAHAN') === 0; }
 function pkTtl(r) { return (pkIsP(r) ? 'PERUBAHAN ' : '') + 'PERJANJIAN KINERJA TAHUN ' + r.tahun; }
 function pkHdJab(j) { return String(j || '').replace(/\s+(bapenda|badan pendapatan daerah)(\s+kab(\.|upaten)?\s*brebes)?\s*$/i, '').toUpperCase(); }
@@ -1708,8 +1716,7 @@ function vRenaksi() {
   return '<div class="card"><div class="bar2"><div><h2>⚡ Generate Rencana Aksi ' + TH + '</h2><div class="mu">Terisi otomatis dari ' + (TH === 2027 ? 'DPA 2027 dan Cascading' : 'Cascading 2025–2029 (pagu indikatif)') + ' mengikuti template FORM RENAKSI: sasaran strategis, program, kegiatan, sub kegiatan, indikator, target per triwulan, pagu, dan penanggung jawab.</div></div>' +
     '<button class="btn" onclick="raDownload(\'plan\')">⬇ Unduh Excel Rencana Aksi ' + TH + '</button></div>' +
     '<div class="tls"><div class="tl rp"><span><i style="background:#1b84ff"></i>Program</span><b>' + pv.np + '</b></div><div class="tl rp"><span><i style="background:#14a3b5"></i>Kegiatan</span><b>' + pv.nk + '</b></div><div class="tl rp"><span><i style="background:#ffb20f"></i>Sub kegiatan</span><b>' + pv.ns + '</b></div></div>' +
-    pv.html + '<div class="anw">Target tahunan dibagi otomatis ke triwulan (sisa masuk ke triwulan akhir). Silakan sesuaikan di Excel bila jadwalnya berbeda. Kolom realisasi dibiarkan kosong untuk diisi saat monitoring.</div></div>' +
-    '<div class="ttl3" style="margin:22px 0 -6px;text-align:left;color:#fff;font-size:1.05rem;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.3)">📎 Unggah Berkas Rencana Aksi (yang sudah ditandatangani / final)</div>';
+    pv.html + '<div class="anw">Target tahunan dibagi otomatis ke triwulan (sisa masuk ke triwulan akhir). Silakan sesuaikan di Excel bila jadwalnya berbeda.</div></div>';
 }
 
 /* ---------- kartu bagian atas (Laporan Monev Triwulan) ---------- */
@@ -1720,8 +1727,7 @@ function vMonev() {
   return '<div class="card"><div class="bar2"><div><h2>⚡ Generate Laporan Monev Triwulan ' + TH + '</h2><div class="mu">Terisi otomatis mengikuti template REALISASI RENAKSI. Realisasi kinerja diambil dari Capaian Kinerja (' + nCap + ' indikator) dan realisasi anggaran dari Capaian Anggaran (' + nAng + ' sub kegiatan) pada menu Pengukuran Kinerja.</div></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + sel + '<button class="btn" onclick="raDownload(\'monev\')">⬇ Unduh Excel Monev ' + TH + ' (s.d. TW ' + ['', 'I', 'II', 'III', 'IV'][M.cut] + ')</button></div></div>' +
     '<div class="tls"><div class="tl rp"><span><i style="background:#1b84ff"></i>Pagu program</span><b>' + rp(pv.pag) + '</b></div><div class="tl rp"><span><i style="background:#16a34a"></i>Realisasi anggaran</span><b style="color:#16a34a">' + rp(Math.round(pv.rea)) + '</b></div><div class="tl rp"><span><i style="background:#ffb20f"></i>Sub kegiatan</span><b>' + pv.ns + '</b></div></div>' +
-    pv.html + '<div class="anw">Realisasi di aplikasi diisi kumulatif, sedangkan template menjumlahkan kolom triwulan. Karena itu angka dikonversi menjadi realisasi per triwulan (selisih kumulatif), kecuali indikator berupa persentase/indeks/capaian tahunan yang ditampilkan apa adanya dengan TOTAL = nilai triwulan terakhir. Indikator yang belum diisi pada Capaian Kinerja akan kosong di Excel.</div></div>' +
-    '<div class="ttl3" style="margin:22px 0 -6px;text-align:left;color:#fff;font-size:1.05rem;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.3)">📎 Unggah Berkas Laporan Monev Triwulan (yang sudah ditandatangani / final)</div>';
+    pv.html + '<div class="anw">Realisasi di aplikasi diisi kumulatif, sedangkan template menjumlahkan kolom triwulan. Karena itu angka dikonversi menjadi realisasi per triwulan (selisih kumulatif), kecuali indikator berupa persentase/indeks/capaian tahunan yang ditampilkan apa adanya dengan TOTAL = nilai triwulan terakhir. Indikator yang belum diisi pada Capaian Kinerja akan kosong di Excel.</div></div>';
 }
 
 /* ---------- Excel ---------- */
@@ -1750,12 +1756,12 @@ function raLines(t, w) { t = String(t == null ? '' : t); if (!t) return 1; var n
 
 function raWrite(M) {
   var mon = M.kind === 'monev', y = M.y;
-  var C = mon ? { kn: 17, ind: 20, tg: 21, pj: 26, rl: 27, cp: 32, ket: 33, n: 33 } : { kn: 11, ind: 14, tg: 15, pj: 20, rl: 21, cp: 26, ket: 27, n: 27 };
+  var C = mon ? { kn: 17, ind: 20, tg: 21, pj: 26, rl: 27, cp: 32, ket: 33, n: 33 } : { kn: 5, ind: 8, tg: 9, pj: 14, rl: 0, cp: 0, ket: 15, n: 15 }, AG = mon ? 10 : 4;
   var wb = new ExcelJS.Workbook(); wb.creator = 'B-SMART Bapenda Kabupaten Brebes'; wb.created = new Date(); wb.calcProperties = { fullCalcOnLoad: true };
   var ws = wb.addWorksheet('FORM RENAKSI', { views: [{ state: 'frozen', ySplit: 8 }], pageSetup: { paperSize: 8, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
   var W = [16, 26, 11, 5.7, 5.7, 5.7, 5.7, 9.3, 10.7, 16.4];
   if (mon) W = W.concat([13, 13, 13, 13, 14, 10, 3.5, 3.5, 36, 44, 7, 7, 7, 7, 9.3, 22, 7, 7, 7, 7, 9.3, 9.3, 32]);
-  else W = W.concat([3.5, 3.5, 36, 44, 7, 7, 7, 7, 9.3, 22, 7, 7, 7, 7, 9.3, 9.3, 32]);
+  else W = [16, 26, 11, 16.4, 3.5, 3.5, 36, 44, 7, 7, 7, 7, 9.3, 22, 32];
   W.forEach(function (w, i) { ws.getColumn(i + 1).width = w; });
   var thin = { style: 'thin', color: { argb: 'FF000000' } }, med = { style: 'medium', color: { argb: 'FF000000' } };
   var HF = 'FFFCD5B5', GP = 'FFA6A6A6', GK = 'FFD6D4CB';
@@ -1788,19 +1794,22 @@ function raWrite(M) {
   /* header */
   var H = { sz: 10, b: true, h: 'center', fill: HF, bd: med };
   mrg(5, 1, 7, 1, 'SASARAN STRATEGIS', H); mrg(5, 2, 7, 2, 'INDIKATOR KINERJA (SATUAN)', H); mrg(5, 3, 7, 3, 'TARGET KINERJA SASARAN', H);
-  mrg(5, 4, 6, 8, 'REALISASI KINERJA SASARAN', H); ['TW I', 'TW II', 'TW III', 'TW IV', 'TOTAL'].forEach(function (t, i) { put(7, 4 + i, t, H); });
-  mrg(5, 9, 7, 9, 'CAPAIAN KINERJA SASARAN (%)', H); mrg(5, 10, 7, 10, 'ANGGARAN (Rp)', H);
+  if (mon) { mrg(5, 4, 6, 8, 'REALISASI KINERJA SASARAN', H); ['TW I', 'TW II', 'TW III', 'TW IV', 'TOTAL'].forEach(function (t, i) { put(7, 4 + i, t, H); }); mrg(5, 9, 7, 9, 'CAPAIAN KINERJA SASARAN (%)', H); }
+  mrg(5, AG, 7, AG, 'ANGGARAN (Rp)', H);
   if (mon) { mrg(5, 11, 6, 15, 'REALISASI ANGGARAN', H); ['TW I', 'TW II', 'TW III', 'TW IV', 'TOTAL'].forEach(function (t, i) { put(7, 11 + i, t, H); }); mrg(5, 16, 7, 16, 'CAPAIAN ANGGARAN (%)', H); }
   mrg(5, C.kn, 7, C.kn + 2, 'SASARAN PROGRAM / KEGIATAN / SUB KEGIATAN', H); mrg(5, C.ind, 7, C.ind, 'INDIKATOR PROGRAM / KEGIATAN / SUB KEGIATAN (SATUAN)', H);
   mrg(5, C.tg, 6, C.tg + 4, 'TARGET KINERJA PROGRAM / KEGIATAN / SUB KEGIATAN', H); mrg(5, C.pj, 7, C.pj, 'PENANGGUNG JAWAB', H);
-  mrg(5, C.rl, 6, C.rl + 4, 'REALISASI KINERJA PROGRAM / KEGIATAN / SUB KEGIATAN', H);
-  ['TW I', 'TW II', 'TW III', 'TW IV', 'TOTAL'].forEach(function (t, i) { put(7, C.tg + i, t, H); put(7, C.rl + i, t, H); });
-  mrg(5, C.cp, 7, C.cp, 'CAPAIAN KINERJA PENDUKUNG (%)', H); mrg(5, C.ket, 7, C.ket, 'KETERANGAN', H);
+  if (mon) mrg(5, C.rl, 6, C.rl + 4, 'REALISASI KINERJA PROGRAM / KEGIATAN / SUB KEGIATAN', H);
+  ['TW I', 'TW II', 'TW III', 'TW IV', 'TOTAL'].forEach(function (t, i) { put(7, C.tg + i, t, H); if (mon) put(7, C.rl + i, t, H); });
+  if (mon) mrg(5, C.cp, 7, C.cp, 'CAPAIAN KINERJA PENDUKUNG (%)', H); mrg(5, C.ket, 7, C.ket, 'KETERANGAN', H);
   var NO = { sz: 8, h: 'center', fill: HF, bd: med };
-  put(8, 1, 1, NO); put(8, 2, 2, NO); put(8, 3, 3, NO); mrg(8, 4, 8, 9, 4, NO); put(8, 10, 5, NO);
-  if (mon) mrg(8, 11, 8, 16, 6, NO);
-  mrg(8, C.kn, 8, C.kn + 2, 7, NO);
-  put(8, C.ind, 8, NO); mrg(8, C.tg, 8, C.tg + 4, 9, NO); put(8, C.pj, 10, NO); mrg(8, C.rl, 8, C.rl + 4, 11, NO); put(8, C.cp, 12, NO); put(8, C.ket, 13, NO);
+  put(8, 1, 1, NO); put(8, 2, 2, NO); put(8, 3, 3, NO);
+  if (mon) {
+    mrg(8, 4, 8, 9, 4, NO); put(8, 10, 5, NO); mrg(8, 11, 8, 16, 6, NO); mrg(8, C.kn, 8, C.kn + 2, 7, NO);
+    put(8, C.ind, 8, NO); mrg(8, C.tg, 8, C.tg + 4, 9, NO); put(8, C.pj, 10, NO); mrg(8, C.rl, 8, C.rl + 4, 11, NO); put(8, C.cp, 12, NO); put(8, C.ket, 13, NO);
+  } else {
+    put(8, AG, 4, NO); mrg(8, C.kn, 8, C.kn + 2, 5, NO); put(8, C.ind, 6, NO); mrg(8, C.tg, 8, C.tg + 4, 7, NO); put(8, C.pj, 8, NO); put(8, C.ket, 9, NO);
+  }
 
   function totF(mode, a, b, rng, vals) {
     var nums = vals.filter(function (x) { return typeof x === 'number'; }), res = '';
@@ -1815,18 +1824,20 @@ function raWrite(M) {
     var R = b.rows.length, r0 = row, n = b.ind.length;
     /* kolom sasaran (A–I) */
     mrg(r0, 1, r0 + R - 1, 1, b.name, { b: true, v: 'top', bd: thin });
-    if (!n) { mrg(r0, 2, r0 + R - 1, 9, '', {}); }
+    if (!n) { mrg(r0, 2, r0 + R - 1, mon ? 9 : 3, '', {}); }
     else {
       var base = Math.floor(R / n), cur = r0;
       b.ind.forEach(function (ind, i) {
         var sp = i === n - 1 ? (r0 + R - cur) : base, e = cur + sp - 1;
         mrg(cur, 2, e, 2, ind.text, { v: 'top' });
         mrg(cur, 3, e, 3, typeof ind.tgt === 'number' ? ind.tgt : (ind.tgt || ''), { h: 'center', v: 'top' });
-        [0, 1, 2, 3].forEach(function (q) { mrg(cur, 4 + q, e, 4 + q, (mon && ind.rq[q] !== '') ? ind.rq[q] : '', { h: 'center', v: 'top' }); });
-        var tf = totF('last', 0, 0, L(4) + cur + ':' + L(7) + cur, ind.rq);
-        mrg(cur, 8, e, 8, tf, { h: 'center', v: 'top', b: true });
-        mrg(cur, 9, e, 9, ratF(L(8) + cur, L(3) + cur, ind.tot, ind.tgt), { h: 'center', v: 'top', nf: '0.0%' });
-        if (typeof ind.tot === 'string' && ind.tot !== '') ws.getCell(cur, 8).value = ind.tot;
+        if (mon) {
+          [0, 1, 2, 3].forEach(function (q) { mrg(cur, 4 + q, e, 4 + q, ind.rq[q] !== '' ? ind.rq[q] : '', { h: 'center', v: 'top' }); });
+          var tf = totF('last', 0, 0, L(4) + cur + ':' + L(7) + cur, ind.rq);
+          mrg(cur, 8, e, 8, tf, { h: 'center', v: 'top', b: true });
+          mrg(cur, 9, e, 9, ratF(L(8) + cur, L(3) + cur, ind.tot, ind.tgt), { h: 'center', v: 'top', nf: '0.0%' });
+          if (typeof ind.tot === 'string' && ind.tot !== '') ws.getCell(cur, 8).value = ind.tot;
+        }
         cur = e + 1;
       });
     }
@@ -1848,28 +1859,31 @@ function raWrite(M) {
       }
       /* anggaran */
       if (r.t !== 'po' && r.pagu) {
-        put(rr, 10, r.pagu, { h: 'center', b: r.t !== 's', fill: fl ? null : null, nf: '#,##0_);(#,##0)' });
+        put(rr, AG, r.pagu, { h: 'center', b: r.t !== 's', fill: fl ? null : null, nf: '#,##0_);(#,##0)' });
         if (mon) {
           r.ag.forEach(function (x, q) { put(rr, 11 + q, x === null ? '' : x, { h: 'center', nf: '#,##0_);(#,##0)' }); });
           var rg = L(11) + rr + ':' + L(14) + rr, sumv = r.ag.reduce(function (s, x) { return s + (x || 0); }, 0), any = r.ag.some(function (x) { return x !== null; });
           put(rr, 15, { formula: 'IF(COUNT(' + rg + ')=0,"",SUM(' + rg + '))', result: any ? raR(sumv) : '' }, { h: 'center', b: true, nf: '#,##0_);(#,##0)' });
           put(rr, 16, ratF(L(15) + rr, L(10) + rr, any ? sumv : '', r.pagu), { h: 'center', nf: '0.0%' });
         }
-      } else { for (var cc = 10; cc <= (mon ? 16 : 10); cc++) sty(rr, cc, { h: 'center' }); }
+      } else { for (var cc = AG; cc <= (mon ? 16 : AG); cc++) sty(rr, cc, { h: 'center' }); }
       /* indikator */
       if (ind) {
         var indt = ws.getCell(rr, C.ind); indt.value = ind.text; indt.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true };
         ind.tq.forEach(function (x, q) { if (x !== '') ws.getCell(rr, C.tg + q).value = x; });
-        var tr = L(C.tg) + rr + ':' + L(C.tg + 3) + rr, rr2 = L(C.rl) + rr + ':' + L(C.rl + 3) + rr, md = ind.mode === 'sum' ? 'sum' : 'last';
+        var tr = L(C.tg) + rr + ':' + L(C.tg + 3) + rr, rr2 = mon ? L(C.rl) + rr + ':' + L(C.rl + 3) + rr : '', md = ind.mode === 'sum' ? 'sum' : 'last';
         if (typeof ind.tgt === 'number') { ws.getCell(rr, C.tg + 4).value = totF(md, 0, 0, tr, ind.tq); }
         else if (ind.tgt !== '') ws.getCell(rr, C.tg + 4).value = String(ind.tgt);
-        ind.rq.forEach(function (x, q) { if (x !== '') ws.getCell(rr, C.rl + q).value = x; });
-        ws.getCell(rr, C.rl + 4).value = totF(md, 0, 0, rr2, ind.rq);
-        if (typeof ind.tot === 'string' && ind.tot !== '') ws.getCell(rr, C.rl + 4).value = ind.tot;
-        var tcell = L(C.tg + 4) + rr, rcell = L(C.rl + 4) + rr;
-        var tv = md === 'sum' ? raTot(ind) : ind.tgt;
-        ws.getCell(rr, C.cp).value = ratF(rcell, tcell, ind.tot, tv); ws.getCell(rr, C.cp).numFmt = '0.0%';
-        ws.getCell(rr, C.tg + 4).font = { name: 'Tahoma', size: 8, bold: true }; ws.getCell(rr, C.rl + 4).font = { name: 'Tahoma', size: 8, bold: true };
+        ws.getCell(rr, C.tg + 4).font = { name: 'Tahoma', size: 8, bold: true };
+        if (mon) {
+          ind.rq.forEach(function (x, q) { if (x !== '') ws.getCell(rr, C.rl + q).value = x; });
+          ws.getCell(rr, C.rl + 4).value = totF(md, 0, 0, rr2, ind.rq);
+          if (typeof ind.tot === 'string' && ind.tot !== '') ws.getCell(rr, C.rl + 4).value = ind.tot;
+          var tcell = L(C.tg + 4) + rr, rcell = L(C.rl + 4) + rr;
+          var tv = md === 'sum' ? raTot(ind) : ind.tgt;
+          ws.getCell(rr, C.cp).value = ratF(rcell, tcell, ind.tot, tv); ws.getCell(rr, C.cp).numFmt = '0.0%';
+          ws.getCell(rr, C.rl + 4).font = { name: 'Tahoma', size: 8, bold: true };
+        }
         if (ind.ket) { var kt = ws.getCell(rr, C.ket); kt.value = ind.ket; kt.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true }; }
       }
       if (r.pj) { var pjc = ws.getCell(rr, C.pj); pjc.value = r.pj; pjc.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; }
