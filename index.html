@@ -316,7 +316,7 @@ header:before{content:"";position:absolute;inset:0;background:var(--net) center/
 .hb{position:relative;z-index:1}
 .hero:before{background:var(--net) center/cover no-repeat,var(--circ) center/cover no-repeat;opacity:.6}
 .badge{background:linear-gradient(120deg,rgba(99,102,241,.78),rgba(14,165,233,.72) 55%,rgba(45,212,191,.62));border:1px solid rgba(255,255,255,.42);backdrop-filter:blur(8px);box-shadow:0 14px 34px rgba(14,165,233,.35),inset 0 1px 0 rgba(255,255,255,.4);position:relative;overflow:hidden}
-.badge:before{content:"";position:absolute;inset:0;background:var(--net) center/cover;opacity:.3;pointer-events:none}
+.bgl{cursor:pointer}.bgl:hover{filter:brightness(1.08)}.badge:before{content:"";position:absolute;inset:0;background:var(--net) center/cover;opacity:.3;pointer-events:none}
 .badge>*{position:relative}
 .badge .bb{background:linear-gradient(135deg,#ffe27a,#ffb020 55%,#ff8a1e);box-shadow:0 6px 16px rgba(255,170,30,.5)}
 footer{position:relative;margin-top:34px;overflow:hidden;background:linear-gradient(135deg,#0a2a6b 0%,#1347a8 62%,#0e7fb0 125%);border-top:1px solid rgba(255,255,255,.22)}
@@ -369,6 +369,7 @@ footer:before{opacity:.11}
 .pn{overflow-wrap:anywhere}
 .pejrow{display:flex;gap:8px;align-items:center;margin:4px 0 12px;flex-wrap:wrap}.pejrow select{flex:1;min-width:260px}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 </head>
 <body>
 <header>
@@ -485,7 +486,7 @@ function vHome() {
     '<div class="qt">“One Platform, Integrated Performance, Strong Accountability.”</div></div>' +
     '<div class="rv" style="transition-delay:.2s">' +
     '<div class="brb float" style="animation-delay:-2s"><img src="brebes.png" alt="" onerror="this.style.display=\'none\'"><div class="brt">BREBES<span>BERES<i>!</i></span></div></div>' +
-    '<div class="badge float"><div class="bb">PREDIKAT<b>' + esc(H.predikat) + '</b></div><small><b>HASIL EVALUASI AKIP INTERNAL ' + esc(H.tahun) + '</b><br>Bapenda Brebes meraih Predikat ' + esc(H.predikat) + ' nilai ' + esc(H.nilai) + '</small></div>' +
+    '<div class="badge float bgl" onclick="go(\'lheak\')" role="button" tabindex="0" title="Lihat LHE AKIP Internal"><div class="bb">PREDIKAT<b>' + esc(H.predikat) + '</b></div><small><b>HASIL EVALUASI AKIP INTERNAL ' + esc(H.tahun) + '</b><br>Bapenda Brebes meraih Predikat ' + esc(H.predikat) + ' nilai ' + esc(H.nilai) + '<br><u>Lihat LHE AKIP Internal →</u></small></div>' +
     '<div class="st">' + st(avg, '%', 'Capaian IKU Bapenda', null, ysel('iku')) + st(pen, '%', 'Penyerapan Anggaran', null, ysel('ang')) + st(pr, '%', 'Progres Tindak Lanjut LHE AKIP', "go('lhe')") + '</div><div class="hcta"><button class="cta2" onclick="go(\'lapcap\')">Lihat capaian kinerja dan anggaran →</button></div></div></div></section>' +
     '<section class="fit"><small>✩ FITUR UTAMA</small><h2 class="rv">Komponen Utama B-SMART</h2><p class="rv">Bapenda SAKIP Management and Accountability Reporting Tool terdiri dari empat komponen utama, yaitu Perencanaan Kinerja, Pengukuran Kinerja, Pelaporan Kinerja, serta Evaluasi Akuntabilitas Kinerja Internal.</p><div class="fg">' +
     fc(0, ['📄', '#dbe7f7'], 'Perencanaan Kinerja', 'Dokumen Renstra, Renja, Perjanjian Kinerja, dll.', "go('plan')", 'Lihat Perencanaan') +
@@ -922,7 +923,112 @@ function pkDoc(r, w) {
   h += '<tr><td></td><td><b>TOTAL</b></td><td><b>Rp. ' + pf(angTot(pj(r.anggaran))) + '</b></td><td></td></tr></table>' + sig();
   return h;
 }
+/* Word asli (.docx) mengikuti TEMPLATE_PK.docx: A4, Tahoma 11, kop Arial, tabel bergaris. Memerlukan pustaka docx (window.docx). */
+function pkDocx(r) {
+  var d = window.docx, f = pkFmt(r.level), y = r.tahun, ind = pj(r.indikator), ang = angN(pj(r.anggaran));
+  var jn = String(r.jenis || 'Perjanjian Kinerja').toUpperCase(), isP = jn.indexOf('PERUBAHAN') === 0;
+  var tg = fmtTgl(r.tanggal), tmp = r.tempat || 'Brebes';
+  var tgl = tg ? tmp + ', ' + tg : tmp + ',\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0Januari ' + y;
+  var F = 'Tahoma', SZ = 22, W = 9921, DXA = d.WidthType.DXA, AL = d.AlignmentType;
+  var NB = { style: d.BorderStyle.NONE, size: 0, color: 'FFFFFF' }, LB = { style: d.BorderStyle.SINGLE, size: 4, color: '000000' };
+  var NOB = { top: NB, bottom: NB, left: NB, right: NB, insideHorizontal: NB, insideVertical: NB };
+  var BOX = { top: LB, bottom: LB, left: LB, right: LB, insideHorizontal: LB, insideVertical: LB };
+  function T(t, o) { o = o || {}; return new d.TextRun({ text: t == null ? '' : String(t), font: o.font || F, size: o.size || SZ, bold: !!o.b, italics: !!o.i, underline: o.u ? { type: d.UnderlineType.SINGLE } : undefined, break: o.br }); }
+  function P(c, o) {
+    o = o || {};
+    return new d.Paragraph({ alignment: o.al || AL.LEFT, spacing: { line: o.line || 240, lineRule: d.LineRuleType.AUTO, before: o.bf || 0, after: o.af || 0 }, indent: o.ind, keepNext: !!o.kn, border: o.border, pageBreakBefore: !!o.pb,
+      children: typeof c === 'string' ? [T(c, o)] : c });
+  }
+  function C(ch, w, o) {
+    o = o || {};
+    return new d.TableCell({ width: { size: w, type: DXA }, children: ch, columnSpan: o.cs, rowSpan: o.rs, verticalAlign: o.va || d.VerticalAlign.TOP, shading: o.sh ? { type: d.ShadingType.CLEAR, fill: o.sh, color: 'auto' } : undefined,
+      margins: { top: o.m == null ? 40 : o.m, bottom: o.m == null ? 40 : o.m, left: o.ml == null ? 90 : o.ml, right: 90 }, borders: o.nb ? { top: NB, bottom: NB, left: NB, right: NB } : undefined });
+  }
+  function R(cells) { return new d.TableRow({ cantSplit: true, children: cells }); }
+  function TB(cols, rows, bordered) { return new d.Table({ width: { size: cols.reduce(function (a, b) { return a + b; }, 0), type: DXA }, columnWidths: cols, borders: bordered ? BOX : NOB, rows: rows }); }
+
+  // ---- halaman 1: kop surat
+  var logo = Uint8Array.from(atob(LOGO_B64), function (c) { return c.charCodeAt(0); });
+  var kop = TB([1500, W - 1500], [R([
+    C([new d.Paragraph({ children: [new d.ImageRun({ data: logo, type: 'png', transformation: { width: 80, height: 75 } })] })], 1500, { nb: 1 }),
+    C([P('PEMERINTAH KABUPATEN BREBES', { font: 'Arial', size: 28, al: AL.CENTER }), P('BADAN PENDAPATAN DAERAH', { font: 'Arial', size: 36, b: 1, al: AL.CENTER }),
+      P('Jalan Veteran Nomor 11 Telepon (0283) 672545\u00a0 Brebes 52211', { font: 'Arial', size: 20, al: AL.CENTER }), P('Pos-el: bapenda.brebeskab@gmail.go.id', { font: 'Arial', size: 20, al: AL.CENTER })], W - 1500, { nb: 1 })
+  ])], false);
+  var garis = P('', { border: { bottom: { style: d.BorderStyle.SINGLE, size: 24, color: '000000', space: 1 } }, af: 200 });
+  var jus = { al: AL.JUSTIFIED, line: 360, af: 120 };
+  function pg(t, first) { return P(t, { al: jus.al, line: jus.line, af: jus.af, ind: first ? { firstLine: 1077 } : undefined }); }
+  function ident(n, jb) { return TB([1500, W - 1500], [R([C([P('  Nama', { line: 360 })], 1500, { nb: 1, m: 0 }), C([P(': ' + (n || ''), { line: 360 })], W - 1500, { nb: 1, m: 0 })]),
+    R([C([P('  Jabatan', { line: 360 })], 1500, { nb: 1, m: 0 }), C([P(': ' + (jb || ''), { line: 360 })], W - 1500, { nb: 1, m: 0 })])], false); }
+  function up(j) { return /^bupati/i.test(j || '') ? String(j).toUpperCase() : (j || ''); }
+  function side(lbl, jb, n, pk, nip) {
+    var a = [P(lbl, { al: AL.CENTER, line: 300 }), P(up(jb), { al: AL.CENTER, line: 300 }), P('', { line: 300 }), P('', { line: 300 }), P('', { line: 300 }), P('', { line: 300 }), P(n || '', { al: AL.CENTER, b: 1, line: 300 })];
+    if (pk && pk !== '-') a.push(P(pk, { al: AL.CENTER, line: 300 }));
+    if (nip) a.push(P('NIP. ' + nip, { al: AL.CENTER, line: 300 }));
+    return C(a, W / 2, { nb: 1 });
+  }
+  function sig() {
+    return TB([4960, 4961], [R([C([P('')], 4960, { nb: 1 }), C([P(tgl, { al: AL.CENTER, line: 300, bf: 200 })], 4961, { nb: 1 })]),
+      R([side('Pihak Kedua,', r.jabatan2, r.nama2, r.pangkat2, r.nip2), side('Pihak Pertama,', r.jabatan1, r.nama1, r.pangkat1, r.nip1)])], false);
+  }
+  var ch = [kop, garis, P(pkTtlText(), { al: AL.CENTER, b: 1, u: 1, af: 240, bf: 120 }),
+    pg('Dalam rangka mewujudkan manajemen pemerintahan yang efektif, transparan, dan akuntabel serta berorientasi pada hasil, kami yang bertanda tangan di bawah ini :', 1),
+    ident(r.nama1, r.jabatan1), pg('selanjutnya disebut pihak pertama'), ident(r.nama2, r.jabatan2), pg('selaku atasan langsung pihak pertama,\u00a0 selanjutnya disebut pihak kedua'),
+    pg('Pihak pertama berjanji akan mewujudkan target kinerja yang seharusnya sesuai lampiran perjanjian ini, dalam rangka mencapai target kinerja jangka menengah seperti yang telah ditetapkan dalam dokumen perencanaan. Keberhasilan dan kegagalan pencapaian target kinerja tersebut menjadi tanggung jawab kami.', 1),
+    pg('Pihak kedua akan melakukan supervisi yang diperlukan serta akan melakukan evaluasi terhadap capaian kinerja dari perjanjian ini dan mengambil tindakan yang diperlukan dalam rangka pemberian penghargaan dan sanksi.'),
+    P('', { af: 160 }), sig()];
+  function pkTtlText() { return (isP ? 'PERUBAHAN / ' : '') + 'PERJANJIAN KINERJA TAHUN ' + y; }
+
+  // ---- halaman 2: lampiran
+  var hd = [P((isP ? 'PERUBAHAN / ' : '') + 'PERJANJIAN KINERJA TAHUN ' + y, { al: AL.CENTER, b: 1, pb: 1, line: 276 })];
+  if (f > 1) hd.push(P(pkHdJab(r.jabatan1), { al: AL.CENTER, b: 1, line: 276 }));
+  hd.push(P('BADAN PENDAPATAN DAERAH', { al: AL.CENTER, b: 1, line: 276, af: 240 }));
+  var head1 = f === 1 ? 'SASARAN STRATEGIS' : f === 2 ? 'SASARAN PROGRAM DAN KEGIATAN' : 'SASARAN SUB KEGIATAN', head2 = f === 1 ? 'PROGRAM' : f === 2 ? 'PROGRAM/KEGIATAN' : 'KEGIATAN/SUBKEGIATAN';
+  var c1 = [3175, 3274, 3472];
+  function hc(t, w) { return C([P(t, { al: AL.CENTER, b: 1 })], w, { va: d.VerticalAlign.CENTER }); }
+  function cc(t, w) { return C([P(t, { al: AL.CENTER })], w); }
+  var rows1 = [R([hc(head1, c1[0]), hc('INDIKATOR KINERJA (SATUAN)', c1[1]), hc('TARGET', c1[2])]), R([cc('(1)', c1[0]), cc('(2)', c1[1]), cc('(3)', c1[2])])];
+  var i = 0, num = f > 1;
+  while (i < ind.length) {
+    var x = ind[i];
+    if (x.h) { rows1.push(R([C([P(x.s || '')], W, { cs: 3 })])); i++; continue; }
+    var j = i; while (j < ind.length && !ind[j].h && ind[j].s === x.s) j++;
+    for (var k = i; k < j; k++) {
+      var cells = [];
+      if (k === i) cells.push(C([P(x.s || '')], c1[0], { rs: j - i }));
+      cells.push(C([P((num ? (k - i + 1) + '. ' : '') + (ind[k].i || ''))], c1[1]), C([P(ind[k].t || '', { al: AL.CENTER })], c1[2]));
+      rows1.push(R(cells));
+    }
+    i = j;
+  }
+  if (!ind.length) rows1.push(R([C([P('-', { al: AL.CENTER })], W, { cs: 3 })]));
+  var c2 = [700, 3670, 2900, 2651];
+  var rows2 = [R([hc('NO', c2[0]), hc(head2, c2[1]), hc('ANGGARAN', c2[2]), hc('KETERANGAN', c2[3])]), R([cc('(1)', c2[0]), cc('(2)', c2[1]), cc('(3)', c2[2]), cc('(4)', c2[3])])];
+  var n = 0, L2 = 0;
+  ang.forEach(function (x) {
+    if (x.t === 'p') { n++; L2 = 0; rows2.push(R([cc(String(n), c2[0]), C([P(x.p || '')], c2[1]), C([P('Rp. ' + pf(x.a), { b: 1 })], c2[2]), C([P(x.k || '')], c2[3])])); }
+    else { L2++; rows2.push(R([cc('', c2[0]), C([P(String.fromCharCode(96 + L2) + '. ' + (x.p || ''), { ind: { left: 280 } })], c2[1]), C([P('Rp. ' + pf(x.a))], c2[2]), C([P(x.k || '')], c2[3])])); }
+  });
+  rows2.push(R([cc('', c2[0]), C([P('TOTAL', { b: 1 })], c2[1]), C([P('Rp. ' + pf(angTot(pj(r.anggaran))), { b: 1 })], c2[2]), C([P('')], c2[3])]));
+  var body = ch.concat(hd, [TB(c1, rows1, true), P('', { af: 200 }), TB(c2, rows2, true), P('', { af: 240 }), sig()]);
+  var doc = new d.Document({
+    styles: { default: { document: { run: { font: F, size: SZ } } } },
+    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 426, right: 851, bottom: 567, left: 1134, header: 0, footer: 0 } } }, children: body }]
+  });
+  var nm = 'PK_' + String(r.jabatan1 || r.level || 'Bapenda').replace(/[^A-Za-z0-9]+/g, '_').slice(0, 40) + '_' + y + '.docx';
+  return d.Packer.toBlob(doc).then(function (b) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nm; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  });
+}
+
 function pkWord(id) {
+  var r = pkFind(id); if (!r) return;
+  if (window.docx && window.docx.Document) {
+    try { pkDocx(r); return; } catch (e) { if (window.console) console.error(e); }
+  }
+  pkWordHtml(id);
+}
+function pkWordHtml(id) {
   var r = pkFind(id); if (!r) return;
   var css = '@page Section1{size:21cm 29.7cm;margin:.75cm 1.5cm 1cm 2cm;mso-page-orientation:portrait}div.Section1{page:Section1}body{' + FT + '}table{border-collapse:collapse}td,th{vertical-align:top;color:#000}table.pt td,table.pt th{border:1px solid #000;padding:4px 6px}table.pt th{text-align:center}table.pl td{border:0;padding:1px 4px}';
   var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Perjanjian Kinerja</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>' + css + '</style></head><body><div class="Section1">' + pkDoc(r, true) + '</div></body></html>';
@@ -1297,17 +1403,20 @@ function spBlock(R) {
 
 /* ---------- Evaluasi: LHE AKIP Internal (nilai + dokumen) ---------- */
 function vLheAk() {
-  var N = nilaiRows(), docs = (D.dokumen || []).filter(function (r) { return r.kategori === 'LHE AKIP Internal'; }).sort(function (a, b) { return b.tahun - a.tahun; });
-  var h = '<div class="wrap"><div class="bar2"><button class="btn g" onclick="go(\'eval\')">← Kembali</button><div class="ttl" style="margin:0">LHE AKIP Internal</div><span></span></div>' +
-    '<div class="card"><div class="bar2"><div><h2>Nilai LHE SAKIP</h2><div class="mu">Hasil evaluasi akuntabilitas kinerja internal beberapa tahun terakhir</div></div>' + (ADMIN ? '<button class="btn" onclick="openForm(\'nilai\')">+ Tambah nilai</button>' : '') + '</div><div class="tw"><table><tr><th>Tahun</th><th>Nilai</th><th>Predikat</th><th>Interpretasi</th><th>Perubahan</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
-  N.forEach(function (r, i) {
-    var p = (r.predikat && r.predikat !== 'Otomatis') ? r.predikat : pdk(r.nilai), P = PDK[p] || ['', '#64748b'], pv = N[i + 1], d = pv ? Number(r.nilai) - Number(pv.nilai) : null;
-    h += '<tr><td><b style="font-size:1.05rem">' + esc(r.tahun) + '</b></td><td style="min-width:170px"><b style="font-size:1.1rem">' + n2(r.nilai) + '</b><div class="bar"><i style="width:' + Math.min(100, Number(r.nilai)) + '%;background:' + P[1] + '"></i></div></td><td><span class="pdk" style="background:' + P[1] + '">' + esc(p) + '</span></td><td>' + (esc(r.interpretasi) || esc(P[0])) + '</td><td>' + (d === null ? '<span class="mu">–</span>' : '<b style="color:' + (d >= 0 ? '#16a34a' : '#dc2626') + '">' + (d >= 0 ? '▲ +' : '▼ ') + n2(d) + '</b>') + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('nilai', r.id) + '</td>' : '') + '</tr>';
+  var N = nilaiRows(), docs = (D.dokumen || []).filter(function (r) { return r.kategori === 'LHE AKIP Internal'; }), yrs = [];
+  N.concat(docs).forEach(function (r) { var y = Number(r.tahun); if (y && yrs.indexOf(y) < 0) yrs.push(y); });
+  yrs.sort(function (a, b) { return b - a; });
+  var h = '<div class="wrap"><div class="bar2"><button class="btn g" onclick="go(\'eval\')">← Kembali</button><div class="ttl" style="margin:0">LHE AKIP Internal</div><span></span></div><div class="card"><div class="bar2"><div><h2 style="margin:0">Nilai LHE SAKIP</h2><div class="mu">Hasil evaluasi akuntabilitas kinerja internal beserta dokumen LHE SAKIP per tahun</div></div>' +
+    (ADMIN ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="openForm(\'nilai\')">+ Tambah nilai</button><button class="btn g" onclick="openForm(\'dokumen\')">+ Unggah dokumen LHE</button></div>' : '') +
+    '</div><div class="tw"><table><tr><th>Tahun</th><th>Nilai</th><th>Predikat</th><th>Interpretasi</th><th>Dokumen</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
+  if (!yrs.length) h += '<tr><td colspan="' + (ADMIN ? 6 : 5) + '" class="mu" style="text-align:center">Belum ada data.</td></tr>';
+  yrs.forEach(function (y) {
+    var r = N.filter(function (x) { return Number(x.tahun) === y; })[0], dk = docs.filter(function (x) { return Number(x.tahun) === y; });
+    var has = r && nv(r.nilai) !== null, p = has ? ((r.predikat && r.predikat !== 'Otomatis') ? r.predikat : pdk(r.nilai)) : '', P = PDK[p] || ['', '#64748b'];
+    h += '<tr><td><b style="font-size:1.05rem">' + y + '</b></td><td style="min-width:170px">' + (has ? '<b style="font-size:1.1rem">' + n2(r.nilai) + '</b><div class="bar"><i style="width:' + Math.min(100, Number(r.nilai)) + '%;background:' + P[1] + '"></i></div>' : '–') + '</td><td>' + (has ? '<span class="pdk" style="background:' + P[1] + '">' + esc(p) + '</span>' : '–') + '</td><td>' + (has ? (esc(r.interpretasi) || esc(P[0])) : '–') + '</td><td>' +
+      (dk.length ? dk.map(function (d) { return (su(d.url) ? '<a href="' + esc(su(d.url)) + '" target="_blank" rel="noopener">' + esc(d.judul || 'Buka dokumen') + '</a>' : esc(d.judul || '–')) + (ADMIN ? ' ' + actBtns('dokumen', d.id) : ''); }).join('<br>') : '–') + '</td>' +
+      (ADMIN ? '<td style="white-space:nowrap">' + (r ? actBtns('nilai', r.id) : '') + '</td>' : '') + '</tr>';
   });
-  if (!N.length) h += '<tr><td colspan="6" class="mu">Belum ada data nilai.' + (ADMIN ? ' Klik "+ Tambah nilai".' : '') + '</td></tr>';
-  h += '</table></div></div><div class="card"><div class="bar2"><div><h2>Dokumen LHE SAKIP</h2><div class="mu">Unggahan dokumen hasil evaluasi akuntabilitas kinerja internal</div></div>' + (ADMIN ? '<button class="btn" onclick="openForm(\'dokumen\')">+ Tambah dokumen</button>' : '') + '</div><div class="tw"><table><tr><th>No</th><th>Tahun</th><th>Judul</th><th>Dokumen</th><th>Diperbarui</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
-  docs.forEach(function (r, i) { h += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.tahun) + '</td><td>' + esc(r.judul) + '</td><td>' + lnk(r.url) + '</td><td class="mu">' + esc(r.diperbarui) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('dokumen', r.id) + '</td>' : '') + '</tr>'; });
-  if (!docs.length) h += '<tr><td colspan="6" class="mu">Belum ada dokumen LHE SAKIP.</td></tr>';
   return h + '</table></div></div></div>';
 }
 
