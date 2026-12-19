@@ -573,7 +573,7 @@ function adminBtn() {
 }
 function doLogin() { var p = $('pin').value; call('apiLogin', [p], function () { ADMIN = true; PIN = p; closeM(); toast('Mode admin aktif'); draw(); }); }
 /* ===== v3: halaman pilihan, LHE, pohon kinerja, cascading, dashboard ===== */
-var ERR = 0, ERRM = [], LST = 'Semua', CT = 0, CPJ = 'Semua';
+var ERR = 0, ERRM = [], LST = 'Semua', CT = 0, CPJ = 'Semua', CY = 2026;
 var ICON = { 'Renstra': '📘', 'Cascading': '🧭', 'Pohon Kinerja': '🌳', 'IKU': '🎯', 'DPA': '💰', 'Renja': '🗓️', 'Perjanjian Kinerja': '🤝', 'Lainnya': '📂', 'LKjIP': '📑', 'Renaksi': '🚀', 'Monev Renaksi': '📡', 'Sekretariat': '🏛️', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah': '📐', 'Bidang Pelayanan, Penetapan dan Keberatan': '🧾', 'Bidang Penagihan, Penindakan dan Pelaporan': '⚖️' };
 var PAL = [['#ff7e5f', '#d6336c'], ['#1fa2ff', '#1b4fd8'], ['#00b09b', '#00796b'], ['#f7971e', '#e65100'], ['#8e2de2', '#4a00e0'], ['#e52d27', '#b31217'], ['#2193b0', '#0a4d8c'], ['#43a047', '#1b5e20']];
 
@@ -698,8 +698,17 @@ function vCascBody() {
       return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td>' + r[3].split(';').map(function (v) { return '<td>' + pf(v) + '</td>'; }).join('') + '<td>' + esc(PJ[r[4]] || r[4]) + '</td></tr>';
     }).join('') + '</table></div><p class="mu">Pagu dalam rupiah, mengikuti pagu indikatif SIPD.</p>';
   } else if (CT === 4) {
-    var S = SUBK.filter(function (r) { return CPJ === 'Semua' || r[6] === CPJ; }), tot = S.reduce(function (a, r) { return a + Number(r[5]); }, 0);
-    h += '<div class="chips" style="margin-bottom:10px">' + [['Semua', 'Semua']].concat(Object.keys(PJ).map(function (k) { return [k, PJ[k]]; })).map(function (x) { return '<button class="chip' + (CPJ === x[0] ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CPJ=\'' + x[0] + '\';draw()">' + x[1] + '</button>'; }).join('') + '</div><p><b>' + S.length + '</b> subkegiatan · total pagu 2026 <b>Rp ' + pf(tot) + '</b></p><div class="tw"><table style="min-width:900px"><tr><th>No</th><th>Kode</th><th>Subkegiatan</th><th>Indikator Output</th><th>Baseline 2024</th><th>Target 2026</th><th>Pagu 2026 (Rp)</th><th>Penanggung Jawab</th></tr>' + S.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td><td>' + esc(r[3]) + '</td><td><b>' + esc(r[4]) + '</b></td><td>' + pf(r[5]) + '</td><td>' + esc(PJ[r[6]]) + '</td></tr>'; }).join('') + '</table></div>';
+    /* subkegiatan per tahun: 2026 (Cascading/SIPD) dan 2027 (DPA 2027) */
+    var Y = CY === 2027 ? 2027 : 2026, UL = Object.assign({ S: 'Sekretariat' }, PJ);
+    var L4 = Y === 2027 ? DPA27.map(function (r) { return { k: r[0], n: r[1], g: r[4], i: r[5], b: '', t: r[6], a: Number(r[3]), u: r[2] }; })
+      : SUBK.map(function (r) { return { k: r[0], n: r[1], g: '', i: r[2], b: r[3], t: r[4], a: Number(r[5]), u: r[6] }; });
+    var KY = Y === 2027 ? ['P', 'L', 'G', 'S'] : Object.keys(PJ);
+    if (CPJ !== 'Semua' && KY.indexOf(CPJ) < 0) CPJ = 'Semua';
+    var S = L4.filter(function (r) { return CPJ === 'Semua' || r.u === CPJ; }), tot = S.reduce(function (x, r) { return x + r.a; }, 0);
+    h += '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><label class="yp" style="margin:0">Tahun : <select onchange="CY=Number(this.value);CPJ=\'Semua\';draw()">' + [2026, 2027].map(function (y) { return '<option' + (y === Y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></label>' +
+      '<div class="chips" style="margin:0">' + [['Semua', 'Semua']].concat(KY.map(function (k) { return [k, UL[k]]; })).map(function (x) { return '<button class="chip' + (CPJ === x[0] ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CPJ=\'' + x[0] + '\';draw()">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<p><b>' + S.length + '</b> subkegiatan · total pagu ' + Y + ' <b>Rp ' + pf(tot) + '</b></p><div class="tw"><table style="min-width:900px"><tr><th>No</th><th>Kode</th><th>Subkegiatan</th>' + (Y === 2027 ? '<th>Kegiatan</th>' : '') + '<th>Indikator Output</th>' + (Y === 2027 ? '' : '<th>Baseline 2024</th>') + '<th>Target ' + Y + '</th><th>Pagu ' + Y + ' (Rp)</th><th>Penanggung Jawab</th></tr>' +
+      S.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td>' + (Y === 2027 ? '<td>' + esc(r.g) + '</td>' : '') + '<td>' + esc(r.i) + '</td>' + (Y === 2027 ? '' : '<td>' + esc(r.b) + '</td>') + '<td><b>' + esc(r.t) + '</b></td><td>' + pf(r.a) + '</td><td>' + esc(UL[r.u] || r.u) + '</td></tr>'; }).join('') + '</table></div>' + (Y === 2027 ? '<p class="mu">Sumber: DPA 2027. Penanggung jawab Sekretariat mencakup Kasubbag Program dan Keuangan serta Kasubbag Umum dan Kepegawaian.</p>' : '');
   } else {
     h += MATR.map(function (r) { return '<div class="cc"><b>' + esc(r[0]) + '</b> <span class="tag ba">' + esc(r[1]) + '</span><div class="mu" style="margin-top:6px"><b>Program / kegiatan:</b> ' + esc(r[2]) + '</div><div class="mu"><b>Subkegiatan kunci:</b> ' + esc(r[3]) + '</div><div class="mu"><b>Keterangan:</b> ' + esc(r[4]) + '</div></div>'; }).join('');
   }
