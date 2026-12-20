@@ -1615,7 +1615,7 @@ function anaList(k, filt) {
   $('box').style.maxWidth = '780px'; $('box').innerHTML = h; $('modal').className = 'on';
 }
 function vLapCap() {
-  return '<div class="wrap lapc"><div class="bar2" data-html2canvas-ignore="true"><button class="btn g" onclick="go(\'lap\')">← Kembali</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="lapExcel()">⬇ Unduh Excel</button><button class="btn g" onclick="lapImage()">🖼 Unduh Gambar</button></div></div><div class="ttl">Capaian Kinerja dan Anggaran</div><div class="ttl2">Bagan capaian kinerja dan penyerapan anggaran Bapenda</div>' +
+  return '<div class="wrap lapc"><div class="bar2" data-html2canvas-ignore="true"><button class="btn g" onclick="go(\'lap\')">← Kembali</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="lapExcel()">⬇ Unduh Excel</button><button class="btn g" onclick="lapImage(\'cap\')">🖼 Gambar Capaian Kinerja</button><button class="btn g" onclick="lapImage(\'ang\')">🖼 Gambar Capaian Anggaran</button></div></div><div class="ttl">Capaian Kinerja dan Anggaran</div><div class="ttl2">Bagan capaian kinerja dan penyerapan anggaran Bapenda</div>' +
     '<div class="anab" data-html2canvas-ignore="true"><button class="cta2" onclick="anaList(\'capaian\',\'\')">📝 Lihat Analisa Capaian Kinerja (' + anaCount('capaian') + ')</button><button class="cta2 c2" onclick="anaList(\'anggaran\',\'\')">📝 Lihat Analisa Penyerapan Anggaran (' + anaCount('anggaran') + ')</button></div>' + vDash() + vAnggDash() + '</div>';
 }
 
@@ -2718,15 +2718,17 @@ function lapExcel() {
     catch (e) { toast('Gagal membuat Excel: ' + (e && e.message || e), 1); }
   });
 }
-/* gambar (PNG) seluruh halaman laporan; tombol dan menu tidak ikut tercetak */
-function lapImage() {
-  var el = document.querySelector('.lapc'); if (!el) { toast('Halaman laporan tidak ditemukan', 1); return; }
+/* gambar (PNG): w = 'cap' (Capaian Kinerja) atau 'ang' (Capaian Anggaran); tombol tidak ikut tercetak */
+function lapImage(w) {
+  var secs = document.querySelectorAll('.lapc section.dsh'), el = secs[w === 'ang' ? 1 : 0];
+  if (!el) { toast('Bagian laporan tidak ditemukan', 1); return; }
+  var nm = w === 'ang' ? 'Capaian_Anggaran_' + ay() : 'Capaian_Kinerja_' + TH;
   toast('Membuat gambar…');
   function go2() {
-    document.querySelectorAll('.lapc .rv').forEach(function (e) { e.classList.add('in'); });
+    el.querySelectorAll('.rv').forEach(function (e) { e.classList.add('in'); });
     setTimeout(function () {
-      html2canvas(el, { scale: 2, backgroundColor: '#eaf2ff', useCORS: true, logging: false, windowWidth: Math.max(1100, el.scrollWidth) }).then(function (cv) {
-        cv.toBlob(function (b) { if (!b) { toast('Gagal membuat gambar', 1); return; } dlBlob(b, 'Laporan_Capaian_Kinerja_dan_Anggaran_' + TH + '.png'); toast('Gambar diunduh'); }, 'image/png');
+      html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: Math.max(1100, el.scrollWidth), ignoreElements: function (e) { return e.tagName === 'BUTTON' || e.tagName === 'SELECT'; } }).then(function (cv) {
+        cv.toBlob(function (b) { if (!b) { toast('Gagal membuat gambar', 1); return; } dlBlob(b, nm + '.png'); toast('Gambar diunduh'); }, 'image/png');
       }).catch(function (e) { toast('Gagal membuat gambar: ' + (e && e.message || e), 1); });
     }, 900);
   }
