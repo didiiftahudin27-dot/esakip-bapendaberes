@@ -1679,8 +1679,8 @@ function vCap() {
     if (nm !== last) { h += '<tr class="gr"><td colspan="' + cs + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>' + esc(nm) + '</span>' + (ADMIN ? (DEL === 'lv:' + nm ? '<button class="btn d s" onclick="capDelLevel(\'' + nm + '\')">Yakin hapus semua?</button>' : '<button class="btn g s" onclick="DEL=\'lv:' + nm + '\';draw()">Hapus semua level ini</button>') : '') + '</div></td></tr>'; last = nm; }
     var p = capP(r), k = kat(p), z = realz(r);
     h += '<tr><td>' + esc(r.indikator) + (r.keterangan ? '<div class="mu" style="font-size:.7rem">' + esc(r.keterangan) + '</div>' : '') + '</td><td>' + esc(r.satuan) + '</td><td>' + dsp(r.target) + '</td>';
-    ['tw1', 'tw2', 'tw3', 'tw4', 'total'].forEach(function (f) { h += '<td>' + (edRow('capaian', r) ? '<input class="q" value="' + esc(r[f]) + '" onchange="setF(\'' + r.id + '\',\'' + f + '\',this.value)">' : dsp(r[f])) + '</td>'; });
-    h += '<td>' + (p !== null ? '<b>' + fmt(p) + '%</b><br><span class="tag ' + k[1] + '">' + k[0] + '</span>' : (z !== null ? '<b>' + esc(z) + '</b>' : '<span class="tag nn">Belum ada data</span>')) + '</td><td>' + anaBtn('capaian', r, p) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('capaian', r.id) + '</td>' : (isU() ? '<td></td>' : '')) + '</tr>';
+    ['tw1', 'tw2', 'tw3', 'tw4', 'total'].forEach(function (f) { h += '<td>' + (ADMIN ? '<input class="q" value="' + esc(r[f]) + '" onchange="setF(\'' + r.id + '\',\'' + f + '\',this.value)">' : dsp(r[f])) + '</td>'; });
+    h += '<td>' + (p !== null ? '<b>' + fmt(p) + '%</b><br><span class="tag ' + k[1] + '">' + k[0] + '</span>' : (z !== null ? '<b>' + esc(z) + '</b>' : '<span class="tag nn">Belum ada data</span>')) + '</td><td>' + anaBtn('capaian', r, p) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('capaian', r.id) + '</td>' : (isU() ? '<td>' + (edRow('capaian', r) ? realBtn('capaian', r.id) : '') + '</td>' : '')) + '</tr>';
   });
   if (!L.length) h += '<tr><td colspan="' + cs + '" class="mu">Belum ada indikator' + (CF === 'Semua' ? ' untuk tahun ini.' : ' untuk ' + esc(CF) + '.') + (ADMIN ? ' Klik "⚡ Generate dari Cascading" untuk membuat indikator semua level sekaligus.' : '') + '</td></tr>';
   return h + '</table></div></div></div>';
@@ -1702,8 +1702,8 @@ function vAngg() {
     if (AF === 'Semua' && r.unit !== last) { last = r.unit; var u = aSum(R.filter(function (x) { return x.unit === r.unit; })); h += '<tr class="gr"><td colspan="2">' + esc(r.unit) + '</td><td class="num">' + pf(u.p) + '</td><td colspan="4"></td><td class="num">' + pf(Math.round(u.t)) + '</td><td class="num" style="color:#dc2626">' + pf(Math.round(u.s)) + '</td><td>' + pc1(u.x) + '</td><td></td>' + (CE() ? '<td></td>' : '') + '</tr>'; }
     var p = Number(r.pagu) || 0, t = aReal(r), pc = p ? t / p * 100 : null;
     h += '<tr><td class="mu">' + esc(r.kode) + '</td><td>' + esc(r.subkegiatan) + (r.keterangan ? '<div class="mu" style="font-size:.68rem">' + esc(r.keterangan) + '</div>' : '') + '</td><td class="num">' + pf(p) + '</td>';
-    [1, 2, 3, 4].forEach(function (i) { h += '<td class="num">' + (edRow('anggaran', r) ? '<input class="q rq" type="number" step="any" value="' + esc(r['tw' + i]) + '" onchange="setAng(\'' + r.id + '\',\'tw' + i + '\',this.value)">' : (nv(r['tw' + i]) === null ? '–' : pf(r['tw' + i]))) + '</td>'; });
-    h += '<td class="num"><b>' + pf(Math.round(t)) + '</b></td><td class="num" style="color:#dc2626">' + pf(Math.round(p - t)) + '</td><td><b style="color:' + acol(pc) + '">' + pc1(pc) + '</b><div class="bar"><i style="width:' + Math.min(100, pc || 0) + '%;background:' + acol(pc) + '"></i></div></td><td>' + anaBtn('anggaran', r, pc) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actIc('anggaran', r.id) + '</td>' : (isU() ? '<td></td>' : '')) + '</tr>';
+    [1, 2, 3, 4].forEach(function (i) { h += '<td class="num">' + (ADMIN ? '<input class="q rq" type="number" step="any" value="' + esc(r['tw' + i]) + '" onchange="setAng(\'' + r.id + '\',\'tw' + i + '\',this.value)">' : (nv(r['tw' + i]) === null ? '–' : pf(r['tw' + i]))) + '</td>'; });
+    h += '<td class="num"><b>' + pf(Math.round(t)) + '</b></td><td class="num" style="color:#dc2626">' + pf(Math.round(p - t)) + '</td><td><b style="color:' + acol(pc) + '">' + pc1(pc) + '</b><div class="bar"><i style="width:' + Math.min(100, pc || 0) + '%;background:' + acol(pc) + '"></i></div></td><td>' + anaBtn('anggaran', r, pc) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actIc('anggaran', r.id) + '</td>' : (isU() ? '<td>' + (edRow('anggaran', r) ? realBtn('anggaran', r.id) : '') + '</td>' : '')) + '</tr>';
   });
   if (!R.length) h += '<tr><td colspan="' + cs + '" class="mu">Belum ada data anggaran untuk tahun ini.' + (ADMIN ? ' Klik "Muat DPA" atau "+ Tambah sub kegiatan".' : '') + '</td></tr>';
   return h + '<tr class="gr"><td colspan="2">TOTAL' + (AF === 'Semua' ? '' : ' ' + esc(AF).toUpperCase()) + '</td><td class="num">' + pf(T.p) + '</td><td colspan="4"></td><td class="num">' + pf(Math.round(T.t)) + '</td><td class="num" style="color:#dc2626">' + pf(Math.round(T.s)) + '</td><td>' + pc1(T.x) + '</td><td></td>' + (CE() ? '<td></td>' : '') + '</tr></table></div></div></div>';
@@ -2846,6 +2846,44 @@ function akunSimpan(id) {
 function akunReset(id) {
   var a = AKL.filter(function (x) { return x.id === id; })[0]; if (!a) return;
   call('apiAkunSave', [PIN, { id: a.id, username: a.username, nama: a.nama, peran: a.peran, unit: a.unit, aktif: a.aktif, sandi: '12345' }], function () { toast('Password ' + a.username + ' dikembalikan ke 12345'); });
+}
+
+/* ---------- formulir isi realisasi (akun bidang) + simpan cepat ---------- */
+function realBtn(k, id) { return '<button class="btn s" onclick="realOpen(\'' + k + '\',\'' + id + '\')">✏️ Isi</button>'; }
+function realOpen(k, id) {
+  var r = (D[k] || []).filter(function (x) { return x.id === id; })[0]; if (!r || !edRow(k, r)) return;
+  var isC = k === 'capaian', info, fl;
+  if (isC) {
+    info = '<div><b>' + esc(r.indikator) + '</b></div><div class="mu">' + esc(lvn(r)) + ' · tahun ' + esc(r.tahun) + '</div><div class="ana-sum">Target <b>' + dsp(r.target) + (r.satuan ? ' ' + esc(r.satuan) : '') + '</b></div>';
+    fl = [['tw1', 'Realisasi TW I'], ['tw2', 'Realisasi TW II'], ['tw3', 'Realisasi TW III'], ['tw4', 'Realisasi TW IV'], ['total', 'Total / realisasi akhir (opsional; bila diisi, nilai ini yang dipakai)']];
+  } else {
+    info = '<div><b>' + esc(r.subkegiatan) + '</b></div><div class="mu">' + esc(stripQ(r.kode)) + ' · ' + esc(r.unit) + ' · tahun ' + esc(r.tahun) + '</div><div class="ana-sum">Pagu DPA <b>' + rp(Number(r.pagu) || 0) + '</b></div>';
+    fl = [['tw1', 'Realisasi s.d. TW I (Rp)'], ['tw2', 'Realisasi s.d. TW II (Rp)'], ['tw3', 'Realisasi s.d. TW III (Rp)'], ['tw4', 'Realisasi s.d. TW IV (Rp)']];
+  }
+  var h = '<h2 style="margin:0 0 6px;color:var(--navy)">Isi realisasi ' + (isC ? 'capaian kinerja' : 'anggaran') + '</h2>' + info + '<div class="mu" style="margin:6px 0 2px">Diisi kumulatif sampai akhir triwulan. Kosongkan bila belum ada.</div>';
+  fl.forEach(function (f) { h += '<label>' + f[1] + '</label><input id="rl_' + f[0] + '" ' + (isC ? 'type="text"' : 'type="number" step="any" inputmode="decimal"') + ' value="' + esc(r[f[0]] === undefined ? '' : r[f[0]]) + '">'; });
+  h += '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="realSave(\'' + k + '\',\'' + id + '\')">Simpan</button><button class="btn g" onclick="closeM()">Batal</button></div>';
+  $('box').style.maxWidth = '520px'; $('box').innerHTML = h; $('modal').className = 'on';
+  setTimeout(function () { var e = $('rl_tw1'); if (e) e.focus(); }, 60);
+}
+/* tampilan langsung diperbarui, penyimpanan berjalan di latar belakang */
+function realSave(k, id) {
+  var r = (D[k] || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  var fs = k === 'capaian' ? ['tw1', 'tw2', 'tw3', 'tw4', 'total'] : ['tw1', 'tw2', 'tw3', 'tw4'], row = JSON.parse(JSON.stringify(r));
+  fs.forEach(function (f) { var v = $('rl_' + f).value.trim(); row[f] = k === 'capaian' ? mix(v) : (v === '' ? '' : Number(v)); });
+  fs.forEach(function (f) { r[f] = row[f]; });
+  closeM(); draw(); toast('Menyimpan…');
+  call('apiSave', [k, row, PIN], function () { toast('Realisasi tersimpan'); }, function () { reload(k); });
+}
+function setF(id, f, val) {
+  var r = (D.capaian || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  var row = JSON.parse(JSON.stringify(r)); row[f] = mix(val); r[f] = row[f]; draw();
+  call('apiSave', ['capaian', row, PIN], function () { toast('Tersimpan'); }, function () { reload('capaian'); });
+}
+function setAng(id, f, val) {
+  var r = (D.anggaran || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  var row = JSON.parse(JSON.stringify(r)); row[f] = val === '' ? '' : Number(val); r[f] = row[f]; draw();
+  call('apiSave', ['anggaran', row, PIN], function () { toast('Realisasi tersimpan'); }, function () { reload('anggaran'); });
 }
 
 try { call('apiVersion', [], function (v) { document.getElementById('ver').innerHTML += ' <small style="opacity:.6;font-weight:400">· server ' + esc(v) + '</small>'; }, function () { document.getElementById('ver').innerHTML += ' <small style="color:#ffd36a;font-weight:400">· server belum diperbarui</small>'; }); } catch (e) {}
