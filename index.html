@@ -444,7 +444,7 @@ function reload(k) { call('apiList', [k], function (v) { D[k] = v; draw(); }); }
 function fld(k) { return k === 'dokumen' ? 'kategori' : 'jenis'; }
 function draw() {
   $('nav').innerHTML = navH();
-  $('adm').textContent = ADMIN ? 'Keluar' : 'Login';
+  $('adm').textContent = ME ? '👤 ' + ME.username : 'Login';
   var t = VIEW.t;
   $('main').innerHTML = t === 'home' ? vHome() : t === 'plan' ? vPlan() : t === 'lap' ? vOct('Pelaporan Kinerja', LAPMENU, 'laporan', 'Pilih laporan, atau lihat capaian kinerja dan anggaran') :
     t === 'aksi' ? vOct('Aksi Akuntabilitas', UNITS, 'aksiu', null, 'eval') : t === 'dok' ? vDokX() : t === 'cap' ? ckTabs('cap') + vCap() : t === 'angg' ? ckTabs('angg') + vAngg() : t === 'eval' ? vOct('Evaluasi Akuntabilitas Kinerja Internal', ['LHE AKIP Internal', 'TL LHE AKIP Internal', 'Aksi Akuntabilitas'], 'nav', 'Pilih menu evaluasi') : t === 'lheak' ? vLheAk() : t === 'lhe' ? vLhe() : t === 'ukur' ? vOct('Pengukuran Kinerja', ['Capaian Kinerja', 'Capaian Anggaran'], 'nav', 'Pilih jenis pengukuran kinerja') : t === 'lapcap' ? vLapCap() : t === 'pkview' ? vPkView() : t === 'pkform' ? vPkForm() : t === 'pejabat' ? vPejabat() : vAksi();
@@ -519,8 +519,8 @@ function setF(id, f, val) {
 /* ---------- Evaluasi: Aksi Akuntabilitas ---------- */
 function vAksi() {
   var u = VIEW.val, L = (D.aksi || []).filter(function (r) { return Number(r.tahun) === TH && r.unit === u; });
-  var h = '<div class="wrap"><div class="bar2"><button class="btn g" onclick="go(\'aksi\')">← Kembali</button>' + yp() + '</div><div class="card"><div class="bar2"><h2>Aksi Akuntabilitas: ' + esc(u) + ' ' + TH + '</h2>' + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="aksiExcel(false)">⬇ Unduh Excel</button><button class="btn g" onclick="aksiExcel(true)">⬇ Semua unit</button>' + (ADMIN ? '<button class="btn" onclick="openForm(\'aksi\')">+ Tambah kegiatan</button>' : '') + '</div>' + '</div><div class="tw"><table><tr><th>No</th><th>Kegiatan / Dokumen</th><th>Keterangan</th><th>Berkas</th><th>Diperbarui</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
-  L.forEach(function (r, i) { h += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.judul) + '</td><td>' + esc(r.keterangan) + '</td><td>' + lnk(r.url) + '</td><td class="mu">' + esc(r.diperbarui) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('aksi', r.id) + '</td>' : '') + '</tr>'; });
+  var h = '<div class="wrap"><div class="bar2"><button class="btn g" onclick="go(\'aksi\')">← Kembali</button>' + yp() + '</div><div class="card"><div class="bar2"><h2>Aksi Akuntabilitas: ' + esc(u) + ' ' + TH + '</h2>' + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="aksiExcel(false)">⬇ Unduh Excel</button><button class="btn g" onclick="aksiExcel(true)">⬇ Semua unit</button>' + (canAksi(u) ? '<button class="btn" onclick="openForm(\'aksi\')">+ Tambah kegiatan</button>' : '') + '</div>' + '</div><div class="tw"><table><tr><th>No</th><th>Kegiatan / Dokumen</th><th>Keterangan</th><th>Berkas</th><th>Diperbarui</th>' + (canAksi(u) ? '<th></th>' : '') + '</tr>';
+  L.forEach(function (r, i) { h += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.judul) + '</td><td>' + esc(r.keterangan) + '</td><td>' + lnk(r.url) + '</td><td class="mu">' + esc(r.diperbarui) + '</td>' + (canAksi(u) ? '<td style="white-space:nowrap">' + actBtns('aksi', r.id) + '</td>' : '') + '</tr>'; });
   if (!L.length) h += '<tr><td colspan="6" class="mu">Belum ada kegiatan untuk tahun ini.</td></tr>';
   return h + '</table></div></div></div>';
 }
@@ -544,13 +544,13 @@ function openForm(k, id) {
     var val = row[f[0]] === undefined ? '' : row[f[0]];
     if (five && f[0] === 'tahun') { h += '<input id="f_tahun" type="hidden" value="2025"><div class="mu" style="margin-top:6px">Dokumen 5 tahunan berlaku untuk periode 2025–2029, tidak perlu memilih tahun.</div>'; return; }
     h += '<label>' + f[1] + '</label>';
-    if (f[2] === 'select') h += '<select id="f_' + f[0] + '">' + f[3].map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
+    if (f[2] === 'select') h += '<select id="f_' + f[0] + '">' + selOpts(k, f).map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
     else if (f[2] === 'area') h += '<textarea id="f_' + f[0] + '" rows="3">' + esc(val) + '</textarea>';
     else if (f[2] === 'url') h += '<input id="f_' + f[0] + '" value="' + esc(val) + '" placeholder="https://..."><input type="file" style="margin-top:6px" onchange="upl(this,\'f_' + f[0] + '\')"><div class="mu">Maksimal 8 MB. Berkas tersimpan di Google Drive.</div>';
     else h += '<input id="f_' + f[0] + '" type="' + (f[2] === 'number' ? 'number' : 'text') + '" step="any" value="' + esc(val) + '">';
   });
   h += '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="saveForm(\'' + k + '\',\'' + (id || '') + '\')">Simpan</button><button class="btn g" onclick="closeM()">Batal</button></div>';
-  $('box').innerHTML = h; $('modal').className = 'on';
+  $('box').innerHTML = h; $('modal').className = 'on'; fmFix(k);
 }
 function upl(inp, id) {
   var f = inp.files[0]; if (!f) return;
@@ -589,11 +589,11 @@ function vLhe() {
   var h = '<div class="wrap"><div class="bar2"><button class="btn g" onclick="go(\'eval\')">← Kembali</button><div class="ttl" style="margin:0;text-align:left">TL LHE AKIP Internal</div>' + yp() + '</div><div class="kpis">' +
     kc('#0a8fa3', all.length, 'Total tindak lanjut', 0) + kc('#16a34a', c['Selesai'], 'Selesai', 1) + kc('#d97706', c['Dalam proses'], 'Dalam proses', 2) + kc('#64748b', c['Belum dimulai'], 'Belum dimulai', 3) + kc('#1b84ff', fmt(avg) + '%', 'Rata-rata progres', 4) + '</div>' +
     '<div class="bar2"><div class="chips">' + ['Semua', 'Belum dimulai', 'Dalam proses', 'Selesai'].map(function (s) { return '<button class="chip' + (LST === s ? ' on' : '') + '" onclick="LST=\'' + s + '\';draw()">' + s + '</button>'; }).join('') + '</div>' + '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="lheExcel()">⬇ Unduh Excel</button>' + (ADMIN ? '<button class="btn" onclick="openForm(\'lhe\')">+ Tambah tindak lanjut</button>' : '') + '</div>' + '</div>' +
-    '<div class="tw"><table class="lt"><tr><th>No</th><th>Permasalahan</th><th>Rekomendasi Perbaikan</th><th>Rencana Aksi Tindak Lanjut</th><th>Progress</th><th>Status</th><th>Penanggung Jawab</th><th>Link Bukti Dukung</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
+    '<div class="tw"><table class="lt"><tr><th>No</th><th>Permasalahan</th><th>Rekomendasi Perbaikan</th><th>Rencana Aksi Tindak Lanjut</th><th>Progress</th><th>Status</th><th>Penanggung Jawab</th><th>Link Bukti Dukung</th>' + (CE() ? '<th></th>' : '') + '</tr>';
   L.forEach(function (r, i) {
     var p = Math.max(0, Math.min(100, Number(r.progres) || 0)), s = sx(r), sc = s === 'Selesai' ? 'sb' : s === 'Dalam proses' ? 'cu' : 'nn';
     var g = p >= 100 ? '#16a34a,#4ade80' : p >= 50 ? '#1b84ff,#5fe3ff' : p > 0 ? '#f59e0b,#fcd34d' : '#94a3b8,#cbd5e1';
-    h += '<tr class="rw" style="animation-delay:' + i * .06 + 's"><td>' + (i + 1) + '</td><td>' + (r.nomor ? '<b>' + esc(r.nomor) + '</b><br>' : '') + esc(r.temuan) + '</td><td>' + esc(r.rekomendasi) + '</td><td>' + esc(r.tindak_lanjut) + '</td><td style="min-width:120px"><b>' + p + '%</b><div class="pb"><i style="width:' + p + '%;background:linear-gradient(90deg,' + g + ')"></i></div></td><td><span class="tag ' + sc + '"><span class="dot"></span>' + esc(s) + '</span></td><td>' + esc(r.pj) + '</td><td>' + (su(r.url) ? '<a class="lk" href="' + esc(su(r.url)) + '" target="_blank" rel="noopener">📎 Buka</a>' : '–') + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('lhe', r.id) + '</td>' : '') + '</tr>';
+    h += '<tr class="rw" style="animation-delay:' + i * .06 + 's"><td>' + (i + 1) + '</td><td>' + (r.nomor ? '<b>' + esc(r.nomor) + '</b><br>' : '') + esc(r.temuan) + '</td><td>' + esc(r.rekomendasi) + '</td><td>' + esc(r.tindak_lanjut) + '</td><td style="min-width:120px"><b>' + p + '%</b><div class="pb"><i style="width:' + p + '%;background:linear-gradient(90deg,' + g + ')"></i></div></td><td><span class="tag ' + sc + '"><span class="dot"></span>' + esc(s) + '</span></td><td>' + esc(r.pj) + (isU() && mine('lhe', r) ? ' <span class="tag cu">Tugas unit Anda</span>' : '') + '</td><td>' + (su(r.url) ? '<a class="lk" href="' + esc(su(r.url)) + '" target="_blank" rel="noopener">📎 Buka</a>' : '–') + '</td>' + (CE() ? '<td style="white-space:nowrap">' + actBtns('lhe', r.id) + '</td>' : '') + '</tr>';
   });
   if (!L.length) h += '<tr><td colspan="9" style="text-align:center;color:var(--mu)">Belum ada data tindak lanjut.</td></tr>';
   return h + '</table></div></div>';
@@ -1578,7 +1578,7 @@ function anaHas(r) { return String(r.analisa || '').trim() !== ''; }
 function anaPct(k, r) { return k === 'capaian' ? capP(r) : (Number(r.pagu) ? aReal(r) / Number(r.pagu) * 100 : null); }
 function anaBtn(k, r, p) {
   var has = anaHas(r), o = 'anaOpen(\'' + k + '\',\'' + r.id + '\')';
-  if (ADMIN) return '<button class="btn s' + (has ? '' : (k === 'capaian' && p !== null && p < 100 ? ' w' : ' g')) + '" title="Tulis atau ubah analisa" onclick="' + o + '">' + (has ? '📝 Ubah' : '✍️ Tulis') + '</button>';
+  if (edRow(k, r)) return '<button class="btn s' + (has ? '' : (k === 'capaian' && p !== null && p < 100 ? ' w' : ' g')) + '" title="Tulis atau ubah analisa" onclick="' + o + '">' + (has ? '📝 Ubah' : '✍️ Tulis') + '</button>';
   return has ? '<button class="btn s" onclick="' + o + '">📝 Lihat</button>' : '<span class="mu">–</span>';
 }
 function anaOpen(k, id) {
@@ -1587,7 +1587,7 @@ function anaOpen(k, id) {
   var sum = isC ? 'Target <b>' + dsp(r.target) + (r.satuan ? ' ' + esc(r.satuan) : '') + '</b> · Realisasi <b>' + (realz(r) === null ? '–' : dsp(realz(r))) + '</b> · Capaian <b>' + pc1(p) + '</b>'
     : 'Pagu <b>' + rp(Number(r.pagu) || 0) + '</b> · Realisasi <b>' + rp(aReal(r)) + '</b> · Belum terserap <b style="color:#dc2626">' + rp((Number(r.pagu) || 0) - aReal(r)) + '</b> · Penyerapan <b>' + pc1(p) + '</b>';
   var h = '<h2 style="margin:0 0 4px;color:var(--navy)">Analisa ' + (isC ? 'Capaian Kinerja' : 'Penyerapan Anggaran') + '</h2><div><b>' + esc(isC ? r.indikator : r.subkegiatan) + '</b></div><div class="mu">' + esc(isC ? lvn(r) : r.unit) + ' · tahun ' + esc(r.tahun) + '</div><div class="ana-sum">' + sum + '</div>';
-  if (ADMIN) h += '<label>Analisa: alasan atau faktor yang memengaruhi capaian, terutama bila ' + (isC ? 'target indikator' : 'penyerapan anggaran') + ' belum tercapai</label><textarea id="ana_t" rows="9" placeholder="Contoh: TW II: faktor penghambat, kendala, dan langkah tindak lanjut">' + esc(r.analisa || '') + '</textarea><div style="margin-top:12px;display:flex;gap:8px"><button class="btn" onclick="anaSave(\'' + k + '\',\'' + id + '\')">Simpan analisa</button><button class="btn g" onclick="closeM()">Batal</button></div>';
+  if (edRow(k, r)) h += '<label>Analisa: alasan atau faktor yang memengaruhi capaian, terutama bila ' + (isC ? 'target indikator' : 'penyerapan anggaran') + ' belum tercapai</label><textarea id="ana_t" rows="9" placeholder="Contoh: TW II: faktor penghambat, kendala, dan langkah tindak lanjut">' + esc(r.analisa || '') + '</textarea><div style="margin-top:12px;display:flex;gap:8px"><button class="btn" onclick="anaSave(\'' + k + '\',\'' + id + '\')">Simpan analisa</button><button class="btn g" onclick="closeM()">Batal</button></div>';
   else h += '<div class="anat" style="margin-top:8px">' + (anaHas(r) ? esc(r.analisa) : '<span class="mu">Belum ada analisa.</span>') + '</div><div style="margin-top:14px"><button class="btn g" onclick="closeM()">Tutup</button></div>';
   $('box').style.maxWidth = '640px'; $('box').innerHTML = h; $('modal').className = 'on';
 }
@@ -1604,11 +1604,11 @@ function anaList(k, filt) {
   var h = '<h2 style="margin:0;color:var(--navy)">Analisa ' + (isC ? 'Capaian Kinerja' : 'Penyerapan Anggaran') + '</h2><div class="mu" style="margin-bottom:10px">' + (filt ? esc(filt) : 'Semua ' + (isC ? 'level' : 'unit')) + ' · tahun ' + y + ' · ' + has.length + ' dari ' + R.length + ' ' + (isC ? 'indikator' : 'sub kegiatan') + ' sudah dianalisis</div>';
   has.forEach(function (r) {
     var p = anaPct(k, r), col = isC ? pcol(p) : acol(p);
-    h += '<div class="anac"><div class="anh"><div><b>' + esc(isC ? r.indikator : r.subkegiatan) + '</b><div class="mu">' + esc(isC ? lvn(r) : r.unit) + '</div></div><span class="tag" style="background:' + col + '22;color:' + col + '">' + pc1(p) + '</span></div><div class="anat">' + esc(r.analisa) + '</div>' + (ADMIN ? '<button class="btn g s" style="margin-top:8px" onclick="anaOpen(\'' + k + '\',\'' + r.id + '\')">Ubah</button>' : '') + '</div>';
+    h += '<div class="anac"><div class="anh"><div><b>' + esc(isC ? r.indikator : r.subkegiatan) + '</b><div class="mu">' + esc(isC ? lvn(r) : r.unit) + '</div></div><span class="tag" style="background:' + col + '22;color:' + col + '">' + pc1(p) + '</span></div><div class="anat">' + esc(r.analisa) + '</div>' + (edRow(k, r) ? '<button class="btn g s" style="margin-top:8px" onclick="anaOpen(\'' + k + '\',\'' + r.id + '\')">Ubah</button>' : '') + '</div>';
   });
   if (!has.length) h += '<div class="mu" style="padding:14px 0">Belum ada analisa yang ditulis.</div>';
-  if (ADMIN) {
-    var need = R.filter(function (r) { var p = anaPct(k, r); return !anaHas(r) && p !== null && p < 100; });
+  if (CE()) {
+    var need = R.filter(function (r) { if (!edRow(k, r)) return false; var p = anaPct(k, r); return !anaHas(r) && p !== null && p < 100; });
     if (need.length) h += '<div class="anw">⚠️ ' + need.length + (isC ? ' indikator belum mencapai target' : ' sub kegiatan belum terserap penuh') + ' dan belum dianalisis. Buka Pengukuran Kinerja, lalu klik "✍️ Tulis analisa" pada barisnya.</div>';
   }
   h += '<div style="margin-top:14px"><button class="btn g" onclick="closeM()">Tutup</button></div>';
@@ -1666,21 +1666,21 @@ function actIc(k, id) {
 function vCap() {
   function lv(r) { var i = LEVELS.indexOf(lvn(r)); return i < 0 ? 99 : i; }
   var R0 = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH; }).sort(function (a, b) { return lv(a) - lv(b); });
-  var L = CF === 'Semua' ? R0 : R0.filter(function (r) { return lvn(r) === CF; }), cs = ADMIN ? 11 : 10;
+  var L = CF === 'Semua' ? R0 : R0.filter(function (r) { return lvn(r) === CF; }), cs = CE() ? 11 : 10;
   var h = '<div class="wrap wide"><div class="bar2"><button class="btn g" onclick="go(\'ukur\')">← Kembali</button><div class="ttl" style="margin:0;text-align:left">Capaian Kinerja</div>' + yp() + '</div>' +
     '<div class="chips" style="margin-bottom:14px">' + ['Semua'].concat(LEVELS).map(function (u) { var n = u === 'Semua' ? R0.length : R0.filter(function (r) { return lvn(r) === u; }).length; return '<button class="chip" style="' + (CF === u ? 'background:var(--navy);color:#fff' : '') + '" onclick="CF=\'' + u + '\';draw()">' + u + ' <small>(' + n + ')</small></button>'; }).join('') + '</div>' +
     '<div class="card"><div class="bar2"><h2>Capaian Perjanjian Kinerja ' + TH + (CF === 'Semua' ? '' : ' · ' + esc(CF)) + '</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="capExcel(TH)">⬇ Unduh Excel</button>' + (ADMIN ? '<button class="btn" onclick="capGenOpen()">⚡ Generate dari Cascading</button><button class="btn g" onclick="openForm(\'capaian\')">+ Tambah indikator</button>' : '') + '</div></div>' +
-    '<p class="mu">Realisasi diisi kumulatif sampai akhir triwulan. Jika kolom Total diisi, nilai itulah yang dipakai untuk capaian; jika kosong, dipakai triwulan terakhir yang terisi.' + (ADMIN ? ' Kolom TW dan Total dapat diubah langsung.' : '') + '</p><div class="tw"><table class="tfx">' +
-    cg(ADMIN ? [24, 6, 5.5, 7, 7, 7, 7, 7, 9, 9, 11.5] : [30, 7, 6, 7.5, 7.5, 7.5, 7.5, 7.5, 9.5, 9.5]) +
-    '<tr><th>Indikator</th><th>Satuan</th><th>Target</th><th>TW I</th><th>TW II</th><th>TW III</th><th>TW IV</th><th>Total</th><th>Capaian</th><th>Analisa</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
+    '<p class="mu">Realisasi diisi kumulatif sampai akhir triwulan. Jika kolom Total diisi, nilai itulah yang dipakai untuk capaian; jika kosong, dipakai triwulan terakhir yang terisi.' + (CE() ? ' Kolom TW dan Total dapat diubah langsung.' : '') + '</p><div class="tw"><table class="tfx">' +
+    cg(CE() ? [24, 6, 5.5, 7, 7, 7, 7, 7, 9, 9, 11.5] : [30, 7, 6, 7.5, 7.5, 7.5, 7.5, 7.5, 9.5, 9.5]) +
+    '<tr><th>Indikator</th><th>Satuan</th><th>Target</th><th>TW I</th><th>TW II</th><th>TW III</th><th>TW IV</th><th>Total</th><th>Capaian</th><th>Analisa</th>' + (CE() ? '<th></th>' : '') + '</tr>';
   var last = null;
   L.forEach(function (r) {
     var nm = lvn(r);
     if (nm !== last) { h += '<tr class="gr"><td colspan="' + cs + '"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>' + esc(nm) + '</span>' + (ADMIN ? (DEL === 'lv:' + nm ? '<button class="btn d s" onclick="capDelLevel(\'' + nm + '\')">Yakin hapus semua?</button>' : '<button class="btn g s" onclick="DEL=\'lv:' + nm + '\';draw()">Hapus semua level ini</button>') : '') + '</div></td></tr>'; last = nm; }
     var p = capP(r), k = kat(p), z = realz(r);
     h += '<tr><td>' + esc(r.indikator) + (r.keterangan ? '<div class="mu" style="font-size:.7rem">' + esc(r.keterangan) + '</div>' : '') + '</td><td>' + esc(r.satuan) + '</td><td>' + dsp(r.target) + '</td>';
-    ['tw1', 'tw2', 'tw3', 'tw4', 'total'].forEach(function (f) { h += '<td>' + (ADMIN ? '<input class="q" value="' + esc(r[f]) + '" onchange="setF(\'' + r.id + '\',\'' + f + '\',this.value)">' : dsp(r[f])) + '</td>'; });
-    h += '<td>' + (p !== null ? '<b>' + fmt(p) + '%</b><br><span class="tag ' + k[1] + '">' + k[0] + '</span>' : (z !== null ? '<b>' + esc(z) + '</b>' : '<span class="tag nn">Belum ada data</span>')) + '</td><td>' + anaBtn('capaian', r, p) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('capaian', r.id) + '</td>' : '') + '</tr>';
+    ['tw1', 'tw2', 'tw3', 'tw4', 'total'].forEach(function (f) { h += '<td>' + (edRow('capaian', r) ? '<input class="q" value="' + esc(r[f]) + '" onchange="setF(\'' + r.id + '\',\'' + f + '\',this.value)">' : dsp(r[f])) + '</td>'; });
+    h += '<td>' + (p !== null ? '<b>' + fmt(p) + '%</b><br><span class="tag ' + k[1] + '">' + k[0] + '</span>' : (z !== null ? '<b>' + esc(z) + '</b>' : '<span class="tag nn">Belum ada data</span>')) + '</td><td>' + anaBtn('capaian', r, p) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actBtns('capaian', r.id) + '</td>' : (isU() ? '<td></td>' : '')) + '</tr>';
   });
   if (!L.length) h += '<tr><td colspan="' + cs + '" class="mu">Belum ada indikator' + (CF === 'Semua' ? ' untuk tahun ini.' : ' untuk ' + esc(CF) + '.') + (ADMIN ? ' Klik "⚡ Generate dari Cascading" untuk membuat indikator semua level sekaligus.' : '') + '</td></tr>';
   return h + '</table></div></div></div>';
@@ -1689,24 +1689,24 @@ function vCap() {
 /* ---------- Capaian Anggaran (semua kolom muat tanpa menggeser) ---------- */
 function vAngg() {
   var R0 = aRows(TH).sort(function (a, b) { return AU.indexOf(a.unit) - AU.indexOf(b.unit) || String(a.kode).localeCompare(String(b.kode)); });
-  var R = AF === 'Semua' ? R0 : R0.filter(function (r) { return r.unit === AF; }), T = aSum(R), cs = ADMIN ? 12 : 11;
+  var R = AF === 'Semua' ? R0 : R0.filter(function (r) { return r.unit === AF; }), T = aSum(R), cs = CE() ? 12 : 11;
   var h = '<div class="wrap wide"><div class="bar2"><button class="btn g" onclick="go(\'ukur\')">← Kembali</button><div class="ttl" style="margin:0;text-align:left">Capaian Anggaran</div>' + yp() + '</div>' +
     '<div class="chips" style="margin-bottom:14px">' + ['Semua'].concat(AU).map(function (u) { var n = u === 'Semua' ? R0.length : R0.filter(function (r) { return r.unit === u; }).length; return '<button class="chip" style="' + (AF === u ? 'background:var(--navy);color:#fff' : '') + '" onclick="AF=\'' + u + '\';draw()">' + u + ' <small>(' + n + ')</small></button>'; }).join('') + '</div>' +
     '<div class="card"><div class="bar2"><div><h2>Realisasi keuangan per sub kegiatan ' + TH + (AF === 'Semua' ? '' : ' · ' + esc(AF)) + '</h2><div class="mu">Realisasi diisi kumulatif (Rp) sampai akhir triwulan. Penyerapan = realisasi triwulan terakhir yang terisi ÷ pagu DPA.' + (ADMIN ? ' Kolom TW dapat diubah langsung.' : '') + '</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="anggExcel(TH)">⬇ Unduh Excel</button>' + (ADMIN && dpaSrc(TH) && !aRows(TH).length ? '<button class="btn" onclick="aImport()">⬇ Muat DPA ' + TH + ' (' + dpaSrc(TH).rows.length + ' sub kegiatan)</button>' : '') + (ADMIN && dpaSrc(TH) && aRows(TH).length ? '<button class="btn g" onclick="aSync()">⟳ Sinkronkan pagu dengan DPA terbaru</button>' : '') + (ADMIN ? '<button class="btn g" onclick="openForm(\'anggaran\')">+ Tambah sub kegiatan</button>' : '') + '</div></div>' +
     '<div class="tls">' + tl('#1b84ff', 'Total pagu DPA', rp(T.p)) + tl('#16a34a', 'Terserap', rp(T.t), '#16a34a') + tl('#ef4444', 'Belum terserap', rp(T.s), '#dc2626') + tl(acol(T.x), 'Penyerapan', pc1(T.x), acol(T.x)) + '</div>' +
     '<div class="sg" style="height:14px"><i style="flex:' + Math.max(0, Math.min(100, T.x || 0)) + ';background:#16a34a"></i><i style="flex:' + (100 - Math.max(0, Math.min(100, T.x || 0))) + ';background:#fca5a5"></i></div></div>' +
-    '<div class="card"><div class="tw"><table class="tfx">' + cg(ADMIN ? [7.5, 14, 8.6, 7.6, 7.6, 7.6, 7.6, 8.6, 8.6, 7.4, 7.4, 6.2] : [8, 19, 9, 7.8, 7.8, 7.8, 7.8, 9, 9, 8, 7.8]) +
-    '<tr><th>Kode</th><th>Sub Kegiatan</th><th>Pagu DPA</th><th>TW I</th><th>TW II</th><th>TW III</th><th>TW IV</th><th>Realisasi</th><th>Belum terserap</th><th>Serapan</th><th>Analisa</th>' + (ADMIN ? '<th></th>' : '') + '</tr>';
+    '<div class="card"><div class="tw"><table class="tfx">' + cg(CE() ? [7.5, 14, 8.6, 7.6, 7.6, 7.6, 7.6, 8.6, 8.6, 7.4, 7.4, 6.2] : [8, 19, 9, 7.8, 7.8, 7.8, 7.8, 9, 9, 8, 7.8]) +
+    '<tr><th>Kode</th><th>Sub Kegiatan</th><th>Pagu DPA</th><th>TW I</th><th>TW II</th><th>TW III</th><th>TW IV</th><th>Realisasi</th><th>Belum terserap</th><th>Serapan</th><th>Analisa</th>' + (CE() ? '<th></th>' : '') + '</tr>';
   var last = null;
   R.forEach(function (r) {
-    if (AF === 'Semua' && r.unit !== last) { last = r.unit; var u = aSum(R.filter(function (x) { return x.unit === r.unit; })); h += '<tr class="gr"><td colspan="2">' + esc(r.unit) + '</td><td class="num">' + pf(u.p) + '</td><td colspan="4"></td><td class="num">' + pf(Math.round(u.t)) + '</td><td class="num" style="color:#dc2626">' + pf(Math.round(u.s)) + '</td><td>' + pc1(u.x) + '</td><td></td>' + (ADMIN ? '<td></td>' : '') + '</tr>'; }
+    if (AF === 'Semua' && r.unit !== last) { last = r.unit; var u = aSum(R.filter(function (x) { return x.unit === r.unit; })); h += '<tr class="gr"><td colspan="2">' + esc(r.unit) + '</td><td class="num">' + pf(u.p) + '</td><td colspan="4"></td><td class="num">' + pf(Math.round(u.t)) + '</td><td class="num" style="color:#dc2626">' + pf(Math.round(u.s)) + '</td><td>' + pc1(u.x) + '</td><td></td>' + (CE() ? '<td></td>' : '') + '</tr>'; }
     var p = Number(r.pagu) || 0, t = aReal(r), pc = p ? t / p * 100 : null;
     h += '<tr><td class="mu">' + esc(r.kode) + '</td><td>' + esc(r.subkegiatan) + (r.keterangan ? '<div class="mu" style="font-size:.68rem">' + esc(r.keterangan) + '</div>' : '') + '</td><td class="num">' + pf(p) + '</td>';
-    [1, 2, 3, 4].forEach(function (i) { h += '<td class="num">' + (ADMIN ? '<input class="q rq" type="number" step="any" value="' + esc(r['tw' + i]) + '" onchange="setAng(\'' + r.id + '\',\'tw' + i + '\',this.value)">' : (nv(r['tw' + i]) === null ? '–' : pf(r['tw' + i]))) + '</td>'; });
-    h += '<td class="num"><b>' + pf(Math.round(t)) + '</b></td><td class="num" style="color:#dc2626">' + pf(Math.round(p - t)) + '</td><td><b style="color:' + acol(pc) + '">' + pc1(pc) + '</b><div class="bar"><i style="width:' + Math.min(100, pc || 0) + '%;background:' + acol(pc) + '"></i></div></td><td>' + anaBtn('anggaran', r, pc) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actIc('anggaran', r.id) + '</td>' : '') + '</tr>';
+    [1, 2, 3, 4].forEach(function (i) { h += '<td class="num">' + (edRow('anggaran', r) ? '<input class="q rq" type="number" step="any" value="' + esc(r['tw' + i]) + '" onchange="setAng(\'' + r.id + '\',\'tw' + i + '\',this.value)">' : (nv(r['tw' + i]) === null ? '–' : pf(r['tw' + i]))) + '</td>'; });
+    h += '<td class="num"><b>' + pf(Math.round(t)) + '</b></td><td class="num" style="color:#dc2626">' + pf(Math.round(p - t)) + '</td><td><b style="color:' + acol(pc) + '">' + pc1(pc) + '</b><div class="bar"><i style="width:' + Math.min(100, pc || 0) + '%;background:' + acol(pc) + '"></i></div></td><td>' + anaBtn('anggaran', r, pc) + '</td>' + (ADMIN ? '<td style="white-space:nowrap">' + actIc('anggaran', r.id) + '</td>' : (isU() ? '<td></td>' : '')) + '</tr>';
   });
   if (!R.length) h += '<tr><td colspan="' + cs + '" class="mu">Belum ada data anggaran untuk tahun ini.' + (ADMIN ? ' Klik "Muat DPA" atau "+ Tambah sub kegiatan".' : '') + '</td></tr>';
-  return h + '<tr class="gr"><td colspan="2">TOTAL' + (AF === 'Semua' ? '' : ' ' + esc(AF).toUpperCase()) + '</td><td class="num">' + pf(T.p) + '</td><td colspan="4"></td><td class="num">' + pf(Math.round(T.t)) + '</td><td class="num" style="color:#dc2626">' + pf(Math.round(T.s)) + '</td><td>' + pc1(T.x) + '</td><td></td>' + (ADMIN ? '<td></td>' : '') + '</tr></table></div></div></div>';
+  return h + '<tr class="gr"><td colspan="2">TOTAL' + (AF === 'Semua' ? '' : ' ' + esc(AF).toUpperCase()) + '</td><td class="num">' + pf(T.p) + '</td><td colspan="4"></td><td class="num">' + pf(Math.round(T.t)) + '</td><td class="num" style="color:#dc2626">' + pf(Math.round(T.s)) + '</td><td>' + pc1(T.x) + '</td><td></td>' + (CE() ? '<td></td>' : '') + '</tr></table></div></div></div>';
 }
 
 /* ---------- penyerapan kolektif per sasaran dan program ---------- */
@@ -2735,6 +2735,117 @@ function lapImage(w) {
   if (window.html2canvas) { go2(); return; }
   var s = document.createElement('script'); s.src = H2C_URL; s.onload = go2; s.onerror = function () { toast('Pustaka gambar gagal dimuat. Periksa koneksi internet.', 1); };
   document.head.appendChild(s);
+}
+/* ===== v13: multi-akun (Admin/Sekretariat + 3 bidang) dengan hak akses per unit ===== */
+var ME = null, AKUNP = [];
+var UM = {
+  P: { level: 'Kepala Bidang Perencanaan', short: 'Bidang Perencanaan', full: UNITS[1], kw: /perencanaan/i },
+  L: { level: 'Kepala Bidang Pelayanan', short: 'Bidang Pelayanan', full: UNITS[2], kw: /pelayanan/i },
+  G: { level: 'Kepala Bidang Penagihan', short: 'Bidang Penagihan', full: UNITS[3], kw: /penagihan/i }
+};
+function isU() { return !!ME && ME.peran === 'unit' && !!UM[ME.unit]; }
+function CE() { return ADMIN || isU(); }
+function mine(k, r) {
+  if (ADMIN) return true;
+  if (!isU()) return false;
+  var u = UM[ME.unit];
+  return k === 'capaian' ? lvn(r) === u.level : k === 'anggaran' ? r.unit === u.short : k === 'aksi' ? r.unit === u.full : k === 'lhe' ? u.kw.test(String(r.pj || '')) : false;
+}
+function edRow(k, r) { return mine(k, r); }
+function canAksi(u) { return ADMIN || (isU() && UM[ME.unit].full === u); }
+function selOpts(k, f) { return (isU() && k === 'aksi' && f[0] === 'unit') ? [UM[ME.unit].full] : f[3]; }
+
+/* tombol Ubah/Hapus: admin semua; akun bidang hanya Aksi (ubah + hapus) dan LHE (ubah saja) milik unitnya */
+function actBtns(k, id) {
+  var r = (D[k] || []).filter(function (x) { return x.id === id; })[0];
+  if (!ADMIN && !(isU() && r && mine(k, r) && (k === 'aksi' || k === 'lhe'))) return '';
+  return '<button class="btn g s" onclick="openForm(\'' + k + '\',\'' + id + '\')">Ubah</button> ' + ((ADMIN || k === 'aksi') ? (DEL === id ? '<button class="btn d s" onclick="del(\'' + k + '\',\'' + id + '\')">Yakin hapus?</button>' : '<button class="btn g s" onclick="DEL=\'' + id + '\';draw()">Hapus</button>') : '');
+}
+/* form: LHE untuk akun bidang hanya sebagian kolom; admin dapat menandai penanggung jawab dengan sekali klik */
+function fmFix(k) {
+  if (k !== 'lhe') return;
+  if (isU()) {
+    ['f_tahun', 'f_nomor', 'f_temuan', 'f_rekomendasi', 'f_pj'].forEach(function (i) { if ($(i)) { $(i).disabled = true; $(i).style.opacity = .6; } });
+    var h2 = document.querySelector('#box h2'); if (h2) h2.insertAdjacentHTML('afterend', '<div class="mu" style="margin-bottom:6px">Anda dapat memperbarui rencana aksi, progres, status, dan bukti dukung. Permasalahan, rekomendasi, dan penanggung jawab diatur admin.</div>');
+  } else if (ADMIN && $('f_pj')) {
+    $('f_pj').insertAdjacentHTML('afterend', '<div class="chips" style="margin:6px 0 2px">' + ['Bidang Perencanaan', 'Bidang Pelayanan', 'Bidang Penagihan', 'Sekretariat'].map(function (n) { return '<button type="button" class="chip" style="border:1px solid var(--bd)" onclick="pjTag(\'' + n + '\')">+ ' + n + '</button>'; }).join('') + '</div><div class="mu">Klik untuk menandai unit penanggung jawab (klik lagi untuk melepas). Akun bidang yang ditandai dapat memperbarui tindak lanjut ini.</div>');
+  }
+}
+function pjTag(n) {
+  var el = $('f_pj'), L = el.value.split(/\s*[,;]\s*/).filter(Boolean), i = L.indexOf(n);
+  if (i >= 0) L.splice(i, 1); else L.push(n);
+  el.value = L.join(', ');
+}
+
+/* ---------- login ---------- */
+function loginBox() {
+  var def = [{ username: 'admin', nama: 'Admin / Sekretariat' }, { username: 'perencanaan', nama: 'Bidang Perencanaan' }, { username: 'pelayanan', nama: 'Bidang Pelayanan' }, { username: 'penagihan', nama: 'Bidang Penagihan' }];
+  function opts(L) { return L.map(function (a) { return '<option value="' + esc(a.username) + '">' + esc(a.nama) + ' (' + esc(a.username) + ')</option>'; }).join(''); }
+  $('box').innerHTML = '<h2 style="margin:0 0 6px;color:var(--navy)">Login</h2><div class="mu">Pilih akun, lalu masukkan password.</div><label>Akun</label><select id="lg_u">' + opts(AKUNP.length ? AKUNP : def) + '</select><label>Password</label><input id="lg_p" type="password" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()"><div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="doLogin()">Masuk</button><button class="btn g" onclick="closeM()">Batal</button></div>';
+  $('modal').className = 'on'; setTimeout(function () { if ($('lg_p')) $('lg_p').focus(); }, 60);
+  if (!AKUNP.length) call('apiAkunPub', [], function (v) { if (v && v.length) { AKUNP = v; var s = $('lg_u'); if (s) { var cur = s.value; s.innerHTML = opts(v); s.value = cur; } } }, function () {});
+}
+function adminBtn() { if (ME) akunMenu(); else loginBox(); }
+function doLogin() {
+  var u = $('lg_u').value, p = $('lg_p').value; if (!p) { toast('Password wajib diisi', 1); return; }
+  var tok = u + '|' + p;
+  call('apiLogin', [tok], function (i) {
+    ME = i; ADMIN = i.peran === 'admin'; PIN = tok; closeM(); toast('Masuk sebagai ' + i.nama); draw();
+    if (i.def) setTimeout(function () { gantiBox(true); }, 350);
+  });
+}
+function logout() { ME = null; ADMIN = false; PIN = ''; closeM(); draw(); toast('Anda telah keluar'); }
+function akunMenu() {
+  var uname = isU() ? UM[ME.unit].short : 'Admin / Sekretariat';
+  $('box').innerHTML = '<h2 style="margin:0 0 4px;color:var(--navy)">' + esc(ME.nama) + '</h2><div class="mu">Akun: <b>' + esc(ME.username) + '</b> · ' + (ME.peran === 'admin' ? 'Admin (akses penuh)' : 'Akun bidang: dapat mengisi Capaian Kinerja, Capaian Anggaran, Aksi Akuntabilitas, dan TL LHE milik ' + esc(uname)) + '</div>' +
+    '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="gantiBox(false)">🔑 Ganti password</button>' + (ADMIN ? '<button class="btn g" onclick="akunKelola()">👥 Kelola akun</button>' : '') + '<button class="btn d" onclick="logout()">Keluar</button><button class="btn g" onclick="closeM()">Tutup</button></div>';
+  $('modal').className = 'on';
+}
+function gantiBox(first) {
+  $('box').innerHTML = '<h2 style="margin:0 0 6px;color:var(--navy)">Ganti password</h2>' + (first ? '<div class="anw" style="margin:0 0 8px">Anda masih memakai password standar. Demi keamanan, silakan ganti sekarang.</div>' : '') +
+    '<label>Password lama</label><input id="gp_l" type="password" autocomplete="current-password"><label>Password baru (minimal 5 karakter)</label><input id="gp_b" type="password" autocomplete="new-password"><label>Ulangi password baru</label><input id="gp_c" type="password" autocomplete="new-password" onkeydown="if(event.key===\'Enter\')gantiSimpan()">' +
+    '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="gantiSimpan()">Simpan</button><button class="btn g" onclick="closeM()">' + (first ? 'Nanti saja' : 'Batal') + '</button></div>';
+  $('modal').className = 'on'; setTimeout(function () { if ($('gp_l')) $('gp_l').focus(); }, 60);
+}
+function gantiSimpan() {
+  var l = $('gp_l').value, b = $('gp_b').value, c = $('gp_c').value;
+  if (b !== c) { toast('Ulangi password baru dengan benar', 1); return; }
+  call('apiGantiSandi', [PIN, l, b], function () { PIN = ME.username + '|' + b; ME.def = false; closeM(); toast('Password berhasil diganti'); });
+}
+
+/* ---------- kelola akun (admin) ---------- */
+var AKL = [];
+function akunKelola() {
+  call('apiAkunList', [PIN], function (v) { AKL = v; akunTabel(); });
+}
+function akunTabel() {
+  var UN = { S: 'Sekretariat', P: 'Bidang Perencanaan', L: 'Bidang Pelayanan', G: 'Bidang Penagihan' };
+  var h = '<h2 style="margin:0 0 4px;color:var(--navy)">Kelola akun</h2><div class="mu">Password tidak dapat dilihat, hanya dapat diganti atau dikembalikan ke password standar (12345).</div><div class="tw" style="margin-top:8px"><table><tr><th>Akun</th><th>Nama</th><th>Hak akses</th><th>Status</th><th></th></tr>';
+  AKL.forEach(function (a) {
+    h += '<tr><td><b>' + esc(a.username) + '</b></td><td>' + esc(a.nama) + '</td><td>' + (a.peran === 'admin' ? 'Admin (semua)' : 'Unit: ' + esc(UN[a.unit] || a.unit)) + '</td><td>' + (String(a.aktif).toLowerCase() === 'tidak' ? '<span class="tag nn">Nonaktif</span>' : '<span class="tag sb">Aktif</span>') + '</td><td style="white-space:nowrap"><button class="btn g s" onclick="akunForm(\'' + a.id + '\')">Ubah</button> <button class="btn g s" onclick="akunReset(\'' + a.id + '\')">Reset 12345</button></td></tr>';
+  });
+  h += '</table></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="akunForm(\'\')">+ Tambah akun</button><button class="btn g" onclick="akunMenu()">← Kembali</button></div>';
+  $('box').style.maxWidth = '760px'; $('box').innerHTML = h; $('modal').className = 'on';
+}
+function akunForm(id) {
+  var a = id ? AKL.filter(function (x) { return x.id === id; })[0] : { peran: 'unit', unit: 'P', aktif: 'ya' };
+  $('box').style.maxWidth = '520px';
+  $('box').innerHTML = '<h2 style="margin:0 0 6px;color:var(--navy)">' + (id ? 'Ubah akun' : 'Tambah akun') + '</h2>' +
+    '<label>Nama akun (untuk login)</label><input id="ak_u" value="' + esc(a.username || '') + '" placeholder="huruf kecil, angka, titik, minus"><label>Nama tampilan</label><input id="ak_n" value="' + esc(a.nama || '') + '">' +
+    '<label>Hak akses</label><select id="ak_p" onchange="$(\'ak_uw\').style.display=this.value===\'unit\'?\'block\':\'none\'"><option value="unit"' + (a.peran === 'unit' ? ' selected' : '') + '>Akun bidang (hanya data unitnya)</option><option value="admin"' + (a.peran === 'admin' ? ' selected' : '') + '>Admin (semua)</option></select>' +
+    '<div id="ak_uw" style="display:' + (a.peran === 'unit' ? 'block' : 'none') + '"><label>Unit</label><select id="ak_t"><option value="P"' + (a.unit === 'P' ? ' selected' : '') + '>Bidang Perencanaan</option><option value="L"' + (a.unit === 'L' ? ' selected' : '') + '>Bidang Pelayanan</option><option value="G"' + (a.unit === 'G' ? ' selected' : '') + '>Bidang Penagihan</option></select></div>' +
+    '<label>Status</label><select id="ak_a"><option value="ya"' + (String(a.aktif).toLowerCase() !== 'tidak' ? ' selected' : '') + '>Aktif</option><option value="tidak"' + (String(a.aktif).toLowerCase() === 'tidak' ? ' selected' : '') + '>Nonaktif (tidak bisa login)</option></select>' +
+    '<label>' + (id ? 'Password baru (kosongkan bila tidak diganti)' : 'Password awal (kosong = 12345)') + '</label><input id="ak_s" type="text" autocomplete="off">' +
+    '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="akunSimpan(\'' + (id || '') + '\')">Simpan</button><button class="btn g" onclick="akunTabel()">Batal</button></div>';
+  $('modal').className = 'on';
+}
+function akunSimpan(id) {
+  var o = { id: id || undefined, username: $('ak_u').value, nama: $('ak_n').value, peran: $('ak_p').value, unit: $('ak_t').value, aktif: $('ak_a').value, sandi: $('ak_s').value };
+  call('apiAkunSave', [PIN, o], function () { toast('Akun tersimpan'); akunKelola(); });
+}
+function akunReset(id) {
+  var a = AKL.filter(function (x) { return x.id === id; })[0]; if (!a) return;
+  call('apiAkunSave', [PIN, { id: a.id, username: a.username, nama: a.nama, peran: a.peran, unit: a.unit, aktif: a.aktif, sandi: '12345' }], function () { toast('Password ' + a.username + ' dikembalikan ke 12345'); });
 }
 
 try { call('apiVersion', [], function (v) { document.getElementById('ver').innerHTML += ' <small style="opacity:.6;font-weight:400">· server ' + esc(v) + '</small>'; }, function () { document.getElementById('ver').innerHTML += ' <small style="color:#ffd36a;font-weight:400">· server belum diperbarui</small>'; }); } catch (e) {}
