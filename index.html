@@ -403,7 +403,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwHQCbO-2OoBhoX789LdU-DtL
 // Kotak predikat di Beranda (ubah sesuai hasil evaluasi terbaru)
 var HASIL = { tahun: 2025, predikat: 'BB', nilai: '77,85' };
 
-var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi', 'pk', 'anggaran', 'iku', 'nilai', 'pejabat', 'dpa', 'dparinci'];
+var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi', 'pk', 'anggaran', 'iku', 'nilai', 'pejabat', 'dpa', 'dparinci', 'pilihan'];
 var DOKCAT = ['Renstra', 'Cascading', 'Pohon Kinerja', 'IKU', 'Manajemen Risiko', 'Perjanjian Kinerja', 'Renja', 'DPA', 'Rencana Aksi', 'Dokumen Lainnya'];
 var LAPCAT = ['LKjIP', 'Laporan Monev Triwulan'];
 var UNITS = ['Sekretariat', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah', 'Bidang Pelayanan, Penetapan dan Keberatan', 'Bidang Penagihan, Penindakan dan Pelaporan'];
@@ -443,6 +443,7 @@ function reload(k) { call('apiList', [k], function (v) { D[k] = v; draw(); }); }
 /* ---------- navigasi ---------- */
 function fld(k) { return k === 'dokumen' ? 'kategori' : 'jenis'; }
 function draw() {
+  fixD();
   $('nav').innerHTML = navH();
   $('adm').textContent = ME ? '👤 ' + ME.username : 'Login';
   var t = VIEW.t;
@@ -608,7 +609,7 @@ var POHON = { t: 'Terciptanya Tata Kelola Pemerintahan yang Berintegritas, Akunt
     { t: 'Meningkatnya kualitas pengawasan dan pelaporan', i: ['Cakupan pembinaan dan pengawasan pengelolaan pendapatan'],
       o: ['Penelitian dan Verifikasi Data Pelaporan Pajak Daerah', 'Pengendalian, Pemeriksaan dan Pengawasan Pajak Daerah', 'Pembinaan dan Pengawasan Pengelolaan Pajak Daerah dan Retribusi Daerah'],
       x: ['Pembinaan dan pengawasan retribusi|OPD pemungut retribusi (antara lain Dinas Koperasi, UM dan Perdagangan)', 'Pemeriksaan dan pengendalian|Inspektorat', 'Verifikasi pelaporan dan bagi hasil|BPKAD', 'Monitoring dan evaluasi ke desa|Kecamatan, DPMD, dan pemerintah desa'] },
-    { t: 'Meningkatnya penerapan Sistem Informasi Pajak Daerah', i: ['Persentase penerapan Sistem Informasi Pajak Daerah'],
+    { t: 'Meningkatnya penerapan Sistem Informasi Pajak Daerah', i: [],
       o: ['Pengolahan, Pemeliharaan, dan Pelaporan Basis Data Pajak Daerah', 'Elektronifikasi Transaksi Pemerintah Daerah'],
       x: ['Pengembangan sistem informasi dan aplikasi layanan pajak|Diskominfo (infrastruktur TIK dan keamanan data)', 'Integrasi data subjek pajak|Disdukcapil', 'Elektronifikasi transaksi|BPKAD, bank penyalur, dan Diskominfo', 'Koordinasi pajak provinsi|Bapenda Provinsi Jawa Tengah'] }] },
   { t: 'Meningkatnya Kualitas Pelayanan Perangkat Daerah', i: ['Nilai Survei Kepuasan Masyarakat (SKM) Bapenda', 'Nilai SAKIP Bapenda'], c: [
@@ -834,7 +835,7 @@ var PKJ = { 'Kepala Bapenda': ['Kepala Badan Pendapatan Daerah Kabupaten Brebes'
 var BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 var BUPATI = 'Paramitha Widya Kusuma, S.E., M.M.';
 var PKF = null;
-var PRG = { '5.02.04': { n: 'Pengelolaan Pendapatan Daerah', o: [['Persentase Pajak Daerah terhadap PAD', '52,44 %'], ['Cakupan pembinaan dan pengawasan pengelolaan pendapatan', '100 %'], ['Persentase Penerapan Sistem Informasi Pajak Daerah', '22,01 %']] }, '5.02.01': { n: 'Penunjang Urusan Pemerintahan Daerah Kabupaten/Kota', o: [['Meningkatnya Kualitas Pelayanan Umum, Kepegawaian, Keuangan dan Perencanaan Perangkat Daerah', '12 Bulan']] } };
+var PRG = { '5.02.04': { n: 'Pengelolaan Pendapatan Daerah', o: [['Persentase Pajak Daerah terhadap PAD', '52,44 %'], ['Cakupan pembinaan dan pengawasan pengelolaan pendapatan', '100 %']] }, '5.02.01': { n: 'Penunjang Urusan Pemerintahan Daerah Kabupaten/Kota', o: [['Meningkatnya Kualitas Pelayanan Umum, Kepegawaian, Keuangan dan Perencanaan Perangkat Daerah', '12 Bulan']] } };
 function pj(s) { try { var a = JSON.parse(s || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function fmtTgl(s) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(s || '')); return m ? Number(m[3]) + ' ' + BLN[Number(m[2]) - 1] + ' ' + m[1] : String(s || ''); }
 function pkFind(id) { return (D.pk || []).filter(function (r) { return r.id === id; })[0]; }
@@ -880,7 +881,7 @@ function pkGen(l, y) {
   if (f === 2) {
     var ps = []; gs.forEach(function (gc) { var p = gc.slice(0, 7); if (ps.indexOf(p) < 0) ps.push(p); });
     ps.forEach(function (p) {
-      PRG[p].o.forEach(function (o) { ind.push({ s: 'Kinerja/Outcome Program ' + PRG[p].n, i: o[0], t: o[1] }); });
+      prgOut(p, y).forEach(function (o) { ind.push({ s: 'Kinerja/Outcome Program ' + PRG[p].n, i: o[0], t: o[1] }); });
       var tot = 0, sub = [];
       gs.filter(function (gc) { return gc.slice(0, 7) === p; }).forEach(function (gc) {
         var ss = gSub(gc), o = gOut(gc) || kgl(ss[0].g);
@@ -1156,7 +1157,7 @@ function capGenRows(levels, y) {
   return out;
 }
 function capGenOpen() {
-  var h = '<h2 style="margin:0 0 6px;color:var(--navy)">Generate indikator dari Cascading</h2><div class="mu">Tahun ' + TH + ' · sumber: ' + (TH === 2027 ? 'DPA 2027 (indikator dan target sub kegiatan)' : 'Cascading 2025–2029') + '. Indikator yang sudah ada tidak digandakan. Setelah dibuat, baris bisa ditambah, diubah, atau dihapus.</div><div style="margin:12px 0">';
+  var h = '<h2 style="margin:0 0 6px;color:var(--navy)">Generate indikator dari Cascading</h2><div class="mu">Tahun ' + TH + ' · sumber: ' + 'Cascading (indikator dan target); daftar dan pagu sub kegiatan dari DPA' + '. Indikator yang sudah ada tidak digandakan. Setelah dibuat, baris bisa ditambah, diubah, atau dihapus.</div><div style="margin:12px 0">';
   LEVELS.forEach(function (l, i) { h += '<label style="display:flex;align-items:center;gap:8px;margin:6px 0;color:var(--tx);font-size:.9rem"><input type="checkbox" id="cg' + i + '" checked style="width:auto"> ' + l + ' <span class="mu">(' + capGenRows([l], TH).length + ' indikator baru)</span></label>'; });
   h += '</div><div style="display:flex;gap:8px"><button class="btn" onclick="capGen()">Generate</button><button class="btn g" onclick="closeM()">Batal</button></div>';
   $('box').innerHTML = h; $('modal').className = 'on';
@@ -1669,7 +1670,7 @@ function vCap() {
   var L = CF === 'Semua' ? R0 : R0.filter(function (r) { return lvn(r) === CF; }), cs = CE() ? 11 : 10;
   var h = '<div class="wrap wide"><div class="bar2"><button class="btn g" onclick="go(\'ukur\')">← Kembali</button><div class="ttl" style="margin:0;text-align:left">Capaian Kinerja</div>' + yp() + '</div>' +
     '<div class="chips" style="margin-bottom:14px">' + ['Semua'].concat(LEVELS).map(function (u) { var n = u === 'Semua' ? R0.length : R0.filter(function (r) { return lvn(r) === u; }).length; return '<button class="chip" style="' + (CF === u ? 'background:var(--navy);color:#fff' : '') + '" onclick="CF=\'' + u + '\';draw()">' + u + ' <small>(' + n + ')</small></button>'; }).join('') + '</div>' +
-    '<div class="card"><div class="bar2"><h2>Capaian Perjanjian Kinerja ' + TH + (CF === 'Semua' ? '' : ' · ' + esc(CF)) + '</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="capExcel(TH)">⬇ Unduh Excel</button>' + (ADMIN ? '<button class="btn" onclick="capGenOpen()">⚡ Generate dari Cascading</button><button class="btn g" onclick="openForm(\'capaian\')">+ Tambah indikator</button>' : '') + '</div></div>' +
+    '<div class="card"><div class="bar2"><h2>Capaian Perjanjian Kinerja ' + TH + (CF === 'Semua' ? '' : ' · ' + esc(CF)) + '</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="capExcel(TH)">⬇ Unduh Excel</button>' + (ADMIN ? '<button class="btn" onclick="capGenOpen()">⚡ Generate dari Cascading</button><button class="btn g" onclick="capSyncBox()">🔄 Sinkronkan</button><button class="btn g" onclick="openForm(\'capaian\')">+ Tambah indikator</button>' : '') + '</div></div>' +
     '<p class="mu">Realisasi diisi kumulatif sampai akhir triwulan. Jika kolom Total diisi, nilai itulah yang dipakai untuk capaian; jika kosong, dipakai triwulan terakhir yang terisi.' + (CE() ? ' Kolom TW dan Total dapat diubah langsung.' : '') + '</p><div class="tw"><table class="tfx">' +
     cg(CE() ? [24, 6, 5.5, 7, 7, 7, 7, 7, 9, 9, 11.5] : [30, 7, 6, 7.5, 7.5, 7.5, 7.5, 7.5, 9.5, 9.5]) +
     '<tr><th>Indikator</th><th>Satuan</th><th>Target</th><th>TW I</th><th>TW II</th><th>TW III</th><th>TW IV</th><th>Total</th><th>Capaian</th><th>Analisa</th>' + (CE() ? '<th></th>' : '') + '</tr>';
@@ -1946,7 +1947,7 @@ function raModel(y, kind) {
     ['5.02.04', '5.02.01'].forEach(function (p) {
       var ps = subs.filter(function (s) { return s.k.indexOf(p) === 0; }); if (!ps.length) return;
       var pr = PROG.filter(function (r) { return r[0] === p; })[0], outs = [];
-      if (!seen[p]) PRG[p].o.forEach(function (o) {
+      if (!seen[p]) prgOut(p, y).forEach(function (o) {
         var t = tgtSplit(o[1]), cap = mon ? raCap(cix, o[0]) : null;
         outs.push(raInd(o[0], t.u, t.t, 'last', cap, cut, mon));
       });
@@ -2230,8 +2231,8 @@ function dpaLines(items) {
 var DPA_A = '\\(?-?\\d{1,3}(?:\\.\\d{3})*,\\d{2}\\)?';
 function dpaAmt(x) { var neg = /^\(/.test(x) || /^-/.test(x), n = numDpa(String(x).replace(/[()\-]/g, '')); return n === null ? 0 : (neg ? -n : n); }
 /* tabel indikator: murni = satu tabel; perubahan = dua tabel berdampingan (Sebelum | Sesudah) */
-var DPA_H1 = [{ lo: 0, hi: 99999, lab: [20, 60], tk: [100, 655], tg: [655, 99999] }];
-var DPA_H2 = [{ lo: 0, hi: 420, lab: [20, 60], tk: [100, 328], tg: [328, 420] }, { lo: 420, hi: 99999, lab: [420, 460], tk: [500, 722], tg: [722, 99999] }];
+var DPA_H1 = [{ lo: 0, hi: 99999, lab: [20, 60], tk: [100, 655], tg: [655, 99999], wx: 159 }];
+var DPA_H2 = [{ lo: 0, hi: 420, lab: [20, 60], tk: [100, 328], tg: [328, 420], wx: 127 }, { lo: 420, hi: 99999, lab: [420, 460], tk: [500, 722], tg: [722, 99999], wx: 520 }];
 function dpaParsePages(pages) {
   var out = [], cur = null, keg = null, prog = null, year = 0, lastRek = null, ubah = false, kel = [false, false];
   var reLeaf = new RegExp('^(5(?:\\.\\d+){5})\\s+(.*?)\\s+(' + DPA_A + '(?:\\s+' + DPA_A + '){0,2})$'), reA = new RegExp(DPA_A, 'g');
@@ -2262,7 +2263,7 @@ function dpaParsePages(pages) {
           if (!tg && hi.length <= 2) { var mm = /^Keluaran\s+(.*?)\s+(\d[\d.,]*\s*[A-Za-z][A-Za-z0-9\/ .\-]*)$/.exec(txt(hi)); if (mm) { tk = mm[1]; tg = mm[2]; } else tk = txt(hi).replace(/^Keluaran\s+/, ''); }
           setKel(h, tk, tg); kel[h] = true; done = true; return;
         }
-        if (kel[h] && f.x >= cf.tk[0] - 6 && f.x <= cf.tk[0] + 12 && !/^(Hasil|Capaian|Masukan|Keluaran)$/.test(ft) && hi.every(function (s) { return s.x < cf.tg[0]; })) { cur.iv[h].i += ' ' + txt(hi); done = true; return; }
+        if (kel[h] && Math.abs(f.x - cf.wx) <= 12 && !/^(Hasil|Capaian|Masukan|Keluaran)$/.test(ft) && hi.every(function (s) { return s.x < cf.tg[0]; })) { cur.iv[h].i += ' ' + txt(hi); done = true; return; }
         kel[h] = false;
       });
       if (ubah && !done && !cur.iv) { /* baris utuh (item tergabung): Keluaran ... Keluaran ... */
@@ -2340,7 +2341,8 @@ function dpaAll(open) {
   document.querySelectorAll('.rbt').forEach(function (b) { b.textContent = open ? '▾' : '▸'; });
 }
 function vDpaTabs(n) {
-  return '<div class="card" style="padding:10px 14px"><div class="chips"><button class="chip' + (DX.tab === 'list' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'list\')">📋 Daftar Sub Kegiatan</button><button class="chip' + (DX.tab === 'rekap' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'rekap\')">🧾 Rekap Rinci per Rekening</button></div></div>';
+  var cz = cekData(TH), nb = cz ? cz.beda.length : 0;
+  return '<div class="card" style="padding:10px 14px"><div class="chips"><button class="chip' + (DX.tab === 'list' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'list\')">📋 Daftar Sub Kegiatan</button><button class="chip' + (DX.tab === 'rekap' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'rekap\')">🧾 Rekap Rinci per Rekening</button><button class="chip' + (DX.tab === 'cek' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'cek\')">⚖️ Cek Kesesuaian' + (nb ? ' <span class="tag nn">' + nb + ' beda</span>' : '') + '</button></div></div>' + (nb && DX.tab !== 'cek' ? cekNote() : '');
 }
 function vDpaRekap() {
   var y = TH, vs = dpaVers(y), uf = DX.unit, T = dpaTree(y, DSEL.y === y ? DSEL.v : '', uf), d = T.d, nrek = 0, bad = 0, h;
@@ -2370,7 +2372,7 @@ var vDpaOld = vDpa;
 vDpa = function () {
   var d = dpaSrc(TH, DSEL.y === TH ? DSEL.v : '');
   if (!d) return vDpaOld();
-  return vDpaTabs() + (DX.tab === 'rekap' ? vDpaRekap() : vDpaOld());
+  return vDpaTabs() + (DX.tab === 'rekap' ? vDpaRekap() : DX.tab === 'cek' ? vDpaCek() : vDpaOld());
 };
 
 /* ---------- Excel rekap ---------- */
@@ -2885,6 +2887,193 @@ function setAng(id, f, val) {
   var row = JSON.parse(JSON.stringify(r)); row[f] = val === '' ? '' : Number(val); r[f] = row[f]; draw();
   call('apiSave', ['anggaran', row, PIN], function () { toast('Realisasi tersimpan'); }, function () { reload('anggaran'); });
 }
+/* ===== v14: indikator dan target mengikuti CASCADING; indikator program yang tidak berlaku di SIPD dihapus ===== */
+var IND_BATAL = ['persentase penerapan sistem informasi pajak daerah'], HID = [];
+function nrm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); }
+function indBatal(s) { return IND_BATAL.indexOf(nrm(s).replace(/\s*\([^()]*\)\s*$/, '')) >= 0; }
+/* baris capaian tersimpan dengan indikator yang dibatalkan disembunyikan dari seluruh tampilan, laporan, dan unduhan */
+function fixD() {
+  HID = [];
+  if (D.capaian) D.capaian = D.capaian.filter(function (r) { if (indBatal(r.indikator)) { HID.push(r.id); return false; } return true; });
+}
+/* indikator program (outcome) per tahun, langsung dari tabel cascading program (PROG) */
+function prgOut(c, y) {
+  return PROG.filter(function (r) { return r[0] === c; }).map(function (r) {
+    var v = y >= 2025 ? r[6].split(';')[y - 2025] : '';
+    return [r[3], v ? v + (r[4] === '%' ? ' %' : (!r[4] || r[4] === '-') ? '' : ' ' + r[4]) : ''];
+  });
+}
+/* sumber sub kegiatan: daftar dan pagu dari DPA (bila ada), tetapi nama, indikator, dan target dari cascading */
+/* pilihan sumber indikator/target per sub kegiatan: 'dpa' = ikut DPA; selain itu (bawaan) = cascading */
+function pilihMap(y) { var m = {}; (D.pilihan || []).forEach(function (r) { if (Number(r.tahun) === y) m[stripQ(r.kode)] = String(r.sumber); }); return m; }
+function pkSrc(y) {
+  var casc = {}; SUBK.forEach(function (r) { casc[r[0]] = r; });
+  function fromC(r) {
+    var m = /^(.*)\s\(([^)]+)\)$/.exec(r[2]), kg = KEG.filter(function (x) { return x[0] === r[0].slice(0, 12); })[0];
+    return { k: r[0], n: r[1], u: (r[6] === 'K' || r[6] === 'U') ? 'S' : r[6], a: Number(r[5]), g: kg ? kg[1] : '', i: m ? m[1] : r[2], t: r[4] + (m ? ' ' + m[2] : '') };
+  }
+  var dq = dpaSrc(y);
+  if (!dq) return SUBK.map(fromC);
+  return dq.rows.map(function (r) {
+    var c = casc[r.k]; if (!c) return { k: r.k, n: r.n, u: r.u, a: r.a, g: r.g, i: r.i, t: r.t, nc: true };
+    var x = fromC(c), pm = pilihMap(y);
+    if (pm[r.k] === 'dpa') return { k: r.k, n: x.n, u: r.u, a: r.a, g: x.g || r.g, i: r.i, t: r.t, dp: true };
+    return { k: r.k, n: x.n, u: r.u, a: r.a, g: x.g || r.g, i: x.i, t: x.t };
+  });
+}
+/* pencocokan realisasi untuk Excel Renaksi/Monev: toleran terhadap teks indikator lama yang terpotong */
+function raCap(ix, ind) {
+  var k = raNorm(ind), L = ix[k] || [];
+  if (!L.length && k.length >= 20) Object.keys(ix).forEach(function (q) { if (q.length >= 20 && (q.indexOf(k) === 0 || k.indexOf(q) === 0)) L = L.concat(ix[q]); });
+  if (!L.length) return null;
+  var best = null, bs = -1;
+  L.forEach(function (r) { var p = RA_LV.indexOf(lvn(r)); p = p < 0 ? 0 : RA_LV.length - p; var s = (raHas(r) ? 100 : 0) + p; if (s > bs) { bs = s; best = r; } });
+  return best;
+}
+
+/* ---------- sinkronisasi indikator capaian dengan cascading (admin) ---------- */
+function capExpected(y) {
+  var out = [], seen = {};
+  LEVELS.forEach(function (l) {
+    pkGen(l, y).ind.forEach(function (x) {
+      if (x.h || !x.i || indBatal(x.i)) return;
+      var k = l + '|' + nrm(x.i); if (seen[k]) return; seen[k] = 1;
+      var t = tgtSplit(x.t);
+      out.push({ level: l, indikator: x.i, satuan: t.u || (/^Indeks/i.test(x.i) ? 'Indeks' : /^Nilai/i.test(x.i) ? 'Nilai' : ''), target: t.t, keterangan: x.s || '' });
+    });
+  });
+  return out;
+}
+function jac(a, b) {
+  var A = nrm(a).split(' '), B = nrm(b).split(' '), s = {}, n = 0; A.forEach(function (w) { s[w] = 1; }); B.forEach(function (w) { if (s[w]) n++; });
+  return n / (A.length + B.length - n);
+}
+function capSyncPlan(y) {
+  var E = capExpected(y), rows = (D.capaian || []).filter(function (r) { return Number(r.tahun) === y; }), upd = [], same = 0, left = rows.slice();
+  function free(l) { return E.filter(function (e) { return !e.used && e.level === l; }); }
+  function pair(r, e) {
+    e.used = true;
+    var ch = { id: r.id }, n = 0;
+    if (String(r.indikator).trim() !== String(e.indikator).trim()) { ch.indikator = e.indikator; n++; }
+    if (e.target !== '' && e.target !== undefined && nv(r.target) !== nv(e.target) && String(r.target) !== String(e.target)) { ch.target = e.target; n++; }
+    if (e.satuan && String(r.satuan || '') !== e.satuan) { ch.satuan = e.satuan; n++; }
+    if (e.keterangan && String(r.keterangan || '') !== e.keterangan) { ch.keterangan = e.keterangan; n++; }
+    if (n) { ch._r = r; upd.push(ch); } else same++;
+  }
+  /* 1) teks indikator sama persis */
+  left = left.filter(function (r) { var a = nrm(r.indikator), e = free(lvn(r)).filter(function (x) { return nrm(x.indikator) === a; })[0]; if (e) { pair(r, e); return false; } return true; });
+  /* 2) teks hampir sama (terpotong atau sedikit berbeda) */
+  left = left.filter(function (r) {
+    var a = nrm(r.indikator), best = null, bs = 0;
+    free(lvn(r)).forEach(function (x) { var b = nrm(x.indikator), sc = (a.length >= 20 && b.length >= 20 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) ? 1 : jac(a, b); if (sc >= .75 && sc > bs) { bs = sc; best = x; } });
+    if (best) { pair(r, best); return false; } return true;
+  });
+  /* 3) nama indikator diganti: satu-satunya pasangan pada level dan keterangan yang sama */
+  left = left.filter(function (r) {
+    var l = lvn(r), k = String(r.keterangan || '').trim(); if (!k) return true;
+    var c = free(l).filter(function (e) { return String(e.keterangan || '').trim() === k; }), same2 = left.filter(function (q) { return lvn(q) === l && String(q.keterangan || '').trim() === k; });
+    if (c.length === 1 && same2.length === 1) { pair(r, c[0]); return false; } return true;
+  });
+  var neu = E.filter(function (e) { return !e.used; }).map(function (e) { return { tahun: y, level: e.level, unit: '', indikator: e.indikator, satuan: e.satuan, target: e.target, tw1: '', tw2: '', tw3: '', tw4: '', keterangan: e.keterangan, total: '' }; });
+  return { upd: upd, neu: neu, obs: left, same: same };
+}
+var CSP = null;
+function capSyncBox() {
+  if (!ADMIN) return;
+  var y = TH, P = CSP = capSyncPlan(y), hid = HID.length;
+  var h = '<h2 style="margin:0 0 6px;color:var(--navy)">Sinkronkan indikator dengan Cascading</h2><div class="mu">Tahun ' + y + ' · nama indikator, satuan, dan target mengikuti cascading. Realisasi yang sudah diisi <b>tidak diubah</b>.</div>' +
+    '<div class="tls" style="margin:10px 0"><div class="tl rp"><span><i style="background:#1b84ff"></i>Sudah sesuai</span><b>' + P.same + '</b></div><div class="tl rp"><span><i style="background:#ffb20f"></i>Diperbarui</span><b>' + P.upd.length + '</b></div><div class="tl rp"><span><i style="background:#16a34a"></i>Baru</span><b>' + P.neu.length + '</b></div></div>';
+  if (P.upd.length) h += '<div class="tw" style="max-height:200px;overflow:auto"><table><tr><th>Level</th><th>Indikator</th><th>Perubahan</th></tr>' + P.upd.slice(0, 40).map(function (c) { var r = c._r, d = []; if (c.indikator) d.push('teks indikator'); if (c.target !== undefined) d.push('target ' + dsp(r.target) + ' → ' + dsp(c.target)); if (c.satuan) d.push('satuan'); if (c.keterangan) d.push('keterangan'); return '<tr><td>' + esc(lvn(r)) + '</td><td>' + esc(c.indikator || r.indikator) + '</td><td>' + d.join(', ') + '</td></tr>'; }).join('') + '</table></div>';
+  h += '<div style="margin:10px 0">' +
+    '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--tx)"><input type="checkbox" id="cs_u" checked style="width:auto"> Perbarui ' + P.upd.length + ' indikator</label>' +
+    '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--tx)"><input type="checkbox" id="cs_n" checked style="width:auto"> Tambahkan ' + P.neu.length + ' indikator baru</label>' +
+    (hid ? '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;color:var(--tx)"><input type="checkbox" id="cs_h" checked style="width:auto"> Hapus ' + hid + ' baris indikator yang sudah tidak berlaku (Persentase Penerapan Sistem Informasi Pajak Daerah)</label>' : '') +
+    (P.obs.length ? '<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;color:var(--tx)"><input type="checkbox" id="cs_o" style="width:auto;margin-top:4px"> <span>Hapus ' + P.obs.length + ' indikator yang tidak ada di cascading (beserta realisasinya): <span class="mu">' + P.obs.slice(0, 6).map(function (r) { return esc(r.indikator); }).join('; ') + (P.obs.length > 6 ? '; …' : '') + '</span></span></label>' : '') + '</div>' +
+    '<div style="display:flex;gap:8px"><button class="btn" onclick="capSyncRun()">Terapkan</button><button class="btn g" onclick="closeM()">Batal</button></div>';
+  $('box').style.maxWidth = '760px'; $('box').innerHTML = h; $('modal').className = 'on';
+}
+function capSyncRun() {
+  var P = CSP; if (!P) return;
+  var u = $('cs_u').checked ? P.upd.map(function (c) { var o = {}; Object.keys(c).forEach(function (k) { if (k !== '_r') o[k] = c[k]; }); return o; }) : [], n = $('cs_n').checked ? P.neu : [], del = [];
+  if ($('cs_h') && $('cs_h').checked) del = del.concat(HID);
+  if ($('cs_o') && $('cs_o').checked) del = del.concat(P.obs.map(function (r) { return r.id; }));
+  toast('Menerapkan…');
+  function s3() { if (!del.length) return s4(); call('apiDeleteMany', ['capaian', del, PIN], s4); }
+  function s2() { if (!n.length) return s3(); call('apiSaveMany', ['capaian', n, PIN], s3); }
+  function s4() { closeM(); CSP = null; toast('Sinkronisasi selesai'); reload('capaian'); }
+  if (u.length) call('apiUpdateMany', ['capaian', u, PIN], s2); else s2();
+}
+/* ===== v15: cek kesesuaian indikator/target Cascading vs DPA, dengan pilihan sumber per sub kegiatan ===== */
+function cekT(x) { var t = tgtSplit(x); return { t: (typeof t.t === 'number') ? t.t : nrm(t.t), u: nrm(t.u) }; }
+function cekData(y) {
+  var dq = dpaSrc(y); if (!dq) return null;
+  var casc = {}; SUBK.forEach(function (r) { var m = /^(.*)\s\(([^)]+)\)$/.exec(r[2]); casc[r[0]] = { k: r[0], n: r[1], i: m ? m[1] : r[2], t: r[4] + (m ? ' ' + m[2] : '') }; });
+  var pm = pilihMap(y), beda = [], dpaSaja = [], sama = 0, seen = {};
+  dq.rows.slice().sort(function (a, b) { return cmpK(a.k, b.k); }).forEach(function (r) {
+    seen[r.k] = 1; var c = casc[r.k];
+    if (!c) { dpaSaja.push(r); return; }
+    var a = cekT(c.t), b = cekT(r.t), tx = nrm(c.i).replace(/\.$/, '') !== nrm(r.i).replace(/\.$/, ''), tg = a.t !== b.t || a.u !== b.u;
+    if (tx || tg) beda.push({ k: r.k, n: c.n || r.n, c: c, d: r, tx: tx, tg: tg, pil: pm[r.k] === 'dpa' ? 'dpa' : 'cascading' }); else sama++;
+  });
+  var cascSaja = SUBK.filter(function (r) { return !seen[r[0]]; });
+  return { v: dq.v, beda: beda, dpaSaja: dpaSaja, cascSaja: cascSaja, sama: sama, pakaiDpa: beda.filter(function (x) { return x.pil === 'dpa'; }).length };
+}
+function cekNote() {
+  var c = cekData(TH); if (!c || !c.beda.length) return '';
+  return '<div class="anw" style="margin:0 0 12px">⚠️ <b>' + c.beda.length + ' sub kegiatan</b> memiliki indikator/target DPA yang berbeda dari cascading. Dipakai saat ini: cascading ' + (c.beda.length - c.pakaiDpa) + ', DPA ' + c.pakaiDpa + '. <a href="#" onclick="cekGo();return false" style="font-weight:700">Cek dan pilih sumber →</a></div>';
+}
+function cekGo() { DX.tab = 'cek'; go('dok', 'dokumen', 'DPA'); }
+function cekSet(k, sumber) {
+  var y = TH, rows = D.pilihan = D.pilihan || [], ex = rows.filter(function (r) { return Number(r.tahun) === y && stripQ(r.kode) === k; })[0];
+  if (ex && String(ex.id).indexOf('tmp') === 0) { toast('Tunggu sebentar, pilihan sebelumnya sedang disimpan', 1); return; }
+  if (sumber === 'dpa') {
+    if (ex) return;
+    rows.push({ id: 'tmp' + Date.now(), tahun: y, kode: k, sumber: 'dpa' }); draw();
+    call('apiSaveMany', ['pilihan', [{ tahun: y, kode: k, sumber: 'dpa' }], PIN], function () { reload('pilihan'); }, function () { reload('pilihan'); });
+  } else {
+    if (!ex) return;
+    D.pilihan = rows.filter(function (r) { return r !== ex; }); draw();
+    call('apiDeleteMany', ['pilihan', [ex.id], PIN], function () { reload('pilihan'); }, function () { reload('pilihan'); });
+  }
+}
+function cekSemua(sumber) {
+  var y = TH, c = cekData(y); if (!c) return;
+  var rows = D.pilihan = D.pilihan || [], mine = rows.filter(function (r) { return Number(r.tahun) === y; });
+  if (mine.some(function (r) { return String(r.id).indexOf('tmp') === 0; })) { toast('Tunggu sebentar, penyimpanan sebelumnya belum selesai', 1); return; }
+  if (sumber === 'dpa') {
+    var have = {}; mine.forEach(function (r) { have[stripQ(r.kode)] = 1; });
+    var add = c.beda.filter(function (x) { return !have[x.k]; }).map(function (x) { return { tahun: y, kode: x.k, sumber: 'dpa' }; });
+    if (!add.length) return;
+    add.forEach(function (a) { rows.push({ id: 'tmp' + a.kode, tahun: y, kode: a.kode, sumber: 'dpa' }); }); draw();
+    call('apiSaveMany', ['pilihan', add, PIN], function () { reload('pilihan'); }, function () { reload('pilihan'); });
+  } else {
+    var ids = mine.map(function (r) { return r.id; }); if (!ids.length) return;
+    D.pilihan = rows.filter(function (r) { return Number(r.tahun) !== y; }); draw();
+    call('apiDeleteMany', ['pilihan', ids, PIN], function () { reload('pilihan'); }, function () { reload('pilihan'); });
+  }
+}
+function vDpaCek() {
+  var y = TH, c = cekData(y); if (!c) return '<div class="card"><p class="mu">Belum ada data DPA untuk tahun ini.</p></div>';
+  function cell(i, t, diffT, diffG) { return '<div' + (diffT ? ' style="background:#fff3cd;border-radius:6px;padding:2px 4px"' : '') + '>' + esc(i) + '</div><div class="mu" style="margin-top:3px"><b' + (diffG ? ' style="background:#fff3cd;border-radius:6px;padding:1px 5px"' : '') + '>Target: ' + esc(t) + '</b></div>'; }
+  var h = '<div class="card"><div class="bar2"><div><h2>⚖️ Cek Kesesuaian Cascading dan DPA ' + y + '</h2><div class="mu">Membandingkan indikator output dan target setiap sub kegiatan. Pilihan sumber dipakai di Renaksi, PK, Monev, dan indikator Pengukuran Kinerja. Bawaan: <b>Cascading</b>.</div></div>' +
+    (ADMIN && c.beda.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="cekSemua(\'cascading\')">Pakai semua Cascading</button><button class="btn g" onclick="cekSemua(\'dpa\')">Pakai semua DPA</button></div>' : '') + '</div>' +
+    '<div class="tls" style="margin:10px 0"><div class="tl rp"><span><i style="background:#16a34a"></i>Sudah sesuai</span><b>' + c.sama + '</b></div><div class="tl rp"><span><i style="background:#ffb20f"></i>Berbeda</span><b>' + c.beda.length + '</b></div><div class="tl rp"><span><i style="background:#1b84ff"></i>Hanya di DPA</span><b>' + c.dpaSaja.length + '</b></div></div>';
+  if (!c.beda.length) h += '<div class="mu" style="color:#16a34a">✓ Seluruh indikator dan target sub kegiatan pada DPA sama dengan cascading.</div>';
+  else {
+    h += '<div class="tw"><table style="min-width:900px"><tr><th>Sub kegiatan</th><th>Cascading</th><th>DPA ' + esc(c.v) + '</th><th style="width:150px">Dipakai</th></tr>';
+    c.beda.forEach(function (x) {
+      var lab = function (v, t) { return '<label style="display:flex;gap:6px;align-items:center;margin:2px 0;font-size:.82rem"><input type="radio" name="cp_' + x.k + '" style="width:auto"' + (x.pil === v ? ' checked' : '') + (ADMIN ? ' onchange="cekSet(\'' + x.k + '\',\'' + v + '\')"' : ' disabled') + '> ' + t + '</label>'; };
+      h += '<tr><td><b>' + esc(x.k) + '</b><div>' + esc(x.n) + '</div><div style="margin-top:4px">' + (x.tx ? '<span class="tag nn">teks indikator</span> ' : '') + (x.tg ? '<span class="tag nn">target</span>' : '') + '</div></td><td>' + cell(x.c.i, x.c.t, x.tx, x.tg) + '</td><td>' + cell(x.d.i, x.d.t, x.tx, x.tg) + '</td><td>' + lab('cascading', 'Cascading') + lab('dpa', 'DPA') + '</td></tr>';
+    });
+    h += '</table></div>' + (ADMIN ? '<div class="anw" style="margin-top:10px">Setelah mengubah pilihan, buka <b>Pengukuran Kinerja → Capaian Kinerja → 🔄 Sinkronkan</b> agar indikator dan target capaian ikut berubah. Realisasi yang sudah diisi tidak hilang.</div>' : '<div class="mu" style="margin-top:8px">Pilihan sumber hanya dapat diubah oleh admin.</div>');
+  }
+  if (c.dpaSaja.length) h += '<h3 style="margin:16px 0 6px">Ada di DPA, belum ada di cascading</h3><div class="mu">Memakai indikator dan target dari DPA karena tidak ada pembanding.</div><div class="tw"><table><tr><th>Kode</th><th>Sub kegiatan</th><th>Indikator DPA</th><th>Target</th></tr>' + c.dpaSaja.map(function (r) { return '<tr><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.i) + '</td><td>' + esc(r.t) + '</td></tr>'; }).join('') + '</table></div>';
+  if (c.cascSaja.length) h += '<h3 style="margin:16px 0 6px">Ada di cascading, tidak ada di DPA</h3><div class="mu">Tidak ikut Renaksi/PK karena belum memiliki pagu pada DPA ' + y + '.</div><div class="tw"><table><tr><th>Kode</th><th>Sub kegiatan</th></tr>' + c.cascSaja.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table></div>';
+  return h + '</div>';
+}
+var vRenaksiOld2 = vRenaksi, vMonevOld2 = vMonev;
+vRenaksi = function () { return cekNote() + vRenaksiOld2(); };
+vMonev = function () { return cekNote() + vMonevOld2(); };
 
 try { call('apiVersion', [], function (v) { document.getElementById('ver').innerHTML += ' <small style="opacity:.6;font-weight:400">· server ' + esc(v) + '</small>'; }, function () { document.getElementById('ver').innerHTML += ' <small style="color:#ffd36a;font-weight:400">· server belum diperbarui</small>'; }); } catch (e) {}
 loadAll();
