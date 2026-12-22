@@ -2904,8 +2904,11 @@ function prgOut(c, y) {
   });
 }
 /* sumber sub kegiatan: daftar dan pagu dari DPA (bila ada), tetapi nama, indikator, dan target dari cascading */
-/* pilihan sumber indikator/target per sub kegiatan: 'dpa' = ikut DPA; selain itu (bawaan) = cascading */
-function pilihMap(y) { var m = {}; (D.pilihan || []).forEach(function (r) { if (Number(r.tahun) === y) m[stripQ(r.kode)] = String(r.sumber); }); return m; }
+/* pilihan sumber TARGET per sub kegiatan: 'dpa' = ikut DPA, 'manual' = diisi sendiri; selain itu (bawaan) = cascading. Teks indikator selalu dari cascading. */
+function pilihMap(y) {
+  var m = {}; (D.pilihan || []).forEach(function (r) { if (Number(r.tahun) === y) m[stripQ(r.kode)] = { s: String(r.sumber), t: r.target === undefined || r.target === null ? '' : stripQ(r.target) }; });
+  return m;
+}
 function pkSrc(y) {
   var casc = {}; SUBK.forEach(function (r) { casc[r[0]] = r; });
   function fromC(r) {
@@ -2914,11 +2917,13 @@ function pkSrc(y) {
   }
   var dq = dpaSrc(y);
   if (!dq) return SUBK.map(fromC);
+  var pm = pilihMap(y);
   return dq.rows.map(function (r) {
     var c = casc[r.k]; if (!c) return { k: r.k, n: r.n, u: r.u, a: r.a, g: r.g, i: r.i, t: r.t, nc: true };
-    var x = fromC(c), pm = pilihMap(y);
-    if (pm[r.k] === 'dpa') return { k: r.k, n: x.n, u: r.u, a: r.a, g: x.g || r.g, i: r.i, t: r.t, dp: true };
-    return { k: r.k, n: x.n, u: r.u, a: r.a, g: x.g || r.g, i: x.i, t: x.t };
+    var x = fromC(c), p = pm[r.k], t = x.t, src = 'cascading';
+    if (p && p.s === 'dpa') { t = r.t; src = 'dpa'; }
+    else if (p && p.s === 'manual' && String(p.t).trim() !== '') { var u = tgtSplit(x.t).u || tgtSplit(r.t).u; t = String(p.t).trim() + (u ? ' ' + u : ''); src = 'manual'; }
+    return { k: r.k, n: x.n, u: r.u, a: r.a, g: x.g || r.g, i: x.i, t: t, ts: src };
   });
 }
 /* pencocokan realisasi untuk Excel Renaksi/Monev: toleran terhadap teks indikator lama yang terpotong */
@@ -3003,69 +3008,93 @@ function capSyncRun() {
   function s4() { closeM(); CSP = null; toast('Sinkronisasi selesai'); reload('capaian'); }
   if (u.length) call('apiUpdateMany', ['capaian', u, PIN], s2); else s2();
 }
-/* ===== v15: cek kesesuaian indikator/target Cascading vs DPA, dengan pilihan sumber per sub kegiatan ===== */
+/* ===== v15: cek kesesuaian TARGET Cascading vs DPA. Teks indikator selalu cascading; target dapat dipilih (Cascading/DPA) atau diisi sendiri ===== */
+DX.cekAll = false;
 function cekT(x) { var t = tgtSplit(x); return { t: (typeof t.t === 'number') ? t.t : nrm(t.t), u: nrm(t.u) }; }
 function cekData(y) {
   var dq = dpaSrc(y); if (!dq) return null;
   var casc = {}; SUBK.forEach(function (r) { var m = /^(.*)\s\(([^)]+)\)$/.exec(r[2]); casc[r[0]] = { k: r[0], n: r[1], i: m ? m[1] : r[2], t: r[4] + (m ? ' ' + m[2] : '') }; });
-  var pm = pilihMap(y), beda = [], dpaSaja = [], sama = 0, seen = {};
+  var pm = pilihMap(y), all = [], dpaSaja = [], seen = {};
   dq.rows.slice().sort(function (a, b) { return cmpK(a.k, b.k); }).forEach(function (r) {
     seen[r.k] = 1; var c = casc[r.k];
     if (!c) { dpaSaja.push(r); return; }
-    var a = cekT(c.t), b = cekT(r.t), tx = nrm(c.i).replace(/\.$/, '') !== nrm(r.i).replace(/\.$/, ''), tg = a.t !== b.t || a.u !== b.u;
-    if (tx || tg) beda.push({ k: r.k, n: c.n || r.n, c: c, d: r, tx: tx, tg: tg, pil: pm[r.k] === 'dpa' ? 'dpa' : 'cascading' }); else sama++;
+    var a = cekT(c.t), b = cekT(r.t), p = pm[r.k] || { s: 'cascading', t: '' };
+    all.push({ k: r.k, n: c.n || r.n, c: c, d: r, tx: nrm(c.i).replace(/\.$/, '') !== nrm(r.i).replace(/\.$/, ''), tg: a.t !== b.t || a.u !== b.u, pil: p.s === 'dpa' || p.s === 'manual' ? p.s : 'cascading', man: p.t });
   });
-  var cascSaja = SUBK.filter(function (r) { return !seen[r[0]]; });
-  return { v: dq.v, beda: beda, dpaSaja: dpaSaja, cascSaja: cascSaja, sama: sama, pakaiDpa: beda.filter(function (x) { return x.pil === 'dpa'; }).length };
+  var beda = all.filter(function (x) { return x.tg; });
+  return { v: dq.v, all: all, beda: beda, tx: all.filter(function (x) { return x.tx; }), dpaSaja: dpaSaja, cascSaja: SUBK.filter(function (r) { return !seen[r[0]]; }),
+    sama: all.length - beda.length, nDpa: all.filter(function (x) { return x.pil === 'dpa'; }).length, nMan: all.filter(function (x) { return x.pil === 'manual'; }).length };
 }
 function cekNote() {
-  var c = cekData(TH); if (!c || !c.beda.length) return '';
-  return '<div class="anw" style="margin:0 0 12px">⚠️ <b>' + c.beda.length + ' sub kegiatan</b> memiliki indikator/target DPA yang berbeda dari cascading. Dipakai saat ini: cascading ' + (c.beda.length - c.pakaiDpa) + ', DPA ' + c.pakaiDpa + '. <a href="#" onclick="cekGo();return false" style="font-weight:700">Cek dan pilih sumber →</a></div>';
+  var c = cekData(TH); if (!c || (!c.beda.length && !c.nMan)) return '';
+  return '<div class="anw" style="margin:0 0 12px">⚠️ ' + (c.beda.length ? '<b>' + c.beda.length + ' sub kegiatan</b> memiliki target DPA yang berbeda dari cascading. ' : '') + 'Sumber target saat ini: cascading ' + (c.all.length - c.nDpa - c.nMan) + ', DPA ' + c.nDpa + ', isian sendiri ' + c.nMan + '. <a href="#" onclick="cekGo();return false" style="font-weight:700">Cek dan pilih target →</a></div>';
 }
 function cekGo() { DX.tab = 'cek'; go('dok', 'dokumen', 'DPA'); }
-function cekSet(k, sumber) {
-  var y = TH, rows = D.pilihan = D.pilihan || [], ex = rows.filter(function (r) { return Number(r.tahun) === y && stripQ(r.kode) === k; })[0];
-  if (ex && String(ex.id).indexOf('tmp') === 0) { toast('Tunggu sebentar, pilihan sebelumnya sedang disimpan', 1); return; }
-  if (sumber === 'dpa') {
-    if (ex) return;
-    rows.push({ id: 'tmp' + Date.now(), tahun: y, kode: k, sumber: 'dpa' }); draw();
-    call('apiSaveMany', ['pilihan', [{ tahun: y, kode: k, sumber: 'dpa' }], PIN], function () { reload('pilihan'); }, function () { reload('pilihan'); });
-  } else {
+function cekEx(k) { return (D.pilihan || []).filter(function (r) { return Number(r.tahun) === TH && stripQ(r.kode) === k; })[0]; }
+/* simpan pilihan: sumber 'cascading' menghapus pilihan; 'dpa' / 'manual' menyimpan (manual disertai nilai target) */
+function cekPut(k, sumber, tg) {
+  var y = TH, rows = D.pilihan = D.pilihan || [], ex = cekEx(k), done = function () { reload('pilihan'); };
+  if (ex && String(ex.id).indexOf('tmp') === 0) { toast('Tunggu sebentar, pilihan sebelumnya sedang disimpan', 1); draw(); return; }
+  if (sumber === 'cascading') {
     if (!ex) return;
     D.pilihan = rows.filter(function (r) { return r !== ex; }); draw();
-    call('apiDeleteMany', ['pilihan', [ex.id], PIN], function () { reload('pilihan'); }, function () { reload('pilihan'); });
+    call('apiDeleteMany', ['pilihan', [ex.id], PIN], done, done); return;
+  }
+  tg = sumber === 'manual' ? String(tg).trim() : '';
+  if (ex) {
+    if (ex.sumber === sumber && String(ex.target || '') === tg) return;
+    ex.sumber = sumber; ex.target = tg; draw();
+    call('apiUpdateMany', ['pilihan', [{ id: ex.id, sumber: sumber, target: tg }], PIN], done, done);
+  } else {
+    rows.push({ id: 'tmp' + Date.now(), tahun: y, kode: k, sumber: sumber, target: tg }); draw();
+    call('apiSaveMany', ['pilihan', [{ tahun: y, kode: k, sumber: sumber, target: tg }], PIN], done, done);
   }
 }
+function cekManual(k, v) {
+  v = String(v).trim().replace(/^(\d+)\.(\d{1,2})$/, '$1,$2');
+  if (v === '') { cekPut(k, 'cascading'); return; }
+  if (!/^\d+(,\d+)?$/.test(v) && numId(v) === null) { toast('Isi target dengan angka, misalnya 45 atau 45,5', 1); draw(); return; }
+  cekPut(k, 'manual', v);
+}
+/* aksi massal hanya untuk sub kegiatan yang targetnya berbeda */
 function cekSemua(sumber) {
   var y = TH, c = cekData(y); if (!c) return;
-  var rows = D.pilihan = D.pilihan || [], mine = rows.filter(function (r) { return Number(r.tahun) === y; });
-  if (mine.some(function (r) { return String(r.id).indexOf('tmp') === 0; })) { toast('Tunggu sebentar, penyimpanan sebelumnya belum selesai', 1); return; }
+  var rows = D.pilihan = D.pilihan || [], codes = c.beda.map(function (x) { return x.k; });
+  if (rows.some(function (r) { return Number(r.tahun) === y && String(r.id).indexOf('tmp') === 0; })) { toast('Tunggu sebentar, penyimpanan sebelumnya belum selesai', 1); return; }
+  var done = function () { reload('pilihan'); };
+  var mine = rows.filter(function (r) { return Number(r.tahun) === y && codes.indexOf(stripQ(r.kode)) >= 0; });
   if (sumber === 'dpa') {
-    var have = {}; mine.forEach(function (r) { have[stripQ(r.kode)] = 1; });
-    var add = c.beda.filter(function (x) { return !have[x.k]; }).map(function (x) { return { tahun: y, kode: x.k, sumber: 'dpa' }; });
-    if (!add.length) return;
-    add.forEach(function (a) { rows.push({ id: 'tmp' + a.kode, tahun: y, kode: a.kode, sumber: 'dpa' }); }); draw();
-    call('apiSaveMany', ['pilihan', add, PIN], function () { reload('pilihan'); }, function () { reload('pilihan'); });
+    var upd = [], add = [];
+    codes.forEach(function (k) { var ex = mine.filter(function (r) { return stripQ(r.kode) === k; })[0]; if (ex) { if (ex.sumber !== 'dpa') { ex.sumber = 'dpa'; ex.target = ''; upd.push({ id: ex.id, sumber: 'dpa', target: '' }); } } else { add.push({ tahun: y, kode: k, sumber: 'dpa', target: '' }); rows.push({ id: 'tmp' + k, tahun: y, kode: k, sumber: 'dpa', target: '' }); } });
+    draw();
+    var s2 = function () { if (add.length) call('apiSaveMany', ['pilihan', add, PIN], done, done); else done(); };
+    if (upd.length) call('apiUpdateMany', ['pilihan', upd, PIN], s2, done); else s2();
   } else {
     var ids = mine.map(function (r) { return r.id; }); if (!ids.length) return;
-    D.pilihan = rows.filter(function (r) { return Number(r.tahun) !== y; }); draw();
-    call('apiDeleteMany', ['pilihan', ids, PIN], function () { reload('pilihan'); }, function () { reload('pilihan'); });
+    D.pilihan = rows.filter(function (r) { return mine.indexOf(r) < 0; }); draw();
+    call('apiDeleteMany', ['pilihan', ids, PIN], done, done);
   }
 }
+function cekView(all) { DX.cekAll = !!all; draw(); }
 function vDpaCek() {
   var y = TH, c = cekData(y); if (!c) return '<div class="card"><p class="mu">Belum ada data DPA untuk tahun ini.</p></div>';
-  function cell(i, t, diffT, diffG) { return '<div' + (diffT ? ' style="background:#fff3cd;border-radius:6px;padding:2px 4px"' : '') + '>' + esc(i) + '</div><div class="mu" style="margin-top:3px"><b' + (diffG ? ' style="background:#fff3cd;border-radius:6px;padding:1px 5px"' : '') + '>Target: ' + esc(t) + '</b></div>'; }
-  var h = '<div class="card"><div class="bar2"><div><h2>⚖️ Cek Kesesuaian Cascading dan DPA ' + y + '</h2><div class="mu">Membandingkan indikator output dan target setiap sub kegiatan. Pilihan sumber dipakai di Renaksi, PK, Monev, dan indikator Pengukuran Kinerja. Bawaan: <b>Cascading</b>.</div></div>' +
-    (ADMIN && c.beda.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="cekSemua(\'cascading\')">Pakai semua Cascading</button><button class="btn g" onclick="cekSemua(\'dpa\')">Pakai semua DPA</button></div>' : '') + '</div>' +
-    '<div class="tls" style="margin:10px 0"><div class="tl rp"><span><i style="background:#16a34a"></i>Sudah sesuai</span><b>' + c.sama + '</b></div><div class="tl rp"><span><i style="background:#ffb20f"></i>Berbeda</span><b>' + c.beda.length + '</b></div><div class="tl rp"><span><i style="background:#1b84ff"></i>Hanya di DPA</span><b>' + c.dpaSaja.length + '</b></div></div>';
-  if (!c.beda.length) h += '<div class="mu" style="color:#16a34a">✓ Seluruh indikator dan target sub kegiatan pada DPA sama dengan cascading.</div>';
+  var list = DX.cekAll ? c.all : c.beda;
+  var h = '<div class="card"><div class="bar2"><div><h2>⚖️ Cek Kesesuaian Target ' + y + '</h2><div class="mu">Teks indikator selalu mengikuti <b>cascading</b>. Target setiap sub kegiatan dapat memakai cascading (bawaan), DPA, atau diisi sendiri. Pilihan dipakai di Renaksi, PK, Monev, dan indikator Pengukuran Kinerja.</div></div>' +
+    (ADMIN && c.beda.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="cekSemua(\'cascading\')">Semua yang berbeda: Cascading</button><button class="btn g" onclick="cekSemua(\'dpa\')">Semua yang berbeda: DPA</button></div>' : '') + '</div>' +
+    '<div class="tls" style="margin:10px 0"><div class="tl rp"><span><i style="background:#16a34a"></i>Target sama</span><b>' + c.sama + '</b></div><div class="tl rp"><span><i style="background:#ffb20f"></i>Target berbeda</span><b>' + c.beda.length + '</b></div><div class="tl rp"><span><i style="background:#8b5cf6"></i>Diisi sendiri</span><b>' + c.nMan + '</b></div></div>' +
+    '<div class="chips" style="margin:6px 0 10px"><button class="chip' + (!DX.cekAll ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="cekView(false)">Hanya yang berbeda (' + c.beda.length + ')</button><button class="chip' + (DX.cekAll ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="cekView(true)">Semua sub kegiatan (' + c.all.length + ')</button></div>';
+  if (!list.length) h += '<div class="mu" style="color:#16a34a">✓ Seluruh target sub kegiatan pada DPA sama dengan cascading.</div>';
   else {
-    h += '<div class="tw"><table style="min-width:900px"><tr><th>Sub kegiatan</th><th>Cascading</th><th>DPA ' + esc(c.v) + '</th><th style="width:150px">Dipakai</th></tr>';
-    c.beda.forEach(function (x) {
-      var lab = function (v, t) { return '<label style="display:flex;gap:6px;align-items:center;margin:2px 0;font-size:.82rem"><input type="radio" name="cp_' + x.k + '" style="width:auto"' + (x.pil === v ? ' checked' : '') + (ADMIN ? ' onchange="cekSet(\'' + x.k + '\',\'' + v + '\')"' : ' disabled') + '> ' + t + '</label>'; };
-      h += '<tr><td><b>' + esc(x.k) + '</b><div>' + esc(x.n) + '</div><div style="margin-top:4px">' + (x.tx ? '<span class="tag nn">teks indikator</span> ' : '') + (x.tg ? '<span class="tag nn">target</span>' : '') + '</div></td><td>' + cell(x.c.i, x.c.t, x.tx, x.tg) + '</td><td>' + cell(x.d.i, x.d.t, x.tx, x.tg) + '</td><td>' + lab('cascading', 'Cascading') + lab('dpa', 'DPA') + '</td></tr>';
+    h += '<div class="tw"><table style="min-width:960px"><tr><th>Sub kegiatan dan indikator (cascading)</th><th style="width:110px">Target Cascading</th><th style="width:110px">Target DPA</th><th style="width:230px">Target yang dipakai</th></tr>';
+    list.forEach(function (x) {
+      var ua = tgtSplit(x.c.t).u || tgtSplit(x.d.t).u, id = 'cm_' + x.k.replace(/\./g, '_');
+      var radio = function (v, t) { return '<label style="display:flex;gap:6px;align-items:center;margin:2px 0;font-size:.82rem"><input type="radio" name="cp_' + x.k + '" style="width:auto"' + (x.pil === v ? ' checked' : '') + (ADMIN ? ' onchange="cekPut(\'' + x.k + '\',\'' + v + '\')"' : ' disabled') + '> ' + t + '</label>'; };
+      h += '<tr' + (x.tg ? '' : ' style="opacity:.85"') + '><td><b>' + esc(x.k) + '</b> · ' + esc(x.n) + '<div class="mu" style="margin-top:3px">' + esc(x.c.i) + '</div>' + (x.tx ? '<div class="mu" style="font-size:.72rem;margin-top:3px">Teks indikator DPA berbeda, tidak dipakai.</div>' : '') + '</td>' +
+        '<td' + (x.tg ? ' style="background:#fff3cd"' : '') + '>' + esc(x.c.t) + '</td><td' + (x.tg ? ' style="background:#fff3cd"' : '') + '>' + esc(x.d.t) + '</td><td>' + radio('cascading', 'Cascading') + radio('dpa', 'DPA') +
+        '<label style="display:flex;gap:6px;align-items:center;margin:2px 0;font-size:.82rem"><input type="radio" name="cp_' + x.k + '" style="width:auto"' + (x.pil === 'manual' ? ' checked' : '') + (ADMIN ? ' onclick="document.getElementById(\'' + id + '\').focus()"' : ' disabled') + '> Isi sendiri ' +
+        '<input id="' + id + '" type="text" inputmode="decimal" style="width:76px;padding:3px 6px;margin:0" placeholder="angka" value="' + esc(x.pil === 'manual' ? x.man : '') + '"' + (ADMIN ? ' onchange="cekManual(\'' + x.k + '\',this.value)"' : ' disabled') + '> <span class="mu">' + esc(ua) + '</span></label></td></tr>';
     });
-    h += '</table></div>' + (ADMIN ? '<div class="anw" style="margin-top:10px">Setelah mengubah pilihan, buka <b>Pengukuran Kinerja → Capaian Kinerja → 🔄 Sinkronkan</b> agar indikator dan target capaian ikut berubah. Realisasi yang sudah diisi tidak hilang.</div>' : '<div class="mu" style="margin-top:8px">Pilihan sumber hanya dapat diubah oleh admin.</div>');
+    h += '</table></div>' + (ADMIN ? '<div class="anw" style="margin-top:10px">Setelah mengubah target, buka <b>Pengukuran Kinerja → Capaian Kinerja → 🔄 Sinkronkan</b> agar target capaian ikut berubah. Realisasi yang sudah diisi tidak hilang.</div>' : '<div class="mu" style="margin-top:8px">Pilihan target hanya dapat diubah oleh admin.</div>');
   }
   if (c.dpaSaja.length) h += '<h3 style="margin:16px 0 6px">Ada di DPA, belum ada di cascading</h3><div class="mu">Memakai indikator dan target dari DPA karena tidak ada pembanding.</div><div class="tw"><table><tr><th>Kode</th><th>Sub kegiatan</th><th>Indikator DPA</th><th>Target</th></tr>' + c.dpaSaja.map(function (r) { return '<tr><td>' + esc(r.k) + '</td><td>' + esc(r.n) + '</td><td>' + esc(r.i) + '</td><td>' + esc(r.t) + '</td></tr>'; }).join('') + '</table></div>';
   if (c.cascSaja.length) h += '<h3 style="margin:16px 0 6px">Ada di cascading, tidak ada di DPA</h3><div class="mu">Tidak ikut Renaksi/PK karena belum memiliki pagu pada DPA ' + y + '.</div><div class="tw"><table><tr><th>Kode</th><th>Sub kegiatan</th></tr>' + c.cascSaja.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table></div>';
