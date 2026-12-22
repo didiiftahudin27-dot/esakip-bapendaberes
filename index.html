@@ -403,7 +403,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwHQCbO-2OoBhoX789LdU-DtL
 // Kotak predikat di Beranda (ubah sesuai hasil evaluasi terbaru)
 var HASIL = { tahun: 2025, predikat: 'BB', nilai: '77,85' };
 
-var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi', 'pk', 'anggaran', 'iku', 'nilai', 'pejabat', 'dpa', 'dparinci', 'pilihan'];
+var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi', 'pk', 'anggaran', 'iku', 'nilai', 'pejabat', 'dpa', 'dparinci', 'pilihan', 'cascading'];
 var DOKCAT = ['Renstra', 'Cascading', 'Pohon Kinerja', 'IKU', 'Manajemen Risiko', 'Perjanjian Kinerja', 'Renja', 'DPA', 'Rencana Aksi', 'Dokumen Lainnya'];
 var LAPCAT = ['LKjIP', 'Laporan Monev Triwulan'];
 var UNITS = ['Sekretariat', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah', 'Bidang Pelayanan, Penetapan dan Keberatan', 'Bidang Penagihan, Penindakan dan Pelaporan'];
@@ -2206,6 +2206,178 @@ function raWrite(M) {
   return wb.xlsx.writeBuffer();
 }
 
+/* data bawaan: Tabel Renstra PD final (sesuai SIPD) - Tabel 3.3, 4.1, 4.3 */
+var CASC_DEF = {"pd":{"k":"5.02.0.00.0.00.03.0000","n":"BADAN PENDAPATAN DAERAH"},"tujuan":[{"t":"Terwujudnya optimalisasi pendapatan asli daerah","rpjmd":"Meningkatnya efektivitas regulasi dan tata kelola pemerintahan yang berintegritas dan partisipatif","ind":[{"n":"Rasio Pajak Daerah terhadap PDRB","u":"%","b":"0,32","t":["0,32","0,33","0,34","0,35","0,36","0,37"]}]}],"sasaran":[{"t":"Meningkatnya Pendapatan Asli Daerah (PAD)","ind":[{"n":"Realisasi Pendapatan Asli Daerah","u":"Milyar Rupiah","b":"613,89","t":["811,52","852,09","894,7","939,44","986,4","1.035,72"]}]},{"t":"Meningkatnya Kualitas Pelayanan Perangkat Daerah","ind":[{"n":"Indeks Kepuasan Masyarakat Perangkat Daerah","u":"Indeks","b":"87,43","t":["89","90","91","92","93","94"]},{"n":"Nilai SAKIP Perangkat Daerah","u":"Nilai","b":"79,8","t":["79,82","79,84","79,86","79,88","79,9","80,02"]}]}],"program":[{"k":"5.02.01","n":"PROGRAM PENUNJANG URUSAN PEMERINTAHAN DAERAH KABUPATEN/KOTA","sas":"Meningkatnya Kualitas Pelayanan Umum Kepegawaian, Keuangan dan Perencanaan Perangkat Daerah","ind":[{"n":"Persentase tingkat pelayanan umum, kepegawaian, keuangan, dan perencanaan perangkat daerah","u":"%","b":"100","t":["100","100","100","100","100","100"]}],"pagu":[9090010843,9275518943,9310518943,9275518943,9275518943],"keg":[{"k":"5.02.01.2.01","n":"Perencanaan, Penganggaran, dan Evaluasi Kinerja Perangkat Daerah","sas":"Meningkatnya kualitas dokumen perencanaan, dan evaluasi perangkat daerah","ind":[{"n":"Jumlah Data Statistik Sektoral Daerah yang Telah Dikumpulkan dan Diperiksa Lingkup Perangkat Daerah","u":"Data","b":"0","t":["","1","1","1","1","1"]},{"n":"Jumlah Dokumen Hasil Penyelenggaraan Walidata Pendukung Statistik Sektoral Daerah","u":"Dokumen","b":"1","t":["","1","1","1","1","1"]},{"n":"Jumlah Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD dan Laporan Hasil Koordinasi Penyusunan Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD","u":"Laporan","b":"9","t":["","9","9","9","9","9"]}],"pagu":[46551900,76060000,76060000,76060000,76060000],"sub":[{"k":"5.02.01.2.01.0006","n":"Koordinasi dan Penyusunan Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD","sas":"Tersedianya Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD dan Laporan Hasil Koordinasi Penyusunan Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD","ind":[{"n":"Jumlah Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD dan Laporan Hasil Koordinasi Penyusunan Laporan Capaian Kinerja dan Ikhtisar Realisasi Kinerja SKPD","u":"Laporan","b":"9","t":["","9","9","9","9","9"]}],"pagu":[45491900,75000000,75000000,75000000,75000000]},{"k":"5.02.01.2.01.0008","n":"Penyelenggaraan Walidata Pendukung Statistik Sektoral Daerah","sas":"Terselenggaranya Walidata Pendukung Statistik Sektoral Daerah","ind":[{"n":"Jumlah Dokumen Hasil Penyelenggaraan Walidata Pendukung Statistik Sektoral Daerah","u":"Dokumen","b":"1","t":["","1","1","1","1","1"]}],"pagu":[530000,530000,530000,530000,530000]},{"k":"5.02.01.2.01.0009","n":"Pelaksanaan Pengumpulan Data Statistik Sektoral Daerah","sas":"Terlaksananya Pengumpulan Data Statistik Sektoral Daerah","ind":[{"n":"Jumlah Data Statistik Sektoral Daerah yang Telah Dikumpulkan dan Diperiksa Lingkup Perangkat Daerah","u":"Data","b":"0","t":["","1","1","1","1","1"]}],"pagu":[530000,530000,530000,530000,530000]}]},{"k":"5.02.01.2.02","n":"Administrasi Keuangan Perangkat Daerah","sas":"Meningkatnya layanan administrasi keuangan perangkat daerah","ind":[{"n":"Jumlah Orang yang Menerima Gaji dan Tunjangan ASN","u":"Orang/bulan","b":"60","t":["","50","50","50","50","50"]}],"pagu":[6634433582,6634433582,6634433582,6634433582,6634433582],"sub":[{"k":"5.02.01.2.02.0001","n":"Penyediaan Gaji dan Tunjangan ASN","sas":"Tersedianya Gaji dan Tunjangan ASN","ind":[{"n":"Jumlah Orang yang Menerima Gaji dan Tunjangan ASN","u":"Orang/bulan","b":"60","t":["","50","50","50","50","50"]}],"pagu":[6634433582,6634433582,6634433582,6634433582,6634433582]}]},{"k":"5.02.01.2.05","n":"Administrasi Kepegawaian Perangkat Daerah","sas":"Meningkatnya layanan administrasi kepegawaian perangkat daerah","ind":[{"n":"Jumlah Paket Pakaian Dinas beserta Atribut Kelengkapan","u":"Paket","b":"0","t":["","100","60","60","60","60"]}],"pagu":[50000000,29282000,29282000,29282000,29282000],"sub":[{"k":"5.02.01.2.05.0002","n":"Pengadaan Pakaian Dinas beserta Atribut Kelengkapannya","sas":"Tersedianya Pakaian Dinas beserta Atribut Kelengkapan","ind":[{"n":"Jumlah Paket Pakaian Dinas beserta Atribut Kelengkapan","u":"Paket","b":"0","t":["","100","60","60","60","60"]}],"pagu":[50000000,29282000,29282000,29282000,29282000]}]},{"k":"5.02.01.2.06","n":"Administrasi Umum Perangkat Daerah","sas":"Meningkatnya kualitas layanan administrasi umum perangkat daerah","ind":[{"n":"Jumlah Laporan Penyelenggaraan Rapat Koordinasi dan Konsultasi SKPD","u":"Laporan","b":"50","t":["","50","50","50","50","50"]},{"n":"Jumlah Paket Peralatan Rumah Tangga yang Disediakan","u":"Paket","b":"27","t":["","27","27","27","27","27"]},{"n":"Jumlah Paket Peralatan dan Perlengkapan Kantor yang Disediakan","u":"Paket","b":"34","t":["","34","34","34","34","34"]},{"n":"Jumlah Paket Komponen Instalasi Listrik/Penerangan Bangunan Kantor yang Disediakan","u":"Paket","b":"11","t":["","11","11","11","11","11"]},{"n":"Jumlah Paket Barang Cetakan dan Penggandaan yang Disediakan","u":"Paket","b":"12","t":["","12","12","12","12","12"]},{"n":"Jumlah Paket Bahan Logistik Kantor yang Disediakan","u":"Paket","b":"3","t":["","3","3","3","3","3"]}],"pagu":[623973511,669958611,669958611,669958611,669958611],"sub":[{"k":"5.02.01.2.06.0001","n":"Penyediaan Komponen Instalasi Listrik/Penerangan Bangunan Kantor","sas":"Tersedianya Komponen Instalasi Listrik/Penerangan Bangunan Kantor","ind":[{"n":"Jumlah Paket Komponen Instalasi Listrik/Penerangan Bangunan Kantor yang Disediakan","u":"Paket","b":"11","t":["","11","11","11","11","11"]}],"pagu":[9344600,9369800,9369800,9369800,9369800]},{"k":"5.02.01.2.06.0002","n":"Penyediaan Peralatan dan Perlengkapan Kantor","sas":"Tersedianya Peralatan dan Perlengkapan Kantor","ind":[{"n":"Jumlah Paket Peralatan dan Perlengkapan Kantor yang Disediakan","u":"Paket","b":"34","t":["","34","34","34","34","34"]}],"pagu":[50222800,52564000,52564000,52564000,52564000]},{"k":"5.02.01.2.06.0003","n":"Penyediaan Peralatan Rumah Tangga","sas":"Tersedianya Peralatan Rumah Tangga","ind":[{"n":"Jumlah Paket Peralatan Rumah Tangga yang Disediakan","u":"Paket","b":"27","t":["","27","27","27","27","27"]}],"pagu":[30616050,52564000,52564000,52564000,52564000]},{"k":"5.02.01.2.06.0004","n":"Penyediaan Bahan Logistik Kantor","sas":"Tersedianya Bahan Logistik Kantor","ind":[{"n":"Jumlah Paket Bahan Logistik Kantor yang Disediakan","u":"Paket","b":"3","t":["","3","3","3","3","3"]}],"pagu":[82830000,82880000,82880000,82880000,82880000]},{"k":"5.02.01.2.06.0005","n":"Penyediaan Barang Cetakan dan Penggandaan","sas":"Tersedianya Barang Cetakan dan Penggandaan","ind":[{"n":"Jumlah Paket Barang Cetakan dan Penggandaan yang Disediakan","u":"Paket","b":"12","t":["","12","12","12","12","12"]}],"pagu":[48067000,48304100,48304100,48304100,48304100]},{"k":"5.02.01.2.06.0009","n":"Penyelenggaraan Rapat Koordinasi dan Konsultasi SKPD","sas":"Terlaksananya Penyelenggaraan Rapat Koordinasi dan Konsultasi SKPD","ind":[{"n":"Jumlah Laporan Penyelenggaraan Rapat Koordinasi dan Konsultasi SKPD","u":"Laporan","b":"50","t":["","50","50","50","50","50"]}],"pagu":[402893061,424276711,424276711,424276711,424276711]}]},{"k":"5.02.01.2.07","n":"Pengadaan Barang Milik Daerah Penunjang Urusan Pemerintah Daerah","sas":"Tersedianya barang milik daerah penunjang urusan pemerintah daerah","ind":[{"n":"Jumlah Unit Sarana dan Prasarana Gedung Kantor atau Bangunan Lainnya yang Disediakan","u":"Unit","b":"0","t":["","7","10","10","10","10"]},{"n":"Jumlah Unit Peralatan dan Mesin Lainnya yang Disediakan","u":"Unit","b":"7","t":["","15","7","7","7","7"]}],"pagu":[162464500,140000000,140000000,140000000,140000000],"sub":[{"k":"5.02.01.2.07.0006","n":"Pengadaan Peralatan dan Mesin Lainnya","sas":"Tersedianya Peralatan dan Mesin Lainnya","ind":[{"n":"Jumlah Unit Peralatan dan Mesin Lainnya yang Disediakan","u":"Unit","b":"7","t":["","15","7","7","7","7"]}],"pagu":[125094400,100000000,100000000,100000000,100000000]},{"k":"5.02.01.2.07.0010","n":"Pengadaan Sarana dan Prasarana Gedung Kantor atau Bangunan Lainnya","sas":"Tersedianya Sarana dan Prasarana Gedung Kantor atau Bangunan Lainnya","ind":[{"n":"Jumlah Unit Sarana dan Prasarana Gedung Kantor atau Bangunan Lainnya yang Disediakan","u":"Unit","b":"0","t":["","7","10","10","10","10"]}],"pagu":[37370100,40000000,40000000,40000000,40000000]}]},{"k":"5.02.01.2.08","n":"Penyediaan Jasa Penunjang Urusan Pemerintahan Daerah","sas":"Tersedianya jasa penunjang urusan pemerintahan daerah daerah sesuai dengan kebutuhan perangkat daerah","ind":[{"n":"Jumlah Laporan Penyediaan Jasa Komunikasi, Sumber Daya Air dan Listrik yang Disediakan","u":"Laporan","b":"5","t":["","5","5","5","5","5"]},{"n":"Jumlah Laporan Penyediaan Jasa Pelayanan Umum Kantor yang Disediakan","u":"Laporan","b":"3","t":["","4","4","4","4","4"]},{"n":"Jumlah Laporan Penyediaan Jasa Surat Menyurat","u":"Laporan","b":"1.100","t":["","1.200","1.200","1.200","1.200","1.200"]}],"pagu":[1250651000,1249996000,1249996000,1249996000,1249996000],"sub":[{"k":"5.02.01.2.08.0001","n":"Penyediaan Jasa Surat Menyurat","sas":"Terlaksananya Penyediaan Jasa Surat Menyurat","ind":[{"n":"Jumlah Laporan Penyediaan Jasa Surat Menyurat","u":"Laporan","b":"1.100","t":["","1.200","1.200","1.200","1.200","1.200"]}],"pagu":[15335000,14680000,14680000,14680000,14680000]},{"k":"5.02.01.2.08.0002","n":"Penyediaan Jasa Komunikasi, Sumber Daya Air dan Listrik","sas":"Tersedianya Jasa Komunikasi, Sumber Daya Air dan Listrik","ind":[{"n":"Jumlah Laporan Penyediaan Jasa Komunikasi, Sumber Daya Air dan Listrik yang Disediakan","u":"Laporan","b":"5","t":["","5","5","5","5","5"]}],"pagu":[212160000,212160000,212160000,212160000,212160000]},{"k":"5.02.01.2.08.0004","n":"Penyediaan Jasa Pelayanan Umum Kantor","sas":"Tersedianya Jasa Pelayanan Umum Kantor","ind":[{"n":"Jumlah Laporan Penyediaan Jasa Pelayanan Umum Kantor yang Disediakan","u":"Laporan","b":"3","t":["","4","4","4","4","4"]}],"pagu":[1023156000,1023156000,1023156000,1023156000,1023156000]}]},{"k":"5.02.01.2.09","n":"Pemeliharaan Barang Milik Daerah Penunjang Urusan Pemerintahan Daerah","sas":"Tersedianya jasa pemeliharaan barang milik daerah penunjang urusan pemerintahan daerah","ind":[{"n":"Jumlah Peralatan dan Mesin Lainnya yang Dipelihara","u":"Unit","b":"80","t":["","80","80","80","80","80"]},{"n":"Jumlah Kendaraan Dinas Operasional atau Lapangan yang Dipelihara dan dibayarkan Pajak dan Perizinannya","u":"Unit","b":"15","t":["","15","15","15","15","15"]},{"n":"Jumlah Gedung Kantor dan Bangunan Lainnya yang Dipelihara/Direhabilitasi","u":"Unit","b":"2","t":["","2","2","2","2","2"]}],"pagu":[321936350,475788750,510788750,475788750,475788750],"sub":[{"k":"5.02.01.2.09.0002","n":"Penyediaan Jasa Pemeliharaan, Biaya Pemeliharaan, Pajak dan Perizinan Kendaraan Dinas Operasional atau Lapangan","sas":"Tersedianya Jasa Pemeliharaan, Biaya Pemeliharaan, Pajak dan Perizinan Kendaraan Dinas Operasional atau Lapangan","ind":[{"n":"Jumlah Kendaraan Dinas Operasional atau Lapangan yang Dipelihara dan dibayarkan Pajak dan Perizinannya","u":"Unit","b":"15","t":["","15","15","15","15","15"]}],"pagu":[157858750,122858750,157858750,122858750,122858750]},{"k":"5.02.01.2.09.0006","n":"Pemeliharaan Peralatan dan Mesin Lainnya","sas":"Terlaksananya Pemeliharaan Peralatan dan Mesin Lainnya","ind":[{"n":"Jumlah Peralatan dan Mesin Lainnya yang Dipelihara","u":"Unit","b":"80","t":["","80","80","80","80","80"]}],"pagu":[72975000,72975000,72975000,72975000,72975000]},{"k":"5.02.01.2.09.0009","n":"Pemeliharaan/Rehabilitasi Gedung Kantor dan Bangunan Lainnya","sas":"Terlaksananya Pemeliharaan/Rehabilitasi Gedung Kantor dan Bangunan Lainnya","ind":[{"n":"Jumlah Gedung Kantor dan Bangunan Lainnya yang Dipelihara/Direhabilitasi","u":"Unit","b":"2","t":["","2","2","2","2","2"]}],"pagu":[91102600,279955000,279955000,279955000,279955000]}]}],"pd":"5.02.0.00.0.00.03.0000 - BADAN PENDAPATAN DAERAH"},{"k":"5.02.04","n":"PROGRAM PENGELOLAAN PENDAPATAN DAERAH","sas":"Meningkatnya upaya ekstensifikasi dan intensifikasi pendapatan","ind":[{"n":"Rasio Pajak Daerah terhadap PAD","u":"%","b":"32,65","t":["45,08","50,11","52,44","54,5","56,7","58,83"]},{"n":"Cakupan pembinaan dan pengawasan pengelolaan pendapatan","u":"%","b":"100","t":["100","100","100","100","100","100"]}],"pagu":[5899118268,6102000000,6191540000,6282870800,6376028216],"keg":[{"k":"5.02.04.2.01","n":"Kegiatan Pengelolaan Pendapatan Daerah","sas":"Terlaksananya Pengelolaan Pendapatan Daerah","ind":[{"n":"Jumlah Dokumen Hasil Analis Pajak Daerah serta Pengembangan Pajak Daerah dan Kebijakan Pajak Daerah","u":"Dokumen","b":"1","t":["","1","1","1","1","1"]},{"n":"Jumlah Dokumen Hasil Pelaksanaan Penagihan Pajak Daerah","u":"Dokumen","b":"12","t":["","12","12","12","12","12"]},{"n":"Jumlah Dokumen Hasil Pemeriksaan serta Pengendalian dan Pengawasan Pajak Daerah","u":"Dokumen","b":"4","t":["","4","4","4","4","4"]},{"n":"Jumlah Data Pelaporan Pajak Daerah yang Telah Dilakukan Penelitian dan Verifikasi","u":"Dokumen","b":"12","t":["","12","12","12","12","12"]},{"n":"Jumlah Dokumen Hasil Penyelesaian Keberatan Pajak Daerah","u":"Dokumen","b":"2","t":["","2","2","2","2","2"]},{"n":"Jumlah Dokumen Ketetapan Pajak Daerah","u":"Dokumen","b":"1.000","t":["","2.000","2.500","3.000","3.000","3.000"]},{"n":"Jumlah Dokumen Rencana Pengelolaan Pajak Daerah","u":"Dokumen","b":"2","t":["","2","2","2","2","2"]},{"n":"Jumlah Laporan Hasil Pembinaan dan Pengawasan Pengelolaan Retribusi Daerah","u":"Laporan","b":"4","t":["","4","4","4","4","4"]},{"n":"Jumlah Laporan Hasil Pendataan dan Pendaftaran Objek Pajak Daerah, Subjek Pajak dan Wajib Pajak Daerah","u":"Laporan","b":"3","t":["","12","12","12","12","12"]},{"n":"Jumlah Laporan Hasil Pengolahan, Pemeliharaan, dan Pelaporan Basis Data Pajak Daerah","u":"Laporan","b":"2","t":["","2","2","2","2","2"]},{"n":"Jumlah Laporan Perkembangan Elektronifikasi Transaksi Pemerintah Daerah","u":"Laporan","b":"1","t":["","1","1","1","1","1"]},{"n":"Jumlah Layanan dan Konsultasi Pajak Daerah","u":"Layanan","b":"3","t":["","3","3","3","3","3"]},{"n":"Jumlah Objek Pajak yang Disesuaikan NJOP nya","u":"Obyek Pajak","b":"1.500","t":["","13.000","13.000","13.000","13.000","13.000"]}],"pagu":[5899118268,6102000000,6191540000,6282870800,6376028216],"sub":[{"k":"5.02.04.2.01.0001","n":"Perencanaan Pengelolaan Pajak Daerah","sas":"Tersedianya Rencana Pengelolaan Pajak Daerah","ind":[{"n":"Jumlah Dokumen Rencana Pengelolaan Pajak Daerah","u":"Dokumen","b":"2","t":["","2","2","2","2","2"]}],"pagu":[27186000,50000000,50000000,50000000,50000000]},{"k":"5.02.04.2.01.0002","n":"Analisa dan Pengembangan Pajak Daerah, serta Penyusunan Kebijakan Pajak Daerah","sas":"Tersedianya Hasil Analis Pajak Daerah serta Terlaksananya Pengembangan Pajak Daerah dan Kebijakan Pajak Daerah","ind":[{"n":"Jumlah Dokumen Hasil Analis Pajak Daerah serta Pengembangan Pajak Daerah dan Kebijakan Pajak Daerah","u":"Dokumen","b":"1","t":["","1","1","1","1","1"]}],"pagu":[37075600,50000000,50000000,50000000,50000000]},{"k":"5.02.04.2.01.0005","n":"Pendataan dan Pendaftaran Objek Pajak Daerah","sas":"Tersedianya Data Objek Pajak, Subjek Pajak dan Wajib Pajak Daerah","ind":[{"n":"Jumlah Laporan Hasil Pendataan dan Pendaftaran Objek Pajak Daerah, Subjek Pajak dan Wajib Pajak Daerah","u":"Laporan","b":"3","t":["","12","12","12","12","12"]}],"pagu":[900520600,950000000,950000000,950000000,950000000]},{"k":"5.02.04.2.01.0006","n":"Pengolahan, Pemeliharaan, dan Pelaporan Basis Data Pajak Daerah","sas":"Terlaksananya Pengolahan, Pemeliharaan, dan Pelaporan Basis Data Pajak Daerah","ind":[{"n":"Jumlah Laporan Hasil Pengolahan, Pemeliharaan, dan Pelaporan Basis Data Pajak Daerah","u":"Laporan","b":"2","t":["","2","2","2","2","2"]}],"pagu":[1909467500,1950000000,1989000000,2028780000,2069355600]},{"k":"5.02.04.2.01.0007","n":"Penilaian Pajak Bumi dan Bangunan Perdesaan dan Perkotaan (PBBP2) serta Bea Perolehan Hak atas Tanah dan Bangunan (BPHTB)","sas":"Terpenuhinya Jumlah Objek Pajak yang Disesuaikan NJOP nya","ind":[{"n":"Jumlah Objek Pajak yang Disesuaikan NJOP nya","u":"Obyek Pajak","b":"1.500","t":["","13.000","13.000","13.000","13.000","13.000"]}],"pagu":[63450000,65000000,66300000,67626000,68978520]},{"k":"5.02.04.2.01.0008","n":"Penetapan Wajib Pajak Daerah","sas":"Tersedianya Dokumen Ketetapan Pajak Daerah","ind":[{"n":"Jumlah Dokumen Ketetapan Pajak Daerah","u":"Dokumen","b":"1.000","t":["","2.000","2.500","3.000","3.000","3.000"]}],"pagu":[376760000,400000000,400000000,400000000,400000000]},{"k":"5.02.04.2.01.0009","n":"Pelayanan dan Konsultasi Pajak Daerah","sas":"Tersedianya Layanan dan Konsultasi Pajak Daerah","ind":[{"n":"Jumlah Layanan dan Konsultasi Pajak Daerah","u":"Layanan","b":"3","t":["","3","3","3","3","3"]}],"pagu":[15331000,20000000,20000000,20000000,20000000]},{"k":"5.02.04.2.01.0010","n":"Penelitian dan Verifikasi Data Pelaporan Pajak Daerah","sas":"Terlaksananya Penelitian dan Verifikasi Data Pelaporan Pajak Daerah","ind":[{"n":"Jumlah Data Pelaporan Pajak Daerah yang Telah Dilakukan Penelitian dan Verifikasi","u":"Dokumen","b":"12","t":["","12","12","12","12","12"]}],"pagu":[12682000,15000000,15000000,15000000,15000000]},{"k":"5.02.04.2.01.0011","n":"Penagihan Pajak Daerah","sas":"Terlaksananya Penagihan Pajak Daerah","ind":[{"n":"Jumlah Dokumen Hasil Pelaksanaan Penagihan Pajak Daerah","u":"Dokumen","b":"12","t":["","12","12","12","12","12"]}],"pagu":[2368015160,2400000000,2448000000,2496960000,2546899200]},{"k":"5.02.04.2.01.0012","n":"Penyelesaian Keberatan Pajak Daerah","sas":"Terlaksananya Penyelesaian Keberatan Pajak Daerah","ind":[{"n":"Jumlah Dokumen Hasil Penyelesaian Keberatan Pajak Daerah","u":"Dokumen","b":"2","t":["","2","2","2","2","2"]}],"pagu":[61608600,62000000,63240000,64504800,65794896]},{"k":"5.02.04.2.01.0013","n":"Pengendalian, Pemeriksaan dan Pengawasan Pajak Daerah","sas":"Terlaksanannya Pemeriksaan serta Pengendalian dan Pengawasan Pajak Daerah","ind":[{"n":"Jumlah Dokumen Hasil Pemeriksaan serta Pengendalian dan Pengawasan Pajak Daerah","u":"Dokumen","b":"4","t":["","4","4","4","4","4"]}],"pagu":[7350000,10000000,10000000,10000000,10000000]},{"k":"5.02.04.2.01.0014","n":"Pembinaan dan Pengawasan Pengelolaan Pajak Daerah dan Retribusi Daerah","sas":"Terlaksananya Pembinaan dan Pengawasan Pengelolaan Retribusi Daerah","ind":[{"n":"Jumlah Laporan Hasil Pembinaan dan Pengawasan Pengelolaan Retribusi Daerah","u":"Laporan","b":"4","t":["","4","4","4","4","4"]}],"pagu":[85843758,90000000,90000000,90000000,90000000]},{"k":"5.02.04.2.01.0015","n":"Elektronifikasi Transaksi Pemerintah Daerah","sas":"Terlaksananya Upaya Mengubah Transaksi Tunai Menjadi Non Tunai","ind":[{"n":"Jumlah Laporan Perkembangan Elektronifikasi Transaksi Pemerintah Daerah","u":"Laporan","b":"1","t":["","1","1","1","1","1"]}],"pagu":[33828050,40000000,40000000,40000000,40000000]}]}],"pd":"5.02.0.00.0.00.03.0000 - BADAN PENDAPATAN DAERAH"}],"urusan":"5.02 - KEUANGAN","warn":[]};
+/* ---------- pembaca Tabel Renstra PD (Tabel 3.3, 4.1, 4.3) ---------- */
+/* S = { t33: [[...]], t41: [[...]], t43: [[...]] } berupa larik baris (kolom A = indeks 0) */
+function cpTxt(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object') { if (v.richText) return v.richText.map(function (x) { return x.text; }).join('').replace(/\s+/g, ' ').trim(); if (v.result !== undefined) return cpTxt(v.result); if (v.text !== undefined) return cpTxt(v.text); return ''; }
+  if (typeof v === 'number') return String(v).replace('.', ',');
+  return String(v).replace(/\s+/g, ' ').trim();
+}
+function cpNum(v) {
+  if (typeof v === 'number') return Math.round(v);
+  var s = cpTxt(v).replace(/[^0-9,.\-]/g, ''); if (!s) return 0;
+  if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/\./g, '');
+  var n = Number(s); return isNaN(n) ? 0 : Math.round(n);
+}
+function cpInd(txt) {
+  var s = cpTxt(txt), u = '', m = /^(.*?)\s*\(\(?\s*([^()]*?)\s*\)?\)\s*$/.exec(s);
+  if (m) { s = m[1].trim(); u = m[2].trim(); }
+  if (/^persentase$/i.test(u)) u = '%';
+  if (!u && /^(persentase|rasio|cakupan)\b/i.test(s)) u = '%';
+  return { n: s, u: u };
+}
+var CP_CODE = /^(\d\.\d{2}(?:\.\d{2}(?:\.\d\.\d{2}(?:\.\d{4})?)?)?)\s*-\s*([\s\S]*)$/;
+function cascParse(S) {
+  var d = { pd: { k: '', n: '' }, tujuan: [], sasaran: [], program: [], urusan: '' }, warn = [];
+  /* Tabel 3.3: tujuan, sasaran, indikator (2025-2030) */
+  var curT = null, curS = null;
+  (S.t33 || []).forEach(function (r) {
+    var a = cpTxt(r[0]), b = cpTxt(r[1]), c = cpTxt(r[2]), i = cpTxt(r[3]);
+    if (/^\(\d+\)$/.test(a) || /^\(\d+\)$/.test(b)) return;
+    var mp = CP_PD.exec(a); if (mp && !d.pd.k) { d.pd = { k: mp[1], n: mp[2] }; return; }
+    if (!i || /^\(?\d+\)?$/.test(i) || /^INDIKATOR$/i.test(i)) { if (b && !/^TUJUAN$/i.test(b)) { curT = { t: b, rpjmd: a.replace(/^-\s*/, ''), ind: [] }; d.tujuan.push(curT); } if (c && !/^SASARAN$/i.test(c)) { curS = { t: c, ind: [] }; d.sasaran.push(curS); } return; }
+    if (b && !/^TUJUAN$/i.test(b)) { curT = { t: b, rpjmd: a.replace(/^-\s*/, ''), ind: [] }; d.tujuan.push(curT); curS = null; }
+    if (c && !/^SASARAN$/i.test(c)) { curS = { t: c, ind: [] }; d.sasaran.push(curS); }
+    var x = cpInd(i), o = { n: x.n, u: x.u, b: cpTxt(r[4]), t: [5, 6, 7, 8, 9, 10].map(function (k) { return cpTxt(r[k]); }) };
+    (curS || curT || { ind: [] }).ind.push(o);
+  });
+  /* Tabel 4.1: target 2025 indikator program */
+  var t25 = {};
+  (S.t41 || []).forEach(function (r) { var b = cpTxt(r[1]); if (b && !/^INDIKATOR|^\(\d+\)$/.test(b)) t25[cpInd(b).n.toLowerCase()] = cpTxt(r[3]); });
+  /* Tabel 4.3: program, kegiatan, sub kegiatan */
+  var prog = null, keg = null, sub = null, cur = null;
+  function pagu(r) { return [4, 6, 8, 10, 12].map(function (k) { return cpNum(r[k]); }); }
+  (S.t43 || []).forEach(function (r) {
+    var a = cpTxt(r[0]), b = cpTxt(r[1]);
+    if (!a && !b) return;
+    if (/^BIDANG URUSAN/i.test(a) || /^\(\d+\)$/.test(a) || /^INDIKATOR/i.test(b) || /^TARGET$/i.test(cpTxt(r[3])) || /^20\d\d$/.test(cpTxt(r[3]))) return;
+    var m = CP_CODE.exec(cpTxt(r[0]).replace(/\s*-\s*/, ' - '));
+    if (m) {
+      var code = m[1], name = m[2].trim(), segs = code.split('.').length;
+      if (segs === 2) { d.urusan = code + ' - ' + name; cur = null; }
+      else if (segs === 3) { prog = { k: code, n: name, sas: '', ind: [], pagu: pagu(r), keg: [], pd: cpTxt(r[13]) }; d.program.push(prog); keg = sub = null; cur = { t: 'p', o: prog }; }
+      else if (segs === 5) { if (!prog) { warn.push('Kegiatan ' + code + ' tanpa program'); return; } keg = { k: code, n: name, sas: '', ind: [], pagu: pagu(r), sub: [] }; prog.keg.push(keg); sub = null; cur = { t: 'k', o: keg }; }
+      else if (segs === 6) { if (!keg) { warn.push('Sub kegiatan ' + code + ' tanpa kegiatan'); return; } sub = { k: code, n: name, sas: '', ind: [], pagu: pagu(r) }; keg.sub.push(sub); cur = { t: 's', o: sub }; }
+      return;
+    }
+    if (!cur) return;
+    var o = cur.o, i = cpTxt(r[1]);
+    if (a && !o.sas) o.sas = a;
+    if (i) { var x = cpInd(i); o.ind.push({ n: x.n, u: x.u, b: cpTxt(r[2]), t: [3, 5, 7, 9, 11].map(function (k) { return cpTxt(r[k]); }) }); if (cur.t === 'p' && !o.pd) o.pd = cpTxt(r[13]); }
+  });
+  /* lengkapi target 2025 indikator program dan susun target 2025-2030 (6 nilai) */
+  d.program.forEach(function (p) {
+    p.ind.forEach(function (o) { o.t = [t25[o.n.toLowerCase()] || ''].concat(o.t); });
+    p.keg.forEach(function (g) { g.ind.forEach(function (o) { o.t = [''].concat(o.t); }); g.sub.forEach(function (s) { s.ind.forEach(function (o) { o.t = [''].concat(o.t); }); }); });
+  });
+  d.warn = warn;
+  return d;
+}
+var CP_PD = /^(5\.02\.0\.00\.0\.00\.\d{2}\.\d{4})\s*-\s*(.*)$/;
+/* ===== v16: CASCADING sebagai database (Tabel Renstra PD / SIPD): tujuan, sasaran, program, kegiatan, sub kegiatan, indikator, target, pagu ===== */
+var LEG = { pemda: C12.filter(function (r) { return r[0] === 'Pemda'; }), kegpj: {}, progpj: {}, subu: {}, prgs: {} };
+KEG.forEach(function (r) { if (r[0][0] !== '#') LEG.kegpj[r[0]] = r[4]; });
+PROG.forEach(function (r) { LEG.progpj[r[0]] = r[7]; LEG.prgs[r[0]] = r[1]; });
+SUBK.forEach(function (r) { LEG.subu[r[0]] = r[6]; });
+var SUBY = {}, CASC = null, CASC_SIG = '', CASC_SRC = 'bawaan';
+function cTitle(s) { return String(s).toLowerCase().replace(/(^|[\s\/(-])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); }).replace(/\b(Dan|Di|Ke|Dari|Yang|Untuk|Atau)\b/g, function (w) { return w.toLowerCase(); }); }
+function cV(s) { return String(s == null ? '' : s).replace(/^'/, ''); }
+function cY(o, y) { var i = y - 2025; return o && o.t && i >= 0 && i < 6 ? cV(o.t[i]) : ''; }
+function cP(o, y) { var i = y - 2026; return o && o.pagu && i >= 0 && i < 5 ? Number(o.pagu[i]) || 0 : 0; }
+/* target sub kegiatan untuk tahun y (bila tahun di luar 2026-2030 dipakai nilai 2026) */
+function cascYT(code, y, fb) { var s = SUBY[code]; if (!s) return fb; var v = s.t[y]; if (v === undefined || v === '') v = s.t[2026]; return v === undefined ? fb : v; }
+function cascYP(code, y, fb) { var s = SUBY[code]; if (!s) return fb; var v = s.p[y]; return v === undefined ? (s.p[2026] === undefined ? fb : s.p[2026]) : v; }
+
+/* data cascading → larik lama (C12, PROG, KEG, SUBK, PRG, PRGN, SAS, SUBY) yang dipakai seluruh menu */
+function cascApply(d) {
+  CASC = d;
+  var rows = LEG.pemda.slice();
+  d.tujuan.forEach(function (t) { t.ind.forEach(function (o, i) { rows.push(['Badan', i ? 'TUJUAN (lanjutan)' : 'TUJUAN: ' + t.t, o.n, o.u, o.b, o.t.join(';'), 'Kepala Badan']); }); });
+  d.sasaran.forEach(function (s, n) { s.ind.forEach(function (o, i) { rows.push(['Badan', i ? 'SASARAN ' + (n + 1) + ' (lanjutan)' : 'SASARAN ' + (n + 1) + ': ' + s.t, o.n, o.u, o.b, o.t.join(';'), 'Kepala Badan']); }); });
+  C12 = rows;
+  SAS = d.sasaran.map(function (s, i) { return 'Sasaran ' + (i + 1) + ': ' + s.t; });
+  PROG = []; KEG = []; SUBK = []; SUBY = {}; PRGN = {}; PRG = {};
+  d.program.forEach(function (p) {
+    var sn = LEG.prgs[p.k] || cTitle(p.n.replace(/^PROGRAM\s+/i, ''));
+    PRGN[p.k] = 'Program ' + sn; PRG[p.k] = { n: sn, o: [] };
+    p.ind.forEach(function (o) { PROG.push([p.k, sn, p.sas, o.n, o.u, o.b, o.t.join(';'), LEG.progpj[p.k] || 'Kepala Badan (penanggung jawab)']); });
+    KEG.push(['#Program ' + sn + ' (' + p.k + ')', p.pagu.join(';')]);
+    p.keg.forEach(function (g) {
+      KEG.push([g.k, g.n.replace(/^Kegiatan\s+/i, ''), g.sas, g.pagu.join(';'), LEG.kegpj[g.k] || '']);
+      g.sub.forEach(function (s) {
+        var o = s.ind[0] || { n: '', u: '', b: '', t: ['', '', '', '', '', ''] }, u = LEG.subu[s.k];
+        if (!u) u = s.k.indexOf('5.02.01') === 0 ? (LEG.kegpj[g.k] === 'K' ? 'K' : 'U') : 'P';
+        SUBK.push([s.k, s.n, o.n + (o.u ? ' (' + o.u + ')' : ''), o.b, cV(o.t[1]), s.pagu[0], u]);
+        var t = {}, pg = {}; for (var i = 0; i < 6; i++) t[2025 + i] = cV(o.t[i]); for (var j = 0; j < 5; j++) pg[2026 + j] = Number(s.pagu[j]) || 0;
+        SUBY[s.k] = { n: s.n, g: g.n, sas: s.sas, i: o.n, u: o.u, b: o.b, t: t, p: pg, ni: s.ind.length };
+      });
+    });
+  });
+}
+/* ---------- penyimpanan di Google Sheets (satu baris per simpul/indikator) ---------- */
+var CASC_COLS = ['urut', 'tipe', 'kode', 'uraian', 'indikator', 'satuan', 'baseline', 'ket', 't2025', 't2026', 't2027', 't2028', 't2029', 't2030', 'p2026', 'p2027', 'p2028', 'p2029', 'p2030'];
+function cascFlatten(d) {
+  var out = [], n = 0;
+  function add(tipe, o) {
+    var r = { urut: ++n, tipe: tipe, kode: o.kode || '', uraian: o.uraian || '', indikator: o.indikator || '', satuan: o.satuan || '', baseline: o.baseline || '', ket: o.ket || '' };
+    for (var i = 0; i < 6; i++) r['t' + (2025 + i)] = o.t ? o.t[i] || '' : '';
+    for (var j = 0; j < 5; j++) r['p' + (2026 + j)] = o.p ? o.p[j] || 0 : '';
+    out.push(r);
+  }
+  function ind(tipe, a) { a.forEach(function (o) { add(tipe, { indikator: o.n, satuan: o.u, baseline: o.b, t: o.t }); }); }
+  add('pd', { kode: d.pd.k, uraian: d.pd.n, ket: d.urusan });
+  d.tujuan.forEach(function (t) { add('tujuan', { uraian: t.t, ket: t.rpjmd }); ind('ind_t', t.ind); });
+  d.sasaran.forEach(function (s) { add('sasaran', { uraian: s.t }); ind('ind_s', s.ind); });
+  d.program.forEach(function (p) {
+    add('prog', { kode: p.k, uraian: p.n, p: p.pagu, ket: p.pd || '' }); add('sprog', { uraian: p.sas }); ind('ind_p', p.ind);
+    p.keg.forEach(function (g) {
+      add('keg', { kode: g.k, uraian: g.n, p: g.pagu }); add('skeg', { uraian: g.sas }); ind('ind_k', g.ind);
+      g.sub.forEach(function (s) { add('sub', { kode: s.k, uraian: s.n, p: s.pagu }); add('ssub', { uraian: s.sas }); ind('ind_u', s.ind); });
+    });
+  });
+  return out;
+}
+function cascUnflatten(rows) {
+  var R = rows.slice().sort(function (a, b) { return Number(a.urut) - Number(b.urut); }), d = { pd: { k: '', n: '' }, tujuan: [], sasaran: [], program: [], urusan: '' }, T = null, S = null, P = null, G = null, U = null;
+  function io(r) { return { n: cV(r.indikator), u: cV(r.satuan), b: cV(r.baseline), t: [2025, 2026, 2027, 2028, 2029, 2030].map(function (y) { return cV(r['t' + y]); }) }; }
+  function pg(r) { return [2026, 2027, 2028, 2029, 2030].map(function (y) { return Number(r['p' + y]) || 0; }); }
+  R.forEach(function (r) {
+    var k = r.tipe;
+    if (k === 'pd') { d.pd = { k: cV(r.kode), n: cV(r.uraian) }; d.urusan = cV(r.ket); }
+    else if (k === 'tujuan') { T = { t: cV(r.uraian), rpjmd: cV(r.ket), ind: [] }; d.tujuan.push(T); }
+    else if (k === 'ind_t') { if (T) T.ind.push(io(r)); }
+    else if (k === 'sasaran') { S = { t: cV(r.uraian), ind: [] }; d.sasaran.push(S); }
+    else if (k === 'ind_s') { if (S) S.ind.push(io(r)); }
+    else if (k === 'prog') { P = { k: cV(r.kode), n: cV(r.uraian), sas: '', ind: [], pagu: pg(r), keg: [], pd: cV(r.ket) }; d.program.push(P); G = U = null; }
+    else if (k === 'sprog') { if (P) P.sas = cV(r.uraian); }
+    else if (k === 'ind_p') { if (P) P.ind.push(io(r)); }
+    else if (k === 'keg') { if (P) { G = { k: cV(r.kode), n: cV(r.uraian), sas: '', ind: [], pagu: pg(r), sub: [] }; P.keg.push(G); U = null; } }
+    else if (k === 'skeg') { if (G) G.sas = cV(r.uraian); }
+    else if (k === 'ind_k') { if (G) G.ind.push(io(r)); }
+    else if (k === 'sub') { if (G) { U = { k: cV(r.kode), n: cV(r.uraian), sas: '', ind: [], pagu: pg(r) }; G.sub.push(U); } }
+    else if (k === 'ssub') { if (U) U.sas = cV(r.uraian); }
+    else if (k === 'ind_u') { if (U) U.ind.push(io(r)); }
+  });
+  return d;
+}
+/* dipanggil setiap draw(): bila isi sheet Cascading berubah, data diterapkan ulang */
+function cascSync() {
+  var rows = D.cascading || [], sig = rows.length + ':' + (rows.length ? rows[0].id + rows[rows.length - 1].id : '');
+  if (sig === CASC_SIG) return; CASC_SIG = sig;
+  if (rows.length > 20) { try { cascApply(cascUnflatten(rows)); CASC_SRC = 'database'; return; } catch (e) { toast('Data cascading di database tidak dapat dibaca, memakai data bawaan', 1); } }
+  cascApply(CASC_DEF); CASC_SRC = 'bawaan';
+}
+cascApply(CASC_DEF);
+/* sub kegiatan menurut cascading pada tahun y (target dan pagu tahun tersebut) */
+function cascSubs(y) {
+  return SUBK.map(function (r) {
+    var m = /^(.*)\s\(([^)]+)\)$/.exec(r[2]), kg = KEG.filter(function (x) { return x[0] === r[0].slice(0, 12); })[0];
+    return { k: r[0], n: r[1], u: (r[6] === 'K' || r[6] === 'U') ? 'S' : r[6], a: Number(cascYP(r[0], y, Number(r[5]))), g: kg ? kg[1] : '', i: m ? m[1] : r[2], t: cascYT(r[0], y, r[4]) + (m ? ' ' + m[2] : ''), b: r[3] };
+  });
+}
 /* ---------- pembaca PDF DPA / RKA-Belanja SKPD (SIPD-RI) ---------- */
 /* items: [{s: teks, x, y, w}] per halaman. y makin besar = makin ke atas (sistem koordinat pdf.js). */
 function dpaLines(items) {
@@ -2893,6 +3065,7 @@ function nrm(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g
 function indBatal(s) { return IND_BATAL.indexOf(nrm(s).replace(/\s*\([^()]*\)\s*$/, '')) >= 0; }
 /* baris capaian tersimpan dengan indikator yang dibatalkan disembunyikan dari seluruh tampilan, laporan, dan unduhan */
 function fixD() {
+  cascSync();
   HID = [];
   if (D.capaian) D.capaian = D.capaian.filter(function (r) { if (indBatal(r.indikator)) { HID.push(r.id); return false; } return true; });
 }
@@ -2910,17 +3083,13 @@ function pilihMap(y) {
   return m;
 }
 function pkSrc(y) {
-  var casc = {}; SUBK.forEach(function (r) { casc[r[0]] = r; });
-  function fromC(r) {
-    var m = /^(.*)\s\(([^)]+)\)$/.exec(r[2]), kg = KEG.filter(function (x) { return x[0] === r[0].slice(0, 12); })[0];
-    return { k: r[0], n: r[1], u: (r[6] === 'K' || r[6] === 'U') ? 'S' : r[6], a: Number(r[5]), g: kg ? kg[1] : '', i: m ? m[1] : r[2], t: r[4] + (m ? ' ' + m[2] : '') };
-  }
+  var cs = cascSubs(y), casc = {}; cs.forEach(function (x) { casc[x.k] = x; });
   var dq = dpaSrc(y);
-  if (!dq) return SUBK.map(fromC);
+  if (!dq) return cs;
   var pm = pilihMap(y);
   return dq.rows.map(function (r) {
-    var c = casc[r.k]; if (!c) return { k: r.k, n: r.n, u: r.u, a: r.a, g: r.g, i: r.i, t: r.t, nc: true };
-    var x = fromC(c), p = pm[r.k], t = x.t, src = 'cascading';
+    var x = casc[r.k]; if (!x) return { k: r.k, n: r.n, u: r.u, a: r.a, g: r.g, i: r.i, t: r.t, nc: true };
+    var p = pm[r.k], t = x.t, src = 'cascading';
     if (p && p.s === 'dpa') { t = r.t; src = 'dpa'; }
     else if (p && p.s === 'manual' && String(p.t).trim() !== '') { var u = tgtSplit(x.t).u || tgtSplit(r.t).u; t = String(p.t).trim() + (u ? ' ' + u : ''); src = 'manual'; }
     return { k: r.k, n: x.n, u: r.u, a: r.a, g: x.g || r.g, i: x.i, t: t, ts: src };
@@ -3013,7 +3182,7 @@ DX.cekAll = false;
 function cekT(x) { var t = tgtSplit(x); return { t: (typeof t.t === 'number') ? t.t : nrm(t.t), u: nrm(t.u) }; }
 function cekData(y) {
   var dq = dpaSrc(y); if (!dq) return null;
-  var casc = {}; SUBK.forEach(function (r) { var m = /^(.*)\s\(([^)]+)\)$/.exec(r[2]); casc[r[0]] = { k: r[0], n: r[1], i: m ? m[1] : r[2], t: r[4] + (m ? ' ' + m[2] : '') }; });
+  var casc = {}; cascSubs(y).forEach(function (x) { casc[x.k] = x; });
   var pm = pilihMap(y), all = [], dpaSaja = [], seen = {};
   dq.rows.slice().sort(function (a, b) { return cmpK(a.k, b.k); }).forEach(function (r) {
     seen[r.k] = 1; var c = casc[r.k];
@@ -3022,7 +3191,7 @@ function cekData(y) {
     all.push({ k: r.k, n: c.n || r.n, c: c, d: r, tx: nrm(c.i).replace(/\.$/, '') !== nrm(r.i).replace(/\.$/, ''), tg: a.t !== b.t || a.u !== b.u, pil: p.s === 'dpa' || p.s === 'manual' ? p.s : 'cascading', man: p.t });
   });
   var beda = all.filter(function (x) { return x.tg; });
-  return { v: dq.v, all: all, beda: beda, tx: all.filter(function (x) { return x.tx; }), dpaSaja: dpaSaja, cascSaja: SUBK.filter(function (r) { return !seen[r[0]]; }),
+  return { v: dq.v, all: all, beda: beda, tx: all.filter(function (x) { return x.tx; }), dpaSaja: dpaSaja, cascSaja: cascSubs(y).filter(function (x) { return !seen[x.k]; }).map(function (x) { return [x.k, x.n]; }),
     sama: all.length - beda.length, nDpa: all.filter(function (x) { return x.pil === 'dpa'; }).length, nMan: all.filter(function (x) { return x.pil === 'manual'; }).length };
 }
 function cekNote() {
@@ -3103,6 +3272,276 @@ function vDpaCek() {
 var vRenaksiOld2 = vRenaksi, vMonevOld2 = vMonev;
 vRenaksi = function () { return cekNote() + vRenaksiOld2(); };
 vMonev = function () { return cekNote() + vMonevOld2(); };
+/* ===== v16: menu CASCADING (penjenjangan kinerja) berbasis Tabel Renstra PD ===== */
+var CZ = 0, CZY = 0;
+var CZT = ['🌳 Diagram Cascading', '📊 Matriks per Tahun', '📑 Tabel Renstra', '✅ Cek Kelengkapan', '⚙️ Dasar dan Database'];
+(function () { var st = document.createElement('style'); st.textContent = '.czt{margin-top:6px}.czn{--c:#1b84ff;border-left:6px solid var(--c);background:#fff;border-radius:12px;padding:10px 14px;margin:8px 0;box-shadow:0 2px 10px rgba(13,40,100,.09)}.czn summary{cursor:pointer;list-style:none;display:block}.czn summary::-webkit-details-marker{display:none}.czc{margin-left:20px;padding-left:16px;border-left:2px dashed #b7c6e6}.cz-t{--c:#0b2a6f}.cz-s{--c:#1b84ff}.cz-p{--c:#14a3b5}.cz-k{--c:#f59e0b}.cz-u{--c:#16a34a}.czb{display:inline-block;background:var(--c);color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.06em;padding:2px 9px;border-radius:999px;margin-right:8px}.czx{font-weight:700;color:var(--navy)}.czi{font-size:.82rem;margin-top:5px;padding:5px 9px;background:#f4f8ff;border-radius:8px;line-height:1.45}.czi i{font-style:normal;color:#5b6b8c}.czs{font-size:.78rem;color:#5b6b8c;margin-top:4px}.czp{display:inline-block;font-weight:800;color:#0a7d54;background:#e8f7ef;border-radius:8px;padding:1px 8px;font-size:.76rem;margin-left:6px;white-space:nowrap}@media(max-width:640px){.czc{margin-left:5px;padding-left:8px}.czn{padding:9px 10px}}.czl{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.czl span{font-size:.74rem;font-weight:700;display:flex;align-items:center;gap:5px}.czl i{width:12px;height:12px;border-radius:4px;display:inline-block}.czrg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:8px 0}.czrg div{background:#f4f8ff;border-radius:12px;padding:10px 12px;font-size:.82rem;line-height:1.5}.czrg b{color:var(--navy)}'; document.head.appendChild(st); })();
+
+function czYear() { var YR = [2025, 2026, 2027, 2028, 2029, 2030]; if (YR.indexOf(CZY) < 0) CZY = YR.indexOf(TH) >= 0 ? TH : 2026; return CZY; }
+function czUnit(code) { var m = { P: PJ.P, L: PJ.L, G: PJ.G, K: PJ.K, U: PJ.U, S: 'Sekretariat' }; return m[code] || ''; }
+function czPagu(a, y) { return a ? 'Rp ' + pf(a) : '–'; }
+/* pohon cascading tahun y: tujuan → sasaran → program → kegiatan → sub kegiatan */
+function czTree(y) {
+  var d = CASC, nS = d.sasaran.length;
+  function sIdx(code) { return (code.indexOf('5.02.01') === 0 || S2K.indexOf(code) >= 0) ? Math.min(1, nS - 1) : 0; }
+  var sas = d.sasaran.map(function (s, si) {
+    var progs = [];
+    d.program.forEach(function (p) {
+      var ks = [];
+      p.keg.forEach(function (g) {
+        var subs = g.sub.filter(function (x) { return sIdx(x.k) === si; }); if (!subs.length) return;
+        ks.push({ g: g, subs: subs, a: subs.reduce(function (a, x) { return a + cP(x, y); }, 0) });
+      });
+      if (ks.length) progs.push({ p: p, keg: ks, a: ks.reduce(function (a, k) { return a + k.a; }, 0) });
+    });
+    return { s: s, progs: progs };
+  });
+  return { d: d, sas: sas };
+}
+function czIndHtml(o, y, short) {
+  return '<div class="czi"><b>' + esc(o.n) + '</b>' + (o.u ? ' <span class="tag nn">' + esc(o.u) + '</span>' : '') + '<br><i>Baseline 2024:</i> ' + esc(cV(o.b) || '–') + ' · <i>Target ' + y + ':</i> <b>' + esc(cY(o, y) || '–') + '</b>' + (short ? '' : ' <i>(' + [2025, 2026, 2027, 2028, 2029, 2030].filter(function (q) { return q !== y; }).map(function (q) { return q + ': ' + esc(cY(o, q) || '–'); }).join(' · ') + ')</i>') + '</div>';
+}
+function czIndHtmlU(o, y) { return '<div class="czi"><b>' + esc(o.n) + '</b>' + (o.u ? ' <span class="tag nn">' + esc(o.u) + '</span>' : '') + ' · <i>Baseline:</i> ' + esc(cV(o.b) || '–') + ' · <i>Target ' + y + ':</i> <b>' + esc(cY(o, y) || cY(o, 2026) || '–') + '</b></div>'; }
+function czDiagram(y) {
+  var T = czTree(y), d = T.d, h = '<div class="czl"><span><i style="background:#0b2a6f"></i>Tujuan</span><span><i style="background:#1b84ff"></i>Sasaran</span><span><i style="background:#14a3b5"></i>Program (Outcome)</span><span><i style="background:#f59e0b"></i>Kegiatan (Output)</span><span><i style="background:#16a34a"></i>Sub Kegiatan (Output)</span></div>';
+  h += '<div class="czt" id="czt"><div style="font-weight:800;color:var(--navy);margin:2px 0 4px">' + esc(d.pd.k) + ' · ' + esc(d.pd.n) + ' · Tahun ' + y + '</div>';
+  d.tujuan.forEach(function (t) {
+    h += '<div class="czn cz-t"><span class="czb">TUJUAN</span><span class="czx">' + esc(t.t) + '</span>' + (t.rpjmd ? '<div class="czs">Sasaran RPJMD yang relevan: ' + esc(t.rpjmd) + '</div>' : '') + t.ind.map(function (o) { return czIndHtml(o, y); }).join('') + '</div><div class="czc">';
+    T.sas.forEach(function (S, si) {
+      h += '<div class="czn cz-s"><span class="czb">SASARAN ' + (si + 1) + '</span><span class="czx">' + esc(S.s.t) + '</span>' + S.s.ind.map(function (o) { return czIndHtml(o, y); }).join('') + '</div><div class="czc">';
+      S.progs.forEach(function (P) {
+        h += '<details class="czn cz-p" open><summary><span class="czb">PROGRAM</span><span class="czx">' + esc(P.p.k) + ' · ' + esc(cTitle(P.p.n)) + '</span><span class="czp">' + czPagu(P.a, y) + '</span><div class="czs">Sasaran program: ' + esc(P.p.sas) + '</div></summary>' + P.p.ind.map(function (o) { return czIndHtml(o, y); }).join('') + '<div class="czc">';
+        P.keg.forEach(function (K) {
+          h += '<details class="czn cz-k"><summary><span class="czb">KEGIATAN</span><span class="czx">' + esc(K.g.k) + ' · ' + esc(K.g.n) + '</span><span class="czp">' + czPagu(K.a, y) + '</span><div class="czs">Sasaran kegiatan: ' + esc(K.g.sas) + '</div></summary>' + K.g.ind.map(function (o) { return czIndHtml(o, y, true); }).join('') + '<div class="czc">';
+          K.subs.forEach(function (U) {
+            var u = (SUBK.filter(function (r) { return r[0] === U.k; })[0] || [])[6];
+            h += '<div class="czn cz-u"><span class="czb">SUB KEGIATAN</span><span class="czx">' + esc(U.k) + ' · ' + esc(U.n) + '</span><span class="czp">' + czPagu(cP(U, y), y) + '</span><div class="czs">Sasaran sub kegiatan: ' + esc(U.sas) + (u ? ' · PJ: ' + esc(czUnit(u)) : '') + '</div>' + U.ind.map(function (o) { return czIndHtmlU(o, y); }).join('') + '</div>';
+          });
+          h += '</div></details>';
+        });
+        h += '</div></details>';
+      });
+      h += '</div>';
+    });
+    h += '</div>';
+  });
+  return h + '</div>';
+}
+/* matriks datar per tahun (dipakai tabel di layar dan Excel) */
+function czRows(y) {
+  var T = czTree(y), R = [];
+  T.d.tujuan.forEach(function (t) { t.ind.forEach(function (o, i) { R.push({ lv: 'Tujuan', k: '', u: i ? '' : t.t, s: '', i: o.n, sat: o.u, b: cV(o.b), t: cY(o, y), a: '', pj: 'Kepala Badan', ty: 't' }); }); });
+  T.sas.forEach(function (S, si) {
+    S.s.ind.forEach(function (o, i) { R.push({ lv: 'Sasaran ' + (si + 1), k: '', u: i ? '' : S.s.t, s: '', i: o.n, sat: o.u, b: cV(o.b), t: cY(o, y), a: '', pj: 'Kepala Badan', ty: 's' }); });
+    S.progs.forEach(function (P) {
+      P.p.ind.forEach(function (o, i) { R.push({ lv: 'Program', k: i ? '' : P.p.k, u: i ? '' : cTitle(P.p.n), s: i ? '' : P.p.sas, i: o.n, sat: o.u, b: cV(o.b), t: cY(o, y), a: i ? '' : P.a, pj: LEG.progpj[P.p.k] || 'Kepala Badan', ty: 'p' }); });
+      P.keg.forEach(function (K) {
+        var n = Math.max(1, K.g.ind.length);
+        for (var q = 0; q < n; q++) { var o = K.g.ind[q]; R.push({ lv: 'Kegiatan', k: q ? '' : K.g.k, u: q ? '' : K.g.n, s: q ? '' : K.g.sas, i: o ? o.n : '', sat: o ? o.u : '', b: o ? cV(o.b) : '', t: o ? cY(o, y) : '', a: q ? '' : K.a, pj: q ? '' : (czUnit(LEG.kegpj[K.g.k]) || (LEG.kegpj[K.g.k] === 'Tiga Kepala Bidang' ? 'Kepala Bidang' : '')), ty: 'k' }); }
+        K.subs.forEach(function (U) {
+          var o = U.ind[0], uc = (SUBK.filter(function (r) { return r[0] === U.k; })[0] || [])[6];
+          R.push({ lv: 'Sub Kegiatan', k: U.k, u: U.n, s: U.sas, i: o ? o.n : '', sat: o ? o.u : '', b: o ? cV(o.b) : '', t: o ? (cY(o, y) || cY(o, 2026)) : '', a: cP(U, y), pj: czUnit(uc), ty: 'u' });
+        });
+      });
+    });
+  });
+  return R;
+}
+var CZC = { t: '#d9e1f2', s: '#d6e8ff', p: '#fff2cc', k: '#e8f1ff', u: '' };
+function czMatriks(y) {
+  var R = czRows(y), nSub = R.filter(function (r) { return r.ty === 'u'; }).length, tot = czTree(y).sas.reduce(function (a, S) { return a + S.progs.reduce(function (b, P) { return b + P.a; }, 0); }, 0);
+  return '<p><b>' + nSub + '</b> sub kegiatan · total pagu indikatif ' + y + ' <b>Rp ' + pf(tot) + '</b></p><div class="tw" style="max-height:70vh;overflow:auto"><table style="min-width:1100px"><tr><th>Level</th><th>Kode</th><th>Uraian</th><th>Sasaran / Outcome / Output</th><th>Indikator</th><th>Satuan</th><th>Baseline 2024</th><th>Target ' + y + '</th><th>Pagu ' + y + ' (Rp)</th><th>Penanggung Jawab</th></tr>' +
+    R.map(function (r) { return '<tr' + (CZC[r.ty] ? ' style="background:' + CZC[r.ty] + (r.ty === 'p' || r.ty === 'k' ? ';font-weight:600' : '') + '"' : '') + '><td>' + esc(r.lv) + '</td><td>' + esc(r.k) + '</td><td>' + esc(r.u) + '</td><td>' + esc(r.s) + '</td><td>' + esc(r.i) + '</td><td>' + esc(r.sat) + '</td><td>' + esc(r.b) + '</td><td><b>' + esc(r.t) + '</b></td><td class="num">' + (r.a === '' ? '' : pf(r.a)) + '</td><td>' + esc(r.pj) + '</td></tr>'; }).join('') + '</table></div>';
+}
+function czRenstra() {
+  var d = CASC, yrs = [2025, 2026, 2027, 2028, 2029, 2030];
+  var h = '<h3 style="margin:6px 0">Tabel Teknik Merumuskan Tujuan dan Sasaran (Renstra PD)</h3><div class="tw"><table style="min-width:1000px"><tr><th>NSPK dan Sasaran RPJMD yang relevan</th><th>Tujuan</th><th>Sasaran</th><th>Indikator</th><th>Baseline 2024</th>' + yrs.map(function (y) { return '<th>' + y + '</th>'; }).join('') + '</tr>';
+  d.tujuan.forEach(function (t) { t.ind.forEach(function (o, i) { h += '<tr><td>' + (i ? '' : esc(t.rpjmd)) + '</td><td>' + (i ? '' : esc(t.t)) + '</td><td></td><td>' + esc(o.n) + (o.u ? ' (' + esc(o.u) + ')' : '') + '</td><td>' + esc(cV(o.b)) + '</td>' + o.t.map(function (v) { return '<td>' + esc(cV(v)) + '</td>'; }).join('') + '</tr>'; }); });
+  d.sasaran.forEach(function (s) { s.ind.forEach(function (o, i) { h += '<tr><td></td><td></td><td>' + (i ? '' : esc(s.t)) + '</td><td>' + esc(o.n) + (o.u ? ' (' + esc(o.u) + ')' : '') + '</td><td>' + esc(cV(o.b)) + '</td>' + o.t.map(function (v) { return '<td>' + esc(cV(v)) + '</td>'; }).join('') + '</tr>'; }); });
+  h += '</table></div><h3 style="margin:18px 0 6px">Rencana Program, Kegiatan, dan Sub Kegiatan serta Pendanaan Indikatif</h3><div class="tw"><table style="min-width:1500px"><tr><th rowspan="2">Program / Kegiatan / Sub Kegiatan</th><th rowspan="2">Sasaran / Indikator Outcome / Output</th><th rowspan="2">Baseline 2024</th>' + yrs.slice(1).map(function (y) { return '<th colspan="2">' + y + '</th>'; }).join('') + '</tr><tr>' + yrs.slice(1).map(function () { return '<th>Target</th><th>Pagu</th>'; }).join('') + '</tr>';
+  function row(kind, code, name, sas, o, o2, pg) {
+    var bg = kind === 'p' ? '#fff2cc' : kind === 'k' ? '#e8f1ff' : '';
+    return '<tr style="' + (bg ? 'background:' + bg + ';' : '') + (kind !== 'u' ? 'font-weight:600' : '') + '"><td>' + (code ? esc(code) + ' - ' : '') + esc(name) + '</td><td>' + (sas ? '<div class="mu">' + esc(sas) + '</div>' : '') + (o ? esc(o.n) + (o.u ? ' (' + esc(o.u) + ')' : '') : '') + '</td><td>' + (o ? esc(cV(o.b)) : '') + '</td>' + [2026, 2027, 2028, 2029, 2030].map(function (y, i) { return '<td>' + (o ? esc(cY(o, y)) : '') + '</td><td class="num">' + (pg ? pf(pg[i]) : '') + '</td>'; }).join('') + '</tr>';
+  }
+  d.program.forEach(function (p) {
+    h += row('p', p.k, cTitle(p.n), p.sas, p.ind[0], null, p.pagu); p.ind.slice(1).forEach(function (o) { h += row('x', '', '', '', o, null, null); });
+    p.keg.forEach(function (g) {
+      h += row('k', g.k, g.n, g.sas, g.ind[0], null, g.pagu); g.ind.slice(1).forEach(function (o) { h += row('x', '', '', '', o, null, null); });
+      g.sub.forEach(function (s) { h += row('u', s.k, s.n, s.sas, s.ind[0], null, s.pagu); });
+    });
+  });
+  return h + '</table></div>';
+}
+/* ---------- cek kelengkapan sesuai ketentuan penyusunan Renstra ---------- */
+function czChecks(y) {
+  var d = CASC, C = [], rx = /^\d\.\d{2}\.\d{2}\.\d\.\d{2}(\.\d{4})?$/;
+  function add(t, items, info, inf) { C.push({ t: t, items: items, info: info || '', inf: !!inf }); }
+  add('Setiap tujuan dan sasaran memiliki indikator kinerja', d.tujuan.filter(function (t) { return !t.ind.length; }).map(function (t) { return t.t; }).concat(d.sasaran.filter(function (s) { return !s.ind.length; }).map(function (s) { return s.t; })));
+  add('Indikator tujuan dan sasaran memiliki baseline dan target 2025–2030', d.tujuan.concat(d.sasaran).reduce(function (a, s) { return a.concat(s.ind.filter(function (o) { return cV(o.b) === '' || o.t.some(function (v) { return cV(v) === ''; }); }).map(function (o) { return o.n; })); }, []));
+  add('Setiap program memiliki sasaran program dan indikator outcome bertarget 2025–2030', d.program.filter(function (p) { return !p.sas || !p.ind.length || p.ind.some(function (o) { return o.t.some(function (v) { return cV(v) === ''; }); }); }).map(function (p) { return p.k + ' ' + p.n; }));
+  var kg = [], su = [], pgK = [], pgP = [], kod = [], dup = {}, dupL = [];
+  d.program.forEach(function (p) {
+    var sp = [0, 0, 0, 0, 0]; if (!/^\d\.\d{2}\.\d{2}$/.test(p.k)) kod.push(p.k);
+    p.keg.forEach(function (g) {
+      var sk = [0, 0, 0, 0, 0]; if (!rx.test(g.k)) kod.push(g.k);
+      if (!g.sas || !g.ind.length) kg.push(g.k + ' ' + g.n);
+      g.sub.forEach(function (s) {
+        if (!rx.test(s.k)) kod.push(s.k); if (dup[s.k]) dupL.push(s.k); dup[s.k] = 1;
+        if (!s.sas || !s.ind.length || s.ind.some(function (o) { return [1, 2, 3, 4, 5].some(function (i) { return cV(o.t[i]) === ''; }); })) su.push(s.k + ' ' + s.n);
+        s.pagu.forEach(function (v, i) { sk[i] += Number(v) || 0; });
+      });
+      sk.forEach(function (v, i) { sp[i] += v; });
+      if (sk.join() !== g.pagu.join()) pgK.push(g.k + ' ' + g.n + ' (pagu kegiatan ' + pf(g.pagu[0]) + ' ≠ jumlah sub kegiatan ' + pf(sk[0]) + ' pada 2026)');
+    });
+    if (sp.join() !== p.pagu.join()) pgP.push(p.k + ' ' + p.n + ' (pagu program ' + pf(p.pagu[0]) + ' ≠ jumlah kegiatan ' + pf(sp[0]) + ' pada 2026)');
+  });
+  add('Setiap kegiatan memiliki sasaran kegiatan dan indikator output', kg);
+  add('Setiap sub kegiatan memiliki sasaran, indikator output, target 2026–2030, dan pagu', su);
+  add('Pagu setiap kegiatan sama dengan jumlah pagu sub kegiatannya (2026–2030)', pgK);
+  add('Pagu setiap program sama dengan jumlah pagu kegiatannya (2026–2030)', pgP);
+  add('Kodefikasi program, kegiatan, dan sub kegiatan sesuai format Permendagri 90/2019 dan tidak ganda', kod.concat(dupL.map(function (k) { return 'ganda: ' + k; })));
+  var cz = cekData(y);
+  if (cz) {
+    add('Sub kegiatan pada DPA ' + y + ' seluruhnya ada di cascading', cz.dpaSaja.map(function (r) { return r.k + ' ' + r.n; }), 'DPA versi ' + cz.v);
+    add('Sub kegiatan cascading yang belum memiliki pagu pada DPA ' + y, cz.cascSaja.map(function (r) { return r[0] + ' ' + r[1]; }), 'Informasi: tidak ikut Renaksi/PK sampai ada pagu', true);
+    var sel = []; cz.all.forEach(function (x) { var a = cascYP(x.k, y, 0), b = 0; var dr = (dpaSrc(y) || { rows: [] }).rows.filter(function (r) { return r.k === x.k; })[0]; b = dr ? dr.a : 0; if (Math.abs(a - b) > 0.5) sel.push(x.k + ' ' + x.n + ' (cascading ' + pf(a) + ' · DPA ' + pf(b) + ')'); });
+    add('Pagu cascading (indikatif) sama dengan pagu DPA ' + y, sel, 'Informasi: pagu indikatif dan DPA memang dapat berbeda', true);
+    add('Target sub kegiatan pada DPA ' + y + ' sama dengan cascading', cz.beda.map(function (x) { return x.k + ' ' + x.n + ' (cascading ' + x.c.t + ' · DPA ' + x.d.t + ')'; }), 'Pilihan target diatur di Perencanaan → DPA → Cek Kesesuaian', true);
+  }
+  return C;
+}
+function czCek(y) {
+  var C = czChecks(y), ok = C.filter(function (c) { return !c.items.length; }).length, bad = C.filter(function (c) { return c.items.length && !c.inf; }).length, inf = C.filter(function (c) { return c.items.length && c.inf; }).length;
+  return '<div class="tls" style="margin:6px 0 12px"><div class="tl rp"><span><i style="background:#16a34a"></i>Lolos</span><b>' + ok + '</b></div><div class="tl rp"><span><i style="background:#ef4444"></i>Perlu perbaikan</span><b>' + bad + '</b></div><div class="tl rp"><span><i style="background:#1b84ff"></i>Informasi</span><b>' + inf + '</b></div></div>' +
+    C.map(function (c) { var g = !c.items.length; return '<div class="cc"><b>' + (g ? '✅ ' : c.inf ? 'ℹ️ ' : '⚠️ ') + esc(c.t) + '</b>' + (c.info ? ' <span class="mu">· ' + esc(c.info) + '</span>' : '') + (g ? '' : '<div class="mu" style="margin-top:4px"><b>' + c.items.length + '</b> temuan:</div><ul style="margin:4px 0 0 18px;font-size:.82rem">' + c.items.slice(0, 40).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + (c.items.length > 40 ? '<li>…</li>' : '') + '</ul>') + '</div>'; }).join('');
+}
+function czDasar() {
+  var h = '<div class="czrg">' +
+    '<div><b>Permendagri No. 86 Tahun 2017</b><br>Tata cara perencanaan, pengendalian, dan evaluasi pembangunan daerah: Renstra Perangkat Daerah memuat tujuan, sasaran, indikator, serta program, kegiatan, dan pendanaan indikatif. Dipakai pada tab <b>Tabel Renstra</b>.</div>' +
+    '<div><b>Permendagri No. 90 Tahun 2019</b><br>Klasifikasi, kodefikasi, dan nomenklatur perencanaan pembangunan dan keuangan daerah (urusan.bidang.program.kegiatan.subkegiatan, contoh 5.02.01.2.01.0006). Dipakai pada pemeriksaan kodefikasi.</div>' +
+    '<div><b>Permen PANRB No. 53 Tahun 2014</b><br>Petunjuk teknis perjanjian kinerja, pelaporan kinerja, dan reviu LAKIP: kinerja dijenjangkan dari sasaran strategis hingga kegiatan sebagai dasar perjanjian kinerja dan laporan.</div>' +
+    '<div><b>Perpres No. 29 Tahun 2014 dan Permen PANRB No. 88 Tahun 2021</b><br>Sistem Akuntabilitas Kinerja Instansi Pemerintah dan evaluasi AKIP: keselarasan perencanaan kinerja (tujuan, sasaran, indikator, target) antarlevel.</div></div>' +
+    '<p class="mu" style="line-height:1.6;font-size:.84rem">Sumber data adalah <b>Tabel Renstra Perangkat Daerah final</b> (Tabel 3.3, 4.1, dan 4.3) yang sudah sesuai SIPD. Seluruh tujuan, sasaran, program, kegiatan, sub kegiatan, indikator, target, dan pagu di Renaksi, Perjanjian Kinerja, Monev, serta Pengukuran Kinerja bersumber dari tabel ini. Pembagian sub kegiatan ke Sasaran 1 dan Sasaran 2 mengikuti keterkaitan kinerja Bapenda (sub kegiatan Pelayanan dan Keberatan serta seluruh Program Penunjang untuk Sasaran 2).</p>' +
+    '<div class="cc"><b>Sumber data aktif: ' + (CASC_SRC === 'database' ? '🗄️ database (hasil impor)' : '📦 data bawaan aplikasi') + '</b><div class="mu">' + CASC.program.length + ' program · ' + CASC.program.reduce(function (a, p) { return a + p.keg.length; }, 0) + ' kegiatan · ' + CASC.program.reduce(function (a, p) { return a + p.keg.reduce(function (b, g) { return b + g.sub.length; }, 0); }, 0) + ' sub kegiatan</div>' +
+    (ADMIN ? '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="cascImportBox()">⬆ Impor Tabel Renstra (Excel)</button>' + (CASC_SRC === 'database' ? '<button class="btn g" onclick="cascReset()">Kembali ke data bawaan</button>' : '') + '</div><div class="mu" style="margin-top:6px">Gunakan saat Renstra diubah atau digeser. Format sama dengan Tabel Renstra: Tabel 3.3, 4.1, dan 4.3 (sheet "4.3 v2").</div>' : '<div class="mu" style="margin-top:6px">Impor Tabel Renstra hanya dapat dilakukan admin.</div>') + '</div>';
+  return h;
+}
+function vCascBody() {
+  var y = czYear();
+  var h = '<div class="card"><div class="bar2"><div><h2 style="margin:0">Cascading Kinerja Bapenda · Renstra 2025–2030</h2><div class="mu">Penjenjangan kinerja dari tujuan, sasaran, program, kegiatan, hingga sub kegiatan beserta indikator, target, dan pagu (' + esc(CASC.pd.k) + ' · ' + esc(CASC.pd.n) + ')</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="cascImage()">🖼 Unduh Gambar</button><button class="btn" onclick="cascDownload()">⬇ Unduh Excel</button></div></div>' +
+    '<div class="chips" style="margin:8px 0">' + CZT.map(function (t, i) { return '<button class="chip' + (CZ === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZ=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
+  if (CZ === 0 || CZ === 1) h += '<div class="chips" style="margin:0 0 8px"><span class="mu" style="align-self:center">Tahun:</span>' + [2025, 2026, 2027, 2028, 2029, 2030].map(function (q) { return '<button class="chip' + (q === y ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZY=' + q + ';draw()">' + q + '</button>'; }).join('') + '</div>';
+  if (CZ === 0) h += czDiagram(y) + (y === 2025 ? '<p class="mu">Target dan pagu tingkat kegiatan dan sub kegiatan baru tersedia mulai 2026 pada Tabel Renstra.</p>' : '');
+  else if (CZ === 1) h += czMatriks(y);
+  else if (CZ === 2) h += czRenstra();
+  else if (CZ === 3) h += czCek(y);
+  else h += czDasar();
+  return h + '</div>';
+}
+/* ---------- unduh Excel dan gambar ---------- */
+function czFmt(ws, types, from) {
+  var fl = { t: 'FFD9E1F2', s: 'FFD6E8FF', p: 'FFFFF2CC', k: 'FFE8F1FF' };
+  types.forEach(function (ty, i) { if (!fl[ty]) return; ws.getRow(i + from).eachCell({ includeEmpty: true }, function (c) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fl[ty] } }; if (ty === 'p' || ty === 'k' || ty === 't') c.font = { bold: true }; }); });
+}
+function cascDownload() {
+  toast('Menyusun file Excel…');
+  raLoadLib(function () {
+    try {
+      var y = czYear(), d = CASC, wb = new ExcelJS.Workbook(); wb.creator = 'B-SMART Bapenda Kabupaten Brebes'; wb.created = new Date();
+      var nS = 0; d.program.forEach(function (p) { p.keg.forEach(function (g) { nS += g.sub.length; }); });
+      xlsxSheet(wb, 'Ringkasan', ['Level', 'Cakupan', 'Jumlah'], [['Level 1', 'Pemerintah Daerah (RPJMD): indikator tata kelola pemerintahan', LEG.pemda.length + ' indikator'], ['Level 2', 'Kepala Badan: tujuan dan sasaran', d.tujuan.length + ' tujuan, ' + d.sasaran.length + ' sasaran'], ['Level 3', 'Program (outcome)', d.program.length + ' program'], ['Level 4', 'Kegiatan (output)', d.program.reduce(function (a, p) { return a + p.keg.length; }, 0) + ' kegiatan'], ['Level 5', 'Sub kegiatan (output)', nS + ' sub kegiatan'], ['Sumber', CASC_SRC === 'database' ? 'Database aplikasi (hasil impor Tabel Renstra)' : 'Tabel Renstra PD final (sesuai SIPD)', d.pd.k + ' ' + d.pd.n]], [12, 70, 44]);
+      var r33 = []; d.tujuan.forEach(function (t) { t.ind.forEach(function (o, i) { r33.push([i ? '' : t.rpjmd, i ? '' : t.t, '', o.n + (o.u ? ' (' + o.u + ')' : ''), cV(o.b)].concat(o.t.map(cV))); }); });
+      d.sasaran.forEach(function (s) { s.ind.forEach(function (o, i) { r33.push(['', '', i ? '' : s.t, o.n + (o.u ? ' (' + o.u + ')' : ''), cV(o.b)].concat(o.t.map(cV))); }); });
+      xlsxSheet(wb, 'Tabel 3.3 Tujuan-Sasaran', ['NSPK dan Sasaran RPJMD', 'Tujuan', 'Sasaran', 'Indikator', 'Baseline 2024', '2025', '2026', '2027', '2028', '2029', '2030'], r33, [44, 40, 40, 52, 14, 10, 10, 10, 10, 10, 10]);
+      var r43 = [], ty43 = [];
+      function ad(ty, code, name, sas, o, pg, pdn) { r43.push([code, name, sas, o ? o.n : '', o ? o.u : '', o ? cV(o.b) : ''].concat([2026, 2027, 2028, 2029, 2030].reduce(function (a, q, i) { return a.concat([o ? cY(o, q) : '', pg ? pg[i] : '']); }, []), [pdn || ''])); ty43.push(ty); }
+      d.program.forEach(function (p) {
+        ad('p', p.k, cTitle(p.n), p.sas, p.ind[0], p.pagu, d.pd.k + ' ' + d.pd.n); p.ind.slice(1).forEach(function (o) { ad('x', '', '', '', o, null); });
+        p.keg.forEach(function (g) { ad('k', g.k, g.n, g.sas, g.ind[0], g.pagu); g.ind.slice(1).forEach(function (o) { ad('x', '', '', '', o, null); }); g.sub.forEach(function (s) { ad('u', s.k, s.n, s.sas, s.ind[0], s.pagu, czUnit((SUBK.filter(function (r) { return r[0] === s.k; })[0] || [])[6])); }); });
+      });
+      var w43 = xlsxSheet(wb, 'Tabel 4.3 Renstra', ['Kode', 'Program / Kegiatan / Sub Kegiatan', 'Sasaran', 'Indikator Outcome / Output', 'Satuan', 'Baseline 2024', 'Target 2026', 'Pagu 2026', 'Target 2027', 'Pagu 2027', 'Target 2028', 'Pagu 2028', 'Target 2029', 'Pagu 2029', 'Target 2030', 'Pagu 2030', 'Perangkat Daerah / PJ'], r43, [22, 52, 46, 52, 12, 12, 11, 17, 11, 17, 11, 17, 11, 17, 11, 17, 40], [8, 10, 12, 14, 16]);
+      czFmt(w43, ty43, 2);
+      var M = czRows(y), w1 = xlsxSheet(wb, 'Cascading ' + y, ['Level', 'Kode', 'Uraian', 'Sasaran / Outcome / Output', 'Indikator', 'Satuan', 'Baseline 2024', 'Target ' + y, 'Pagu ' + y + ' (Rp)', 'Penanggung Jawab'], M.map(function (r) { return [r.lv, r.k, r.u, r.s, r.i, r.sat, r.b, r.t, r.a === '' ? '' : r.a, r.pj]; }), [14, 22, 52, 48, 52, 12, 12, 12, 18, 34], [9]);
+      czFmt(w1, M.map(function (r) { return r.ty; }), 2);
+      xlsxSheet(wb, 'Level 1 Pemda', ['Level', 'Sasaran RPJMD', 'Indikator', 'Satuan', 'Baseline 2024', '2025', '2026', '2027', '2028', '2029', '2030', 'Penanggung Jawab'], LEG.pemda.map(function (r) { var t = String(r[5]).split(';'); while (t.length < 6) t.push(''); return ['Level 1 · Pemda', r[1], r[2], r[3], r[4]].concat(t, [r[6]]); }), [16, 50, 44, 14, 14, 10, 10, 10, 10, 10, 10, 20]);
+      var C = czChecks(y); xlsxSheet(wb, 'Cek Kelengkapan', ['Pemeriksaan', 'Status', 'Temuan'], C.map(function (c) { return [c.t, c.items.length ? (c.inf ? 'Informasi (' : 'Perlu perbaikan (') + c.items.length + ')' : 'Lolos', c.items.slice(0, 30).join('; ')]; }), [80, 26, 100]);
+      xlsxSave(wb, 'Cascading_Kinerja_Bapenda_Brebes_' + y + '.xlsx');
+    } catch (e) { toast('Gagal menyusun file: ' + (e.message || e), 1); }
+  });
+}
+function cascImage() {
+  CZ = 0; var go1 = function () {
+    var el = document.getElementById('czt'); if (!el) { toast('Diagram tidak ditemukan', 1); return; }
+    var ds = el.querySelectorAll('details'), was = []; ds.forEach(function (x) { was.push(x.open); x.open = true; });
+    toast('Membuat gambar…');
+    setTimeout(function () {
+      html2canvas(el, { scale: 1.6, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: Math.max(1000, el.scrollWidth) }).then(function (cv) {
+        ds.forEach(function (x, i) { x.open = was[i]; });
+        cv.toBlob(function (b) { if (!b) { toast('Gagal membuat gambar', 1); return; } dlBlob(b, 'Cascading_Kinerja_Bapenda_' + czYear() + '.png'); toast('Gambar diunduh'); }, 'image/png');
+      }).catch(function (e) { ds.forEach(function (x, i) { x.open = was[i]; }); toast('Gagal membuat gambar: ' + (e && e.message || e), 1); });
+    }, 400);
+  };
+  var run = function () { draw(); setTimeout(go1, 200); };
+  if (window.html2canvas) { run(); return; }
+  var s = document.createElement('script'); s.src = H2C_URL; s.onload = run; s.onerror = function () { toast('Pustaka gambar gagal dimuat. Periksa koneksi internet.', 1); }; document.head.appendChild(s);
+}
+/* ---------- impor Tabel Renstra (admin) ---------- */
+var CIMP = null;
+function cascImportBox() {
+  $('box').style.maxWidth = '520px';
+  $('box').innerHTML = '<h2 style="margin:0 0 6px;color:var(--navy)">Impor Tabel Renstra</h2><div class="mu">Pilih file Excel Tabel Renstra PD yang memuat sheet Tabel 3.3, Tabel 4.1, dan Tabel 4.3 (v2). Data lama diganti setelah Anda menyetujui hasil pemeriksaan.</div><label>File Excel (.xlsx)</label><input id="ci_f" type="file" accept=".xlsx"><div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="cascImportRead()">Baca dan periksa</button><button class="btn g" onclick="closeM()">Batal</button></div>';
+  $('modal').className = 'on';
+}
+function cascSheetRows(ws) { var R = []; ws.eachRow({ includeEmpty: true }, function (row, n) { R[n - 1] = (row.values || []).slice(1); }); for (var i = 0; i < R.length; i++) if (!R[i]) R[i] = []; return R; }
+function cascImportRead() {
+  var f = $('ci_f').files[0]; if (!f) { toast('Pilih file terlebih dahulu', 1); return; }
+  toast('Membaca file…');
+  raLoadLib(function () {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var wb = new ExcelJS.Workbook();
+      wb.xlsx.load(fr.result).then(function () {
+        var S = {}, ws = wb.worksheets;
+        ws.forEach(function (w) { var n = w.name.toLowerCase(); if (/3\.3/.test(n)) S.t33 = cascSheetRows(w); else if (/4\.1/.test(n)) S.t41 = cascSheetRows(w); else if (/4\.3/.test(n) && (/v2/.test(n) || !S.t43)) S.t43 = cascSheetRows(w); });
+        if (!S.t33 || !S.t43) { toast('Sheet Tabel 3.3 dan Tabel 4.3 tidak ditemukan', 1); return; }
+        var nd = cascParse(S), nSub = 0; nd.program.forEach(function (p) { p.keg.forEach(function (g) { nSub += g.sub.length; }); });
+        if (!nd.program.length || !nSub) { toast('Tidak ada program/sub kegiatan yang terbaca. Pastikan format Tabel 4.3.', 1); return; }
+        CIMP = nd; cascImportPreview(nd, nSub);
+      }).catch(function (e) { toast('File tidak dapat dibaca: ' + (e && e.message || e), 1); });
+    };
+    fr.readAsArrayBuffer(f);
+  });
+}
+function cascImportPreview(nd, nSub) {
+  var old = {}, neu = {}, ch = [], add = [], del = [], tp = [0, 0, 0, 0, 0];
+  CASC.program.forEach(function (p) { p.keg.forEach(function (g) { g.sub.forEach(function (s) { old[s.k] = s; }); }); });
+  nd.program.forEach(function (p) { p.pagu.forEach(function (v, i) { tp[i] += v; }); p.keg.forEach(function (g) { g.sub.forEach(function (s) { neu[s.k] = s; if (!old[s.k]) add.push(s); else { var a = old[s.k], diff = []; if (JSON.stringify(a.pagu) !== JSON.stringify(s.pagu)) diff.push('pagu'); if (JSON.stringify((a.ind[0] || {}).t) !== JSON.stringify((s.ind[0] || {}).t) || (a.ind[0] || {}).n !== (s.ind[0] || {}).n) diff.push('indikator/target'); if (diff.length) ch.push(s.k + ' ' + s.n + ' (' + diff.join(', ') + ')'); } }); }); });
+  Object.keys(old).forEach(function (k) { if (!neu[k]) del.push(old[k]); });
+  var h = '<h2 style="margin:0 0 6px;color:var(--navy)">Periksa hasil impor</h2><div class="mu">' + esc(nd.pd.k) + ' · ' + esc(nd.pd.n) + '</div><div class="tls" style="margin:10px 0"><div class="tl rp"><span><i style="background:#1b84ff"></i>Program</span><b>' + nd.program.length + '</b></div><div class="tl rp"><span><i style="background:#f59e0b"></i>Kegiatan</span><b>' + nd.program.reduce(function (a, p) { return a + p.keg.length; }, 0) + '</b></div><div class="tl rp"><span><i style="background:#16a34a"></i>Sub kegiatan</span><b>' + nSub + '</b></div></div>' +
+    '<div class="mu">Total pagu indikatif 2026–2030: ' + tp.map(function (v) { return pf(v); }).join(' · ') + '</div>' +
+    '<div class="mu" style="margin-top:6px">Dibanding data aktif: <b>' + add.length + '</b> sub kegiatan baru, <b>' + del.length + '</b> dihapus, <b>' + ch.length + '</b> berubah.</div>' +
+    (add.length ? '<div class="mu">Baru: ' + add.map(function (s) { return esc(s.k + ' ' + s.n); }).join('; ') + '</div>' : '') + (del.length ? '<div class="anw">Dihapus: ' + del.map(function (s) { return esc(s.k + ' ' + s.n); }).join('; ') + '</div>' : '') +
+    (ch.length ? '<div class="mu" style="max-height:120px;overflow:auto">Berubah: ' + ch.map(esc).join('; ') + '</div>' : '') + (nd.warn.length ? '<div class="anw">' + nd.warn.map(esc).join('<br>') + '</div>' : '') +
+    '<div class="anw" style="margin:10px 0 0">Setelah disimpan, jalankan <b>Pengukuran Kinerja → Capaian Kinerja → 🔄 Sinkronkan</b> agar indikator dan target capaian mengikuti cascading baru.</div>' +
+    '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="cascImportSave()">Simpan sebagai data cascading</button><button class="btn g" onclick="closeM()">Batal</button></div>';
+  $('box').style.maxWidth = '620px'; $('box').innerHTML = h; $('modal').className = 'on';
+}
+function cascImportSave() {
+  if (!CIMP) return;
+  var rows = cascFlatten(CIMP), old = (D.cascading || []).map(function (r) { return r.id; }), i = 0;
+  toast('Menyimpan…');
+  function put() {
+    if (i >= rows.length) { CIMP = null; closeM(); toast('Cascading tersimpan (' + rows.length + ' baris)'); reload('cascading'); return; }
+    var part = rows.slice(i, i + 150); i += 150;
+    call('apiSaveMany', ['cascading', part, PIN], put);
+  }
+  if (old.length) call('apiDeleteMany', ['cascading', old, PIN], put); else put();
+}
+function cascReset() {
+  var ids = (D.cascading || []).map(function (r) { return r.id; }); if (!ids.length) return;
+  if (!window.__cr) { window.__cr = 1; toast('Klik sekali lagi untuk kembali ke data bawaan', 1); setTimeout(function () { window.__cr = 0; }, 4000); return; }
+  window.__cr = 0; call('apiDeleteMany', ['cascading', ids, PIN], function () { toast('Kembali ke data bawaan'); reload('cascading'); });
+}
 
 try { call('apiVersion', [], function (v) { document.getElementById('ver').innerHTML += ' <small style="opacity:.6;font-weight:400">· server ' + esc(v) + '</small>'; }, function () { document.getElementById('ver').innerHTML += ' <small style="color:#ffd36a;font-weight:400">· server belum diperbarui</small>'; }); } catch (e) {}
 loadAll();
