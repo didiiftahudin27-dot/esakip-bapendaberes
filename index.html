@@ -368,6 +368,7 @@ footer:before{opacity:.11}
 .otree .pli::before{display:none!important}
 .pn{overflow-wrap:anywhere}
 .pejrow{display:flex;gap:8px;align-items:center;margin:4px 0 12px;flex-wrap:wrap}.pejrow select{flex:1;min-width:260px}
+.jbt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}.jbt>div{display:flex;flex-direction:column;border:1px solid var(--bd);border-radius:10px;padding:8px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 </head>
@@ -729,7 +730,7 @@ function lvn(r) { return r.level === 'Kepala OPD' ? 'Kepala Bapenda' : r.level; 
 function avgOf(a) { a = a.filter(function (x) { return x !== null; }); return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : null; }
 function twAvg(L, f) { return avgOf(L.map(function (r) { var v = Number(String(r[f]).replace(',', '.')), t = Number(String(r.target).replace(',', '.')); return (r[f] !== '' && r[f] != null && !isNaN(v) && t) ? v / t * 100 : null; })); }
 function vDash() {
-  var R = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH; });
+  var R = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH && (!DF || DF(lvn(r))); });
   var h = '<section class="dsh"><div class="dw"><div class="bar2"><div><h2>Capaian Kinerja Bapenda</h2><div class="mu">Kepala Bapenda sampai Kasubbag · tahun ' + TH + '</div></div>' + yp() + '</div>';
   if (!R.length) return h + '<div class="card" style="text-align:center;color:var(--mu)">Belum ada data capaian untuk tahun ' + TH + '.</div></div></section>';
   var cnt = [0, 0, 0, 0, 0]; R.forEach(function (r) { cnt[bkt(capP(r))]++; });
@@ -739,11 +740,10 @@ function vDash() {
   h += '<div class="sm rv"><div class="dn" style="background:conic-gradient(' + stops + ')"><b>' + n + '<small>indikator</small></b></div><div><div class="tls">' + tile('#1b84ff', 'Indikator', n) + tile('#16a34a', 'Tercapai', cnt[0]) + tile('#ef4444', 'Belum tercapai', cnt[1] + cnt[2] + cnt[3]) + tile('#cbd5e1', 'Belum diisi / n/a', cnt[4]) + '</div><div class="sg">' + BK.map(function (b, i) { return cnt[i] ? '<i style="flex:' + cnt[i] + ';background:' + b[1] + '"></i>' : ''; }).join('') + '</div><div class="lg2">' + BK.map(function (b, i) { return '<span><i style="background:' + b[1] + '"></i>' + b[0] + ' <b>' + cnt[i] + '</b></span>'; }).join('') + '</div></div></div>';
   var lvs = LEVELS.map(function (l) { return [l, R.filter(function (r) { return lvn(r) === l; })]; }).filter(function (x) { return x[1].length; });
   var avgs = lvs.map(function (x) { return avgOf(x[1].map(capP)); });
-  h += '<div class="card rv"><h2 style="font-size:1.05rem">Rata-rata capaian per jabatan</h2>' + lvs.map(function (x, i) { var a = avgs[i]; return '<div class="hr"><span>' + esc(x[0]) + '</span><div class="bar"><i style="width:' + Math.min(100, a || 0) + '%;background:' + pcol(a) + '"></i></div><b style="color:' + pcol(a) + '">' + (a === null ? '–' : fmt(a) + '%') + '</b></div>'; }).join('') + '</div>';
   h += '<div class="lcg">' + lvs.map(function (x, i) {
     var L = x[1], a = avgs[i], ok = 0; L.forEach(function (r) { if (bkt(capP(r)) === 0) ok++; });
     var tws = ['tw1', 'tw2', 'tw3', 'tw4'].map(function (f, j) { return ['TW ' + ['I', 'II', 'III', 'IV'][j], twAvg(L, f)]; }); tws.push(['TH', a]);
-    return '<div class="lc rv" style="transition-delay:' + i * .08 + 's"><div class="lh"><div class="av">' + (LABR[x[0]] || '•') + '</div><div class="lt2"><b>' + esc(x[0]) + '</b><span>' + L.length + ' indikator · ' + ok + ' tercapai</span></div><div class="pc"><b style="color:' + pcol(a) + '">' + (a === null ? '–' : fmt(a) + '%') + '</b><span>CAPAIAN</span></div></div><div class="sg">' + L.map(function (r) { return '<i style="flex:1;background:' + BK[bkt(capP(r))][1] + '"></i>'; }).join('') + '</div><div class="tws">' + tws.map(function (t) { return '<div><div class="tbv"><i style="height:' + (t[1] === null ? 6 : Math.max(6, Math.min(100, t[1]))) + '%;background:' + (t[1] === null ? '#dbe3f0' : pcol(t[1])) + '"></i></div><small>' + t[0] + '</small></div>'; }).join('') + '</div><div class="lb" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" onclick="go(\'cap\')">Rincian</button><button class="btn g s" onclick="anaList(\'capaian\',\'' + esc(x[0]) + '\')">📝 Analisa</button></div></div>';
+    return '<div class="lc rv" style="transition-delay:' + i * .08 + 's"><div class="lh"><div class="av">' + (LABR[x[0]] || '•') + '</div><div class="lt2"><b>' + esc(x[0]) + '</b><span>' + L.length + ' indikator · ' + ok + ' tercapai</span></div><div class="pc"><b style="color:' + pcol(a) + '">' + (a === null ? '–' : fmt(a) + '%') + '</b><span>CAPAIAN</span></div></div><div class="sg">' + L.map(function (r) { return '<i style="flex:1;background:' + BK[bkt(capP(r))][1] + '"></i>'; }).join('') + '</div><div class="tws">' + tws.map(function (t) { return '<div><div class="tbv"><i style="height:' + (t[1] === null ? 6 : Math.max(6, Math.min(100, t[1]))) + '%;background:' + (t[1] === null ? '#dbe3f0' : pcol(t[1])) + '"></i></div><small>' + t[0] + '</small></div>'; }).join('') + '</div><div class="lb" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn s" onclick="jbShow(\'' + x[0] + '\',0)">Lihat rincian</button><button class="btn g s" onclick="jbShow(\'' + x[0] + '\',1)">📝 Lihat analisa</button></div></div>';
   }).join('') + '</div></div></section>';
   return h;
 }
@@ -1274,7 +1274,7 @@ function vPohon() {
   }).join(''), P.c.length, true);
   var cl = { u: '#f5b700', m: '#14b8a6', d: '#f87171', o: '#a3b84a', x: '#0d55a0' };
   return '<div class="card"><div class="bar2"><div><h2>Pohon Kinerja Bapenda</h2><div class="mu">Klik tombol di bawah setiap kotak (+ / −) untuk membuka atau menutup jenjang di bawahnya.</div></div></div>' +
-    '<div class="pctl"><button class="btn s" onclick="pohonPng()">⬇ Gambar (PNG)</button><button class="btn s" onclick="pohonExcel()">⬇ Excel</button><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><label class="pchk"><input type="checkbox" checked onchange="pInd(this.checked)"> Tampilkan indikator</label><span class="pz"><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">85%</b><button class="btn g s" onclick="pZoom(.1)">+</button><button class="btn g s" onclick="pFit()">Pas layar</button></span></div>' +
+    '<div class="pctl"><button class="btn s" onclick="potret(\'otree\',\'Pohon_Kinerja_Bapenda\')">⬇ Gambar (PNG)</button><button class="btn s" onclick="pohonExcel()">⬇ Excel</button><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><label class="pchk"><input type="checkbox" checked onchange="pInd(this.checked)"> Tampilkan indikator</label><span class="pz"><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">85%</b><button class="btn g s" onclick="pZoom(.1)">+</button><button class="btn g s" onclick="pFit()">Pas layar</button></span></div>' +
     '<div class="pscroll" id="pscroll"><div class="otree" id="otree"><ul>' + tree + '</ul></div></div>' +
     '<div class="plg">' + ['u', 'm', 'd', 'o', 'x'].map(function (k) { return '<span><i style="background:' + cl[k] + '"></i>' + TG[k] + ' <b>' + cnt[k] + '</b></span>'; }).join('') + '</div></div>';
 }
@@ -1576,7 +1576,7 @@ function navH() {
 (function () { var y = document.getElementById('yr'); if (y) y.textContent = new Date().getFullYear(); })();
 
 /* ===== v7: analisa capaian kinerja dan penyerapan anggaran ===== */
-function anaHas(r) { return String(r.analisa || '').trim() !== ''; }
+function anaHas(r) { return String(r.analisa || r.analisis || '').trim() !== ''; }
 function anaPct(k, r) { return k === 'capaian' ? capP(r) : (Number(r.pagu) ? aReal(r) / Number(r.pagu) * 100 : null); }
 function anaBtn(k, r, p) {
   var has = anaHas(r), o = 'anaOpen(\'' + k + '\',\'' + r.id + '\')';
@@ -1584,6 +1584,7 @@ function anaBtn(k, r, p) {
   return has ? '<button class="btn s" onclick="' + o + '">📝 Lihat</button>' : '<span class="mu">–</span>';
 }
 function anaOpen(k, id) {
+  if (k === 'capaian') { var c = (D.capaian || []).filter(function (x) { return x.id === id; })[0]; if (c) { if (edRow(k, c)) jbEdit(id); else jbShow(lvn(c), 1); } return; }
   var r = (D[k] || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
   var isC = k === 'capaian', p = anaPct(k, r);
   var sum = isC ? 'Target <b>' + dsp(r.target) + (r.satuan ? ' ' + esc(r.satuan) : '') + '</b> · Realisasi <b>' + (realz(r) === null ? '–' : dsp(realz(r))) + '</b> · Capaian <b>' + pc1(p) + '</b>'
@@ -1616,9 +1617,129 @@ function anaList(k, filt) {
   h += '<div style="margin-top:14px"><button class="btn g" onclick="closeM()">Tutup</button></div>';
   $('box').style.maxWidth = '780px'; $('box').innerHTML = h; $('modal').className = 'on';
 }
+var LT = 'cap', DF = null;
 function vLapCap() {
-  return '<div class="wrap lapc"><div class="bar2" data-html2canvas-ignore="true"><button class="btn g" onclick="go(\'lap\')">← Kembali</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="lapExcel()">⬇ Unduh Excel</button><button class="btn g" onclick="lapImage(\'cap\')">🖼 Gambar Capaian Kinerja</button><button class="btn g" onclick="lapImage(\'ang\')">🖼 Gambar Capaian Anggaran</button></div></div><div class="ttl">Capaian Kinerja dan Anggaran</div><div class="ttl2">Bagan capaian kinerja dan penyerapan anggaran Bapenda</div>' +
-    '<div class="anab" data-html2canvas-ignore="true"><button class="cta2" onclick="anaList(\'capaian\',\'\')">📝 Lihat Analisa Capaian Kinerja (' + anaCount('capaian') + ')</button><button class="cta2 c2" onclick="anaList(\'anggaran\',\'\')">📝 Lihat Analisa Penyerapan Anggaran (' + anaCount('anggaran') + ')</button></div>' + vDash() + vAnggDash() + '</div>';
+  function tab(k, t) { return '<button class="chip" style="border:1px solid var(--bd);padding:10px 22px' + (LT === k ? ';background:var(--navy);color:#fff' : '') + '" onclick="LT=\'' + k + '\';draw()">' + t + '</button>'; }
+  return '<div class="wrap lapc"><div class="bar2"><button class="btn g" onclick="go(\'lap\')">← Kembali</button><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="lapExcel()">⬇ Unduh Excel</button><button class="btn g" onclick="' + (LT === 'cap' ? 'pdfPilih()' : 'pdfBuat(\'ang\')') + '">⬇ Unduh PDF</button></div></div><div class="ttl">Capaian Kinerja dan Anggaran</div>' +
+    '<div class="anab">' + tab('cap', 'Capaian Kinerja') + tab('ang', 'Capaian Anggaran') + '</div>' + (LT === 'cap' ? vDash() : vAnggDash()) + '</div>';
+}
+
+/* ===== rincian dan analisa per jabatan ===== */
+var TWN = ['I', 'II', 'III', 'IV'], JBF = [['d', 'Faktor pendukung'], ['h', 'Faktor penghambat'], ['t', 'Tindak lanjut (triwulan atau tahun berikutnya)']];
+function anj(r) { try { return JSON.parse(r.analisis || '{}') || {}; } catch (e) { return {}; } }
+function jbRows(l) { return (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH && lvn(r) === l; }); }
+function jbModal(h) { $('box').style.maxWidth = '860px'; $('box').innerHTML = h + '<div style="margin-top:14px"><button class="btn g" onclick="closeM()">Tutup</button></div>'; $('modal').className = 'on'; }
+function jbShow(lv, mode) {
+  var h = '<div class="mu">Tahun ' + TH + '</div><h2 style="margin:0;color:var(--navy)">' + esc(lv) + '</h2><div class="mu" style="margin-bottom:10px">' + (mode ? 'Capaian per indikator beserta penjelasan dan analisis' : 'Rincian capaian indikator kinerja') + '</div>';
+  jbRows(lv).forEach(function (r) {
+    var p = capP(r), col = pcol(p), a = anj(r), z = realz(r);
+    h += '<div class="anac" style="border-left:5px solid ' + col + '"><div class="anh"><div><b>' + esc(r.indikator) + '</b><div class="mu">Target ' + dsp(r.target) + ' ' + esc(r.satuan || '') + ' · Realisasi ' + (z === null ? '–' : dsp(z)) + '</div></div><b style="color:' + col + ';font-size:1.25rem">' + pc1(p) + '</b></div><div class="jbt">';
+    [1, 2, 3, 4].forEach(function (q) {
+      var v = r['tw' + q], x = (v === '' || v == null) ? null : capP({ target: r.target, total: v, indikator: r.indikator, satuan: r.satuan, keterangan: r.keterangan });
+      h += '<div><span class="mu">TW ' + TWN[q - 1] + '</span><b style="color:' + pcol(x) + '">' + pc1(x) + '</b><span class="mu">Realisasi ' + dsp(v) + '</span></div>';
+    });
+    h += '</div>';
+    if (mode) {
+      var ada = 0;
+      [1, 2, 3, 4].forEach(function (q) {
+        var o = a[q]; if (!o) return; ada = 1;
+        h += '<div style="margin-top:8px"><b>Triwulan ' + TWN[q - 1] + '</b>' + JBF.map(function (f) { return '<div class="mu" style="margin-top:4px">' + f[1] + '</div><div class="anat">' + (esc(o[f[0]] || '') || '–') + '</div>'; }).join('') + '</div>';
+      });
+      if (anaHas({ analisa: r.analisa })) h += '<div class="mu" style="margin-top:8px">Catatan analisa</div><div class="anat">' + esc(r.analisa) + '</div>';
+      else if (!ada) h += '<div class="mu" style="margin-top:8px">Belum ada analisis.</div>';
+      if (edRow('capaian', r)) h += '<button class="btn s" style="margin-top:8px" onclick="jbEdit(\'' + r.id + '\')">✍️ Isi analisis</button>';
+    }
+    h += '</div>';
+  });
+  jbModal(h);
+}
+function jbEdit(id, q) {
+  var r = (D.capaian || []).filter(function (x) { return x.id === id; })[0]; if (!r || !edRow('capaian', r)) return;
+  q = Number(q) || raAutoTW(TH) || 4;
+  var o = anj(r)[q] || {};
+  var h = '<h2 style="margin:0;color:var(--navy)">Penjelasan dan analisis</h2><div><b>' + esc(r.indikator) + '</b></div><div class="mu">' + esc(lvn(r)) + ' · tahun ' + esc(r.tahun) + '</div><label>Triwulan</label><select onchange="jbEdit(\'' + id + '\',this.value)">' + [1, 2, 3, 4].map(function (n) { return '<option value="' + n + '"' + (n === q ? ' selected' : '') + '>Triwulan ' + TWN[n - 1] + '</option>'; }).join('') + '</select>';
+  JBF.forEach(function (f) { h += '<label>' + f[1] + '</label><textarea id="jb_' + f[0] + '" rows="4">' + esc(o[f[0]] || '') + '</textarea>'; });
+  jbModal(h + '<button class="btn" style="margin-top:12px" onclick="jbSave(\'' + id + '\',' + q + ')">Simpan analisis</button>');
+}
+function jbSave(id, q) {
+  var r = (D.capaian || []).filter(function (x) { return x.id === id; })[0]; if (!r) return;
+  var a = anj(r), o = {}; JBF.forEach(function (f) { o[f[0]] = $('jb_' + f[0]).value.trim(); });
+  if (o.d || o.h || o.t) a[q] = o; else delete a[q];
+  var row = JSON.parse(JSON.stringify(r)); row.analisis = Object.keys(a).length ? JSON.stringify(a) : '';
+  call('apiSave', ['capaian', row, PIN], function () { r.analisis = row.analisis; toast('Analisis tersimpan'); draw(); jbShow(lvn(r), 1); });
+}
+
+/* ===== unduh PDF ===== */
+var PDFL = [['Kepala Bapenda', /^Kepala Bapenda$/], ['Sekretaris', /^Sekretaris$/], ['Kabid', /^Kepala Bidang/], ['Kasubbag', /^Kasubbag/], ['Semua level', /./]];
+function pdfPilih() {
+  jbModal('<h2 style="margin:0 0 10px;color:var(--navy)">Unduh PDF capaian kinerja ' + TH + '</h2><div class="chips">' + PDFL.map(function (x, i) { return '<button class="btn" onclick="closeM();pdfBuat(\'cap\',' + i + ')">' + x[0] + '</button>'; }).join('') + '</div>');
+}
+function muat(url, ok, next) {
+  if (ok()) return next();
+  var s = document.createElement('script'); s.src = url; s.onload = next; s.onerror = function () { toast('Pustaka gagal dimuat. Periksa koneksi internet.', 1); }; document.head.appendChild(s);
+}
+function pdfBuat(kind, i) {
+  var P = PDFL[i === undefined ? 4 : i], cdn = 'https://cdnjs.cloudflare.com/ajax/libs/';
+  var R = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH && P[1].test(lvn(r)); }).sort(function (a, b) { return LEVELS.indexOf(lvn(a)) - LEVELS.indexOf(lvn(b)); });
+  if (kind === 'cap' && !R.length) { toast('Belum ada data untuk ' + P[0], 1); return; }
+  toast('Membuat PDF…');
+  muat(H2C_URL, function () { return window.html2canvas; }, function () {
+    muat(cdn + 'jspdf/2.5.1/jspdf.umd.min.js', function () { return window.jspdf; }, function () {
+      muat(cdn + 'jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', function () { return window.jspdf.jsPDF.API.autoTable; }, function () {
+        var box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-12000px;top:0;width:1100px;background:#fff';
+        DF = kind === 'cap' ? function (l) { return P[1].test(l); } : null;
+        box.innerHTML = kind === 'cap' ? vDash() : vAnggDash(); DF = null;
+        document.body.appendChild(box);
+        box.querySelectorAll('.rv').forEach(function (e) { e.classList.add('in'); });
+        var doc = new window.jspdf.jsPDF('p', 'mm', 'a4'), y = 10, parts = [].slice.call((box.querySelector('.dw') || box.firstElementChild).children), n = 0;
+        function akhir() {
+          box.remove();
+          if (kind === 'cap') {
+            doc.addPage(); doc.setFontSize(13); doc.text('Analisa Capaian Kinerja ' + TH + ' - ' + P[0], 10, 14);
+            doc.autoTable({ startY: 18, margin: { left: 10, right: 10 }, styles: { fontSize: 8, valign: 'top' }, head: [['Jabatan / indikator', 'Capaian', 'Penjelasan dan analisis']],
+              columnStyles: { 0: { cellWidth: 55 }, 1: { cellWidth: 20 } },
+              body: R.map(function (r) {
+                var a = anj(r), t = [];
+                [1, 2, 3, 4].forEach(function (q) { if (a[q]) t.push('Triwulan ' + TWN[q - 1] + '\n' + JBF.map(function (f) { return f[1] + ': ' + (a[q][f[0]] || '-'); }).join('\n')); });
+                if (String(r.analisa || '').trim()) t.push('Catatan: ' + r.analisa);
+                return [lvn(r) + '\n' + r.indikator, pc1(capP(r)).replace('–', '-'), t.join('\n\n') || 'Belum ada analisis'];
+              }) });
+          }
+          doc.save((kind === 'cap' ? 'Capaian_Kinerja_' + P[0].replace(/ /g, '_') + '_' + TH : 'Penyerapan_Anggaran_' + ay()) + '.pdf');
+          toast('PDF diunduh');
+        }
+        (function satu() {
+          var el = parts[n++]; if (!el) return akhir();
+          html2canvas(el, { scale: 1.6, backgroundColor: '#ffffff', logging: false, windowWidth: 1100, ignoreElements: function (e) { return e.tagName === 'BUTTON' || e.tagName === 'SELECT' || e.classList.contains('yp'); } }).then(function (cv) {
+            if (cv.width && cv.height) {
+              var w = 190, h = cv.height * w / cv.width;
+              if (h > 277) { w = w * 277 / h; h = 277; }
+              if (y + h > 287) { doc.addPage(); y = 10; }
+              doc.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', 10, y, w, h); y += h + 4;
+            }
+            satu();
+          }).catch(function (e) { box.remove(); toast('Gagal membuat PDF: ' + e.message, 1); });
+        })();
+      });
+    });
+  });
+}
+
+/* ===== unduh gambar sesuai tampilan ===== */
+function potret(id, nama) {
+  var el = $(id); if (!el) { toast('Diagram tidak ditemukan', 1); return; }
+  toast('Membuat gambar…');
+  muat(H2C_URL, function () { return window.html2canvas; }, function () {
+    var W = el.scrollWidth, H = el.scrollHeight;
+    html2canvas(el, { scale: Math.min(2, 14000 / Math.max(W, H), Math.sqrt(60e6 / (W * H))), backgroundColor: '#ffffff', logging: false, windowWidth: Math.max(document.documentElement.clientWidth, W + 80),
+      onclone: function (d) {
+        var c = d.getElementById(id); c.style.zoom = 1; c.style.width = 'max-content'; c.style.minWidth = W + 'px';
+        for (var p = c.parentNode; p && p.style; p = p.parentNode) { p.style.overflow = 'visible'; p.style.maxHeight = 'none'; }
+        c.querySelectorAll('details:not([open]) > :not(summary)').forEach(function (x) { x.style.display = 'none'; });
+      }
+    }).then(function (cv) { cv.toBlob(function (b) { if (!b) { toast('Gagal membuat gambar', 1); return; } dlBlob(b, nama + '.png'); toast('Gambar diunduh'); }, 'image/png'); })
+      .catch(function (e) { toast('Gagal membuat gambar: ' + e.message, 1); });
+  });
 }
 
 /* ===== v8: filter capaian, tabel muat satu layar, kolektif sasaran/program, LHE AKIP, tahun bawaan ===== */
@@ -3435,7 +3556,7 @@ function czDasar() {
 }
 function vCascBody() {
   var y = czYear();
-  var h = '<div class="card"><div class="bar2"><div><h2 style="margin:0">Cascading Kinerja Bapenda · Renstra 2025–2030</h2><div class="mu">Penjenjangan kinerja dari tujuan, sasaran, program, kegiatan, hingga sub kegiatan beserta indikator, target, dan pagu (' + esc(CASC.pd.k) + ' · ' + esc(CASC.pd.n) + ')</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="cascImage()">🖼 Unduh Gambar</button><button class="btn" onclick="cascDownload()">⬇ Unduh Excel</button></div></div>' +
+  var h = '<div class="card"><div class="bar2"><div><h2 style="margin:0">Cascading Kinerja Bapenda · Renstra 2025–2030</h2><div class="mu">Penjenjangan kinerja dari tujuan, sasaran, program, kegiatan, hingga sub kegiatan beserta indikator, target, dan pagu (' + esc(CASC.pd.k) + ' · ' + esc(CASC.pd.n) + ')</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + (CZ === 0 ? '<button class="btn g" onclick="cascImage()">🖼 Unduh Gambar</button>' : '') + '<button class="btn" onclick="cascDownload()">⬇ Unduh Excel</button></div></div>' +
     '<div class="chips" style="margin:8px 0">' + (CE() ? [0, 5, 1, 2, 3, 4] : [0, 5, 1, 2, 4]).map(function (i) { var t = CZT[i]; return '<button class="chip' + (CZ === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZ=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
   if (CZ === 0 || CZ === 1 || CZ === 5) h += '<div class="chips" style="margin:0 0 8px"><span class="mu" style="align-self:center">Tahun:</span>' + [2025, 2026, 2027, 2028, 2029, 2030].map(function (q) { return '<button class="chip' + (q === y ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZY=' + q + ';draw()">' + q + '</button>'; }).join('') + '</div>';
   if (CZ === 0) h += czDiagram(y) + (y === 2025 ? '<p class="mu">Target dan pagu tingkat kegiatan dan sub kegiatan baru tersedia mulai 2026 pada Tabel Renstra.</p>' : '');
@@ -3477,22 +3598,7 @@ function cascDownload() {
     } catch (e) { toast('Gagal menyusun file: ' + (e.message || e), 1); }
   });
 }
-function cascImage() {
-  CZ = 0; var go1 = function () {
-    var el = document.getElementById('czt'); if (!el) { toast('Diagram tidak ditemukan', 1); return; }
-    var ds = el.querySelectorAll('details'), was = []; ds.forEach(function (x) { was.push(x.open); x.open = true; });
-    toast('Membuat gambar…');
-    setTimeout(function () {
-      html2canvas(el, { scale: 1.6, backgroundColor: '#ffffff', useCORS: true, logging: false, windowWidth: Math.max(1000, el.scrollWidth) }).then(function (cv) {
-        ds.forEach(function (x, i) { x.open = was[i]; });
-        cv.toBlob(function (b) { if (!b) { toast('Gagal membuat gambar', 1); return; } dlBlob(b, 'Cascading_Kinerja_Bapenda_' + czYear() + '.png'); toast('Gambar diunduh'); }, 'image/png');
-      }).catch(function (e) { ds.forEach(function (x, i) { x.open = was[i]; }); toast('Gagal membuat gambar: ' + (e && e.message || e), 1); });
-    }, 400);
-  };
-  var run = function () { draw(); setTimeout(go1, 200); };
-  if (window.html2canvas) { run(); return; }
-  var s = document.createElement('script'); s.src = H2C_URL; s.onload = run; s.onerror = function () { toast('Pustaka gambar gagal dimuat. Periksa koneksi internet.', 1); }; document.head.appendChild(s);
-}
+function cascImage() { potret('czt', 'Cascading_Kinerja_Bapenda_' + czYear()); }
 /* ---------- impor Tabel Renstra (admin) ---------- */
 var CIMP = null;
 function cascImportBox() {
@@ -3664,7 +3770,7 @@ function czPohon(y) {
       }), true);
     }), true);
   }).join('');
-  return '<div class="pctl"><button class="btn s" onclick="czUnduh()">⬇ Unduh Gambar</button><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">100%</b><button class="btn g s" onclick="pZoom(.1)">+</button></div><div class="pscroll" id="pscroll"><div class="otree" id="otree"><ul>' + tree + '</ul></div></div>';
+  return '<div class="pctl"><button class="btn s" onclick="potret(\'otree\',\'Struktur_Cascading_Bapenda\')">⬇ Unduh Gambar</button><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">100%</b><button class="btn g s" onclick="pZoom(.1)">+</button></div><div class="pscroll" id="pscroll"><div class="otree" id="otree"><ul>' + tree + '</ul></div></div>';
 }
 
 /* ===== revisi 2 ===== */
