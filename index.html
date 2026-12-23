@@ -369,6 +369,10 @@ footer:before{opacity:.11}
 .pn{overflow-wrap:anywhere}
 .pejrow{display:flex;gap:8px;align-items:center;margin:4px 0 12px;flex-wrap:wrap}.pejrow select{flex:1;min-width:260px}
 .jbt{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}.jbt>div{display:flex;flex-direction:column;border:1px solid var(--bd);border-radius:10px;padding:8px}
+.box.jbx{background:#e4edfc}
+.jbh{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#0a2a6b,#1b5fd0);color:#fff;border-radius:12px;padding:14px 18px;margin-bottom:12px}
+.jbh h2{margin:2px 0;color:#fff;font-size:1.35rem}.jbh span{font-size:.8rem;color:#d6e4ff}.jbr{text-align:right}.jbr b{display:block;font-size:1.7rem;color:#ffd36a;line-height:1.1}
+.jbx .anac{background:#fff;box-shadow:0 3px 10px rgba(10,42,107,.1)}.jbx .jbt>div{background:#f1f6ff;border-color:#cddbf5}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 </head>
@@ -568,7 +572,7 @@ function saveForm(k, id) {
   call('apiSave', [k, row, PIN], function () { closeM(); toast('Tersimpan'); reload(k); });
 }
 function del(k, id) { call('apiDelete', [k, id, PIN], function () { DEL = null; toast('Dihapus'); reload(k); }); }
-function closeM() { $('modal').className = ''; $('box').style.maxWidth = ''; }
+function closeM() { $('box').classList.remove('jbx'); $('modal').className = ''; $('box').style.maxWidth = ''; }
 function adminBtn() {
   if (ADMIN) { ADMIN = false; PIN = ''; draw(); return; }
   $('box').innerHTML = '<h2 style="margin:0 0 6px;color:var(--navy)">Login Admin</h2><label>PIN admin</label><input id="pin" type="password" onkeydown="if(event.key===\'Enter\')doLogin()"><div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="doLogin()">Masuk</button><button class="btn g" onclick="closeM()">Batal</button></div>';
@@ -1274,7 +1278,7 @@ function vPohon() {
   }).join(''), P.c.length, true);
   var cl = { u: '#f5b700', m: '#14b8a6', d: '#f87171', o: '#a3b84a', x: '#0d55a0' };
   return '<div class="card"><div class="bar2"><div><h2>Pohon Kinerja Bapenda</h2><div class="mu">Klik tombol di bawah setiap kotak (+ / −) untuk membuka atau menutup jenjang di bawahnya.</div></div></div>' +
-    '<div class="pctl"><button class="btn s" onclick="potret(\'otree\',\'Pohon_Kinerja_Bapenda\')">⬇ Gambar (PNG)</button><button class="btn s" onclick="pohonExcel()">⬇ Excel</button><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><label class="pchk"><input type="checkbox" checked onchange="pInd(this.checked)"> Tampilkan indikator</label><span class="pz"><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">85%</b><button class="btn g s" onclick="pZoom(.1)">+</button><button class="btn g s" onclick="pFit()">Pas layar</button></span></div>' +
+    '<div class="pctl"><button class="btn s" onclick="pohonPng()">⬇ Unduh Gambar</button><button class="btn s" onclick="pohonExcel()">⬇ Unduh Excel</button><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><label class="pchk"><input type="checkbox" checked onchange="pInd(this.checked)"> Tampilkan indikator</label><span class="pz"><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">85%</b><button class="btn g s" onclick="pZoom(.1)">+</button><button class="btn g s" onclick="pFit()">Pas layar</button></span></div>' +
     '<div class="pscroll" id="pscroll"><div class="otree" id="otree"><ul>' + tree + '</ul></div></div>' +
     '<div class="plg">' + ['u', 'm', 'd', 'o', 'x'].map(function (k) { return '<span><i style="background:' + cl[k] + '"></i>' + TG[k] + ' <b>' + cnt[k] + '</b></span>'; }).join('') + '</div></div>';
 }
@@ -1535,14 +1539,7 @@ function pohonSvg() {
 function pohonPng() {
   toast('Menyusun gambar…');
   try {
-    var s = pohonSvg(), img = new Image(), sc = 2;
-    img.onload = function () {
-      var cv = document.createElement('canvas'); cv.width = s.w * sc; cv.height = s.h * sc;
-      var c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.scale(sc, sc); c.drawImage(img, 0, 0);
-      cv.toBlob(function (b) { if (!b) { toast('Gambar terlalu besar untuk browser ini. Gunakan unduhan Excel.', 1); return; } dlBlob(b, 'Pohon_Kinerja_Bapenda_Brebes.png'); toast('Gambar diunduh'); }, 'image/png');
-    };
-    img.onerror = function () { toast('Gagal membuat gambar', 1); };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s.svg);
+    var s = pohonSvg(); svgPng(s.svg, s.w, s.h, 'Pohon_Kinerja_Bapenda_Brebes');
   } catch (e) { toast('Gagal membuat gambar: ' + (e.message || e), 1); }
 }
 function pohonExcel() {
@@ -1628,9 +1625,10 @@ function vLapCap() {
 var TWN = ['I', 'II', 'III', 'IV'], JBF = [['d', 'Faktor pendukung'], ['h', 'Faktor penghambat'], ['t', 'Tindak lanjut (triwulan atau tahun berikutnya)']];
 function anj(r) { try { return JSON.parse(r.analisis || '{}') || {}; } catch (e) { return {}; } }
 function jbRows(l) { return (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH && lvn(r) === l; }); }
-function jbModal(h) { $('box').style.maxWidth = '860px'; $('box').innerHTML = h + '<div style="margin-top:14px"><button class="btn g" onclick="closeM()">Tutup</button></div>'; $('modal').className = 'on'; }
+function jbModal(h) { $('box').classList.remove('jbx'); $('box').style.maxWidth = '860px'; $('box').innerHTML = h + '<div style="margin-top:14px"><button class="btn g" onclick="closeM()">Tutup</button></div>'; $('modal').className = 'on'; }
 function jbShow(lv, mode) {
-  var h = '<div class="mu">Tahun ' + TH + '</div><h2 style="margin:0;color:var(--navy)">' + esc(lv) + '</h2><div class="mu" style="margin-bottom:10px">' + (mode ? 'Capaian per indikator beserta penjelasan dan analisis' : 'Rincian capaian indikator kinerja') + '</div>';
+  var rt = avgOf(jbRows(lv).map(capP));
+  var h = '<div class="jbh"><div><span>Tahun ' + TH + '</span><h2>' + esc(lv) + '</h2><span>' + (mode ? 'Capaian per indikator beserta penjelasan dan analisis' : 'Rincian capaian indikator kinerja') + '</span></div><div class="jbr"><b>' + pc1(rt) + '</b><span>rata-rata capaian</span></div></div>';
   jbRows(lv).forEach(function (r) {
     var p = capP(r), col = pcol(p), a = anj(r), z = realz(r);
     h += '<div class="anac" style="border-left:5px solid ' + col + '"><div class="anh"><div><b>' + esc(r.indikator) + '</b><div class="mu">Target ' + dsp(r.target) + ' ' + esc(r.satuan || '') + ' · Realisasi ' + (z === null ? '–' : dsp(z)) + '</div></div><b style="color:' + col + ';font-size:1.25rem">' + pc1(p) + '</b></div><div class="jbt">';
@@ -1652,6 +1650,7 @@ function jbShow(lv, mode) {
     h += '</div>';
   });
   jbModal(h);
+  $('box').classList.add('jbx');
 }
 function jbEdit(id, q) {
   var r = (D.capaian || []).filter(function (x) { return x.id === id; })[0]; if (!r || !edRow('capaian', r)) return;
@@ -1669,7 +1668,7 @@ function jbSave(id, q) {
   call('apiSave', ['capaian', row, PIN], function () { r.analisis = row.analisis; toast('Analisis tersimpan'); draw(); jbShow(lvn(r), 1); });
 }
 
-/* ===== unduh PDF ===== */
+/* ===== unduh PDF (digambar langsung dari data: teks dan garis vektor, tidak buram) ===== */
 var PDFL = [['Kepala Bapenda', /^Kepala Bapenda$/], ['Sekretaris', /^Sekretaris$/], ['Kabid', /^Kepala Bidang/], ['Kasubbag', /^Kasubbag/], ['Semua level', /./]];
 function pdfPilih() {
   jbModal('<h2 style="margin:0 0 10px;color:var(--navy)">Unduh PDF capaian kinerja ' + TH + '</h2><div class="chips">' + PDFL.map(function (x, i) { return '<button class="btn" onclick="closeM();pdfBuat(\'cap\',' + i + ')">' + x[0] + '</button>'; }).join('') + '</div>');
@@ -1678,68 +1677,200 @@ function muat(url, ok, next) {
   if (ok()) return next();
   var s = document.createElement('script'); s.src = url; s.onload = next; s.onerror = function () { toast('Pustaka gagal dimuat. Periksa koneksi internet.', 1); }; document.head.appendChild(s);
 }
-function pdfBuat(kind, i) {
-  var P = PDFL[i === undefined ? 4 : i], cdn = 'https://cdnjs.cloudflare.com/ajax/libs/';
-  var R = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH && P[1].test(lvn(r)); }).sort(function (a, b) { return LEVELS.indexOf(lvn(a)) - LEVELS.indexOf(lvn(b)); });
-  if (kind === 'cap' && !R.length) { toast('Belum ada data untuk ' + P[0], 1); return; }
-  toast('Membuat PDF…');
-  muat(H2C_URL, function () { return window.html2canvas; }, function () {
-    muat(cdn + 'jspdf/2.5.1/jspdf.umd.min.js', function () { return window.jspdf; }, function () {
-      muat(cdn + 'jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', function () { return window.jspdf.jsPDF.API.autoTable; }, function () {
-        var box = document.createElement('div'); box.style.cssText = 'position:absolute;left:-12000px;top:0;width:1100px;background:#fff';
-        DF = kind === 'cap' ? function (l) { return P[1].test(l); } : null;
-        box.innerHTML = kind === 'cap' ? vDash() : vAnggDash(); DF = null;
-        document.body.appendChild(box);
-        box.querySelectorAll('.rv').forEach(function (e) { e.classList.add('in'); });
-        var doc = new window.jspdf.jsPDF('p', 'mm', 'a4'), y = 10, parts = [].slice.call((box.querySelector('.dw') || box.firstElementChild).children), n = 0;
-        function akhir() {
-          box.remove();
-          if (kind === 'cap') {
-            doc.addPage(); doc.setFontSize(13); doc.text('Analisa Capaian Kinerja ' + TH + ' - ' + P[0], 10, 14);
-            doc.autoTable({ startY: 18, margin: { left: 10, right: 10 }, styles: { fontSize: 8, valign: 'top' }, head: [['Jabatan / indikator', 'Capaian', 'Penjelasan dan analisis']],
-              columnStyles: { 0: { cellWidth: 55 }, 1: { cellWidth: 20 } },
-              body: R.map(function (r) {
-                var a = anj(r), t = [];
-                [1, 2, 3, 4].forEach(function (q) { if (a[q]) t.push('Triwulan ' + TWN[q - 1] + '\n' + JBF.map(function (f) { return f[1] + ': ' + (a[q][f[0]] || '-'); }).join('\n')); });
-                if (String(r.analisa || '').trim()) t.push('Catatan: ' + r.analisa);
-                return [lvn(r) + '\n' + r.indikator, pc1(capP(r)).replace('–', '-'), t.join('\n\n') || 'Belum ada analisis'];
-              }) });
-          }
-          doc.save((kind === 'cap' ? 'Capaian_Kinerja_' + P[0].replace(/ /g, '_') + '_' + TH : 'Penyerapan_Anggaran_' + ay()) + '.pdf');
-          toast('PDF diunduh');
-        }
-        (function satu() {
-          var el = parts[n++]; if (!el) return akhir();
-          html2canvas(el, { scale: 1.6, backgroundColor: '#ffffff', logging: false, windowWidth: 1100, ignoreElements: function (e) { return e.tagName === 'BUTTON' || e.tagName === 'SELECT' || e.classList.contains('yp'); } }).then(function (cv) {
-            if (cv.width && cv.height) {
-              var w = 190, h = cv.height * w / cv.width;
-              if (h > 277) { w = w * 277 / h; h = 277; }
-              if (y + h > 287) { doc.addPage(); y = 10; }
-              doc.addImage(cv.toDataURL('image/jpeg', .92), 'JPEG', 10, y, w, h); y += h + 4;
-            }
-            satu();
-          }).catch(function (e) { box.remove(); toast('Gagal membuat PDF: ' + e.message, 1); });
-        })();
-      });
+function pdfLib(next) {
+  var cdn = 'https://cdnjs.cloudflare.com/ajax/libs/';
+  muat(cdn + 'jspdf/2.5.1/jspdf.umd.min.js', function () { return window.jspdf; }, function () {
+    muat(cdn + 'jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', function () { return window.jspdf.jsPDF.API.autoTable; }, function () {
+      try { next(window.jspdf.jsPDF); } catch (e) { toast('Gagal membuat PDF: ' + (e && e.message || e), 1); }
     });
   });
 }
-
-/* ===== unduh gambar sesuai tampilan ===== */
-function potret(id, nama) {
-  var el = $(id); if (!el) { toast('Diagram tidak ditemukan', 1); return; }
-  toast('Membuat gambar…');
-  muat(H2C_URL, function () { return window.html2canvas; }, function () {
-    var W = el.scrollWidth, H = el.scrollHeight;
-    html2canvas(el, { scale: Math.min(2, 14000 / Math.max(W, H), Math.sqrt(60e6 / (W * H))), backgroundColor: '#ffffff', logging: false, windowWidth: Math.max(document.documentElement.clientWidth, W + 80),
-      onclone: function (d) {
-        var c = d.getElementById(id); c.style.zoom = 1; c.style.width = 'max-content'; c.style.minWidth = W + 'px';
-        for (var p = c.parentNode; p && p.style; p = p.parentNode) { p.style.overflow = 'visible'; p.style.maxHeight = 'none'; }
-        c.querySelectorAll('details:not([open]) > :not(summary)').forEach(function (x) { x.style.display = 'none'; });
-      }
-    }).then(function (cv) { cv.toBlob(function (b) { if (!b) { toast('Gagal membuat gambar', 1); return; } dlBlob(b, nama + '.png'); toast('Gambar diunduh'); }, 'image/png'); })
-      .catch(function (e) { toast('Gagal membuat gambar: ' + e.message, 1); });
+/* font bawaan PDF hanya mengenal huruf Latin */
+function pdfTx(s) {
+  return String(s == null ? '' : s).replace(/[\u2013\u2014\u2212]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u21c4/g, '<->').replace(/\u2265/g, '>=').replace(/\u2264/g, '<=').replace(/\u2026/g, '...').replace(/\u00a0/g, ' ').replace(/\r/g, '').replace(/\t/g, ' ').replace(/[^\n\x20-\x7e\xa1-\xff\u2022]/g, '');
+}
+function pdfFont(doc, size, bold, color) { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(color || '#1c2433'); }
+function pdfWrap(doc, text, w, size, bold) { pdfFont(doc, size, bold); return doc.splitTextToSize(pdfTx(text), w); }
+/* pita judul biru sesuai tema web */
+function pdfBand(doc, y, kecil, judul, kanan, kananKet) {
+  doc.setFillColor('#0a2a6b'); doc.roundedRect(10, y, 190, 20, 2.5, 2.5, 'F');
+  pdfFont(doc, 9, false, '#cfdcf5'); doc.text(pdfTx(kecil), 15, y + 7);
+  pdfFont(doc, 14, true, '#ffffff'); doc.text(pdfTx(judul), 15, y + 15);
+  if (kanan) { pdfFont(doc, 16, true, '#ffd36a'); doc.text(pdfTx(kanan), 195, y + 12, { align: 'right' }); pdfFont(doc, 7.5, false, '#cfdcf5'); doc.text(pdfTx(kananKet), 195, y + 17, { align: 'right' }); }
+  return y + 24;
+}
+/* kartu dengan garis warna di kiri; L = baris [teks, ukuran, tebal, warna]; kartu panjang dipotong antarhalaman */
+function pdfKartu(doc, y, x, warna, L, latar) {
+  var w = 200 - x, baris = [];
+  L.forEach(function (l) { pdfWrap(doc, l[0], w - 9, l[1], l[2]).forEach(function (t) { baris.push([t, l[1], l[2], l[3], l[1] * 0.47]); }); });
+  function tinggi(a) { return a.reduce(function (s, b) { return s + b[4]; }, 5); }
+  if (y + tinggi(baris) > 287 && tinggi(baris) <= 277) { doc.addPage(); y = 10; }
+  while (baris.length) {
+    var n = 0, h = 5;
+    while (n < baris.length && y + h + baris[n][4] <= 287) { h += baris[n][4]; n++; }
+    if (!n) { doc.addPage(); y = 10; continue; }
+    doc.setFillColor(latar || '#f5f8fe'); doc.rect(x, y, w, h, 'F'); doc.setFillColor(warna); doc.rect(x, y, 1.4, h, 'F');
+    var yy = y + 2.2;
+    baris.splice(0, n).forEach(function (b) { pdfFont(doc, b[1], b[2], b[3]); yy += b[4]; doc.text(b[0], x + 4.5, yy - 1); });
+    y += h + 2.5;
+  }
+  return y;
+}
+function pdfNomor(doc) {
+  var n = doc.getNumberOfPages();
+  for (var i = 1; i <= n; i++) { doc.setPage(i); pdfFont(doc, 7.5, false, '#667386'); doc.text('B-SMART Bapenda Kabupaten Brebes', 10, 293); doc.text('Halaman ' + i + ' dari ' + n, 200, 293, { align: 'right' }); }
+}
+/* isi sama dengan "Lihat analisa", ditambah rata-rata capaian tiap jabatan */
+function pdfCapaian(J, R, label) {
+  var doc = new J('p', 'mm', 'a4'), y = 10;
+  var G = LEVELS.map(function (l) { return [l, R.filter(function (r) { return lvn(r) === l; })]; }).filter(function (g) { return g[1].length; });
+  function rata(L) { return pc1(avgOf(L.map(capP))); }
+  pdfFont(doc, 14, true, '#0a2a6b'); doc.text(pdfTx('Analisa Capaian Kinerja Bapenda Tahun ' + TH), 105, y + 5, { align: 'center' });
+  pdfFont(doc, 9, false, '#667386'); doc.text(pdfTx(label), 105, y + 11, { align: 'center' }); y += 16;
+  if (G.length > 1) {
+    doc.autoTable({ startY: y, margin: { left: 10, right: 10 }, styles: { fontSize: 9 }, headStyles: { fillColor: [10, 42, 107] },
+      head: [['Jabatan', 'Jumlah indikator', 'Sudah ada data', 'Rata-rata capaian']],
+      body: G.map(function (g) { return [g[0], g[1].length, g[1].filter(function (r) { return capP(r) !== null; }).length, pdfTx(rata(g[1]))]; }) });
+    y = doc.lastAutoTable.finalY + 6;
+  }
+  G.forEach(function (g) {
+    if (y > 225) { doc.addPage(); y = 10; }
+    y = pdfBand(doc, y, 'Tahun ' + TH, g[0], rata(g[1]), 'rata-rata capaian');
+    g[1].forEach(function (r) {
+      var p = capP(r), col = pcol(p), z = realz(r), a = anj(r);
+      var nama = pdfWrap(doc, r.indikator, 150, 10, true);
+      var info = pdfWrap(doc, 'Target ' + dsp0(r.target) + ' ' + (r.satuan || '') + '  |  Realisasi ' + (z === null ? '-' : dsp0(z)), 150, 8.5);
+      var h = nama.length * 4.6 + info.length * 4 + 20;
+      if (y + h > 282) { doc.addPage(); y = 10; }
+      doc.setFillColor(col); doc.rect(10, y, 1.4, h, 'F');
+      pdfFont(doc, 10, true); doc.text(nama, 15, y + 4.5);
+      pdfFont(doc, 8.5, false, '#667386'); doc.text(info, 15, y + 4.5 + nama.length * 4.6);
+      pdfFont(doc, 14, true, col); doc.text(pdfTx(pc1(p)), 198, y + 6, { align: 'right' });
+      var yb = y + h - 16;
+      [1, 2, 3, 4].forEach(function (q) {
+        var v = r['tw' + q], x = (v === '' || v == null) ? null : capP({ target: r.target, total: v, indikator: r.indikator, satuan: r.satuan, keterangan: r.keterangan }), bx = 15 + (q - 1) * 46.5;
+        doc.setDrawColor('#d5deee'); doc.roundedRect(bx, yb, 44, 14.5, 1.5, 1.5, 'S');
+        pdfFont(doc, 7.5, false, '#667386'); doc.text('TW ' + TWN[q - 1], bx + 3, yb + 4); doc.text(pdfTx('Realisasi ' + dsp0(v)), bx + 3, yb + 12.5);
+        pdfFont(doc, 10, true, pcol(x)); doc.text(pdfTx(pc1(x)), bx + 3, yb + 8.8);
+      });
+      y += h + 2;
+      var ada = 0;
+      [1, 2, 3, 4].forEach(function (q) {
+        var o = a[q]; if (!o) return; ada = 1;
+        var L = [['Triwulan ' + TWN[q - 1], 9, true, '#0a2a6b']];
+        JBF.forEach(function (f) { L.push([f[1], 8, true, '#667386'], [o[f[0]] || '-', 9, false]); });
+        y = pdfKartu(doc, y, 15, '#1b84ff', L);
+      });
+      if (String(r.analisa || '').trim()) y = pdfKartu(doc, y, 15, '#1b84ff', [['Catatan analisa', 8, true, '#667386'], [r.analisa, 9, false]]);
+      else if (!ada) y = pdfKartu(doc, y, 15, '#cbd5e1', [['Belum ada analisis.', 9, false, '#667386']]);
+      y += 3;
+    });
   });
+  return doc;
+}
+function dsp0(v) { return (v === '' || v == null) ? '-' : (isNaN(Number(v)) ? String(v) : fmt(v)); }
+function pdfDonat(doc, cx, cy, ro, ri, pct) {
+  function busur(a, b, warna) {
+    if (b <= a) return;
+    var n = Math.max(2, Math.ceil((b - a) / 3)), P = [], i, t;
+    for (i = 0; i <= n; i++) { t = (a + (b - a) * i / n - 90) * Math.PI / 180; P.push([cx + ro * Math.cos(t), cy + ro * Math.sin(t)]); }
+    for (i = n; i >= 0; i--) { t = (a + (b - a) * i / n - 90) * Math.PI / 180; P.push([cx + ri * Math.cos(t), cy + ri * Math.sin(t)]); }
+    doc.setFillColor(warna);
+    doc.lines(P.slice(1).map(function (p, k) { return [p[0] - P[k][0], p[1] - P[k][1]]; }), P[0][0], P[0][1], [1, 1], 'F', true);
+  }
+  var s = Math.max(0, Math.min(100, pct || 0)) * 3.6;
+  busur(0, s, '#16a34a'); busur(s, 360, '#fca5a5');
+}
+function pdfAnggaran(J, y0) {
+  var doc = new J('p', 'mm', 'a4'), R = aRows(y0), T = aSum(R), y = 10;
+  y = pdfBand(doc, y, 'DPA tahun ' + y0, 'Penyerapan Anggaran Bapenda');
+  pdfDonat(doc, 40, y + 28, 27, 17, T.x);
+  pdfFont(doc, 15, true, '#0f2150'); doc.text(pdfTx(pc1(T.x)), 40, y + 28, { align: 'center' });
+  pdfFont(doc, 8, false, '#667386'); doc.text('terserap', 40, y + 33, { align: 'center' });
+  [['#1b84ff', 'Total pagu', rp(T.p)], ['#16a34a', 'Terserap', rp(T.t)], ['#ef4444', 'Belum terserap', rp(T.s)], ['#94a3b8', 'Sub kegiatan', String(R.length)]].forEach(function (k, i) {
+    var yy = y + 6 + i * 13;
+    doc.setFillColor(k[0]); doc.circle(80, yy + 1, 1.8, 'F');
+    pdfFont(doc, 9, false, '#667386'); doc.text(k[1], 85, yy + 2);
+    pdfFont(doc, 12, true, '#0f2150'); doc.text(pdfTx(k[2]), 198, yy + 2, { align: 'right' });
+  });
+  y += 62;
+  function tabel(judul, awal, L) {
+    if (y > 250) { doc.addPage(); y = 10; }
+    pdfFont(doc, 11, true, '#0a2a6b'); doc.text(pdfTx(judul), 10, y + 4);
+    doc.autoTable({ startY: y + 7, margin: { left: 10, right: 10, bottom: 12 }, styles: { fontSize: 8, valign: 'middle' }, headStyles: { fillColor: [10, 42, 107] }, rowPageBreak: 'avoid',
+      columnStyles: { 0: { cellWidth: 62 }, 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right', cellWidth: 19, fontStyle: 'bold' } },
+      head: [[awal, 'Pagu', 'Terserap', 'Belum terserap', 'Serapan']],
+      body: L.map(function (z) { var s = aSum(z[1]); return [pdfTx(z[0]), rp(s.p), rp(s.t), rp(s.s), pdfTx(pc1(s.x))]; }),
+      didParseCell: function (d) { if (d.section === 'body' && d.column.index === 4) d.cell.styles.textColor = acol(aSum(L[d.row.index][1]).x); } });
+    y = doc.lastAutoTable.finalY + 6;
+  }
+  function isi(a) { return a.filter(function (z) { return z[1].length; }); }
+  tabel('Penyerapan per sasaran', 'Sasaran', isi(SAS.map(function (s, i) { return [s, R.filter(function (r) { return sasOf(r) === i; })]; })));
+  tabel('Penyerapan per program', 'Program', isi(Object.keys(PRGN).map(function (c) { return [PRGN[c], R.filter(function (r) { return prgOf(r) === c; })]; })));
+  tabel('Penyerapan per unit', 'Unit', isi(AU.map(function (u) { return [u, R.filter(function (r) { return r.unit === u; })]; })));
+  var low = R.filter(function (r) { return Number(r.pagu) > 0; }).sort(function (a, b) { return aReal(a) / Number(a.pagu) - aReal(b) / Number(b.pagu) || Number(b.pagu) - Number(a.pagu); }).slice(0, 6);
+  tabel('Sub kegiatan dengan serapan terendah', 'Sub kegiatan', low.map(function (r) { return [r.subkegiatan + ' (' + r.unit + ')', [r]]; }));
+  return doc;
+}
+function pdfBuat(kind, i) {
+  var P = PDFL[i === undefined ? 4 : i];
+  var R = (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH && P[1].test(lvn(r)); });
+  if (kind === 'cap' && !R.length) { toast('Belum ada data untuk ' + P[0], 1); return; }
+  if (kind !== 'cap' && !aRows(ay()).length) { toast('Belum ada data anggaran', 1); return; }
+  toast('Membuat PDF…');
+  pdfLib(function (J) {
+    var doc = kind === 'cap' ? pdfCapaian(J, R, P[0]) : pdfAnggaran(J, ay());
+    pdfNomor(doc);
+    doc.save((kind === 'cap' ? 'Capaian_Kinerja_' + P[0].replace(/ /g, '_') + '_' + TH : 'Penyerapan_Anggaran_' + ay()) + '.pdf');
+    toast('PDF diunduh');
+  });
+}
+/* Diagram Cascading → PDF (semua jenjang, apa pun yang sedang dibuka di layar) */
+function pdfCascading(J, y0) {
+  var T = czTree(y0), d = T.d, doc = new J('p', 'mm', 'a4'), y = 10;
+  y = pdfBand(doc, y, d.pd.k + ' ' + d.pd.n, 'Diagram Cascading Kinerja Tahun ' + y0);
+  function ind(o) { return ['• ' + o.n + (o.u ? ' (' + o.u + ')' : '') + ' | Baseline 2024: ' + (cV(o.b) || '-') + ' | Target ' + y0 + ': ' + (cY(o, y0) || cY(o, 2026) || '-'), 8.5, false]; }
+  function node(x, warna, label, judul, ket, I) {
+    var L = [[label, 7.5, true, warna], [judul, 9.5, true, '#0a2a6b']];
+    ket.forEach(function (k) { if (k) L.push([k, 8, false, '#5b6b8c']); });
+    y = pdfKartu(doc, y, x, warna, L.concat(I.map(ind)));
+  }
+  d.tujuan.forEach(function (t) {
+    node(10, '#0b2a6f', 'TUJUAN', t.t, [t.rpjmd ? 'Sasaran RPJMD yang relevan: ' + t.rpjmd : ''], t.ind);
+    T.sas.forEach(function (S, si) {
+      node(16, '#1b84ff', 'SASARAN ' + (si + 1), S.s.t, [], S.s.ind);
+      S.progs.forEach(function (P) {
+        node(22, '#14a3b5', 'PROGRAM', P.p.k + ' ' + cTitle(P.p.n), ['Pagu: ' + czPagu(P.a, y0), 'Sasaran program: ' + P.p.sas], P.p.ind);
+        P.keg.forEach(function (K) {
+          node(28, '#f59e0b', 'KEGIATAN', K.g.k + ' ' + K.g.n, ['Pagu: ' + czPagu(K.a, y0), 'Sasaran kegiatan: ' + K.g.sas], []);
+          K.subs.forEach(function (U) {
+            var u = (SUBK.filter(function (r) { return r[0] === U.k; })[0] || [])[6];
+            node(34, '#16a34a', 'SUB KEGIATAN', U.k + ' ' + U.n, ['Pagu: ' + czPagu(cP(U, y0), y0), 'Sasaran sub kegiatan: ' + U.sas + (u ? ' | PJ: ' + czUnit(u) : '')], U.ind);
+          });
+        });
+      });
+    });
+  });
+  return doc;
+}
+function cascPdf() {
+  toast('Membuat PDF…');
+  pdfLib(function (J) { var y = czYear(), doc = pdfCascading(J, y); pdfNomor(doc); doc.save('Diagram_Cascading_Bapenda_' + y + '.pdf'); toast('PDF diunduh'); });
+}
+function czBuka(o) { document.querySelectorAll('#czt details').forEach(function (x) { x.open = o; }); }
+
+/* ===== unduh gambar bagan: SVG → PNG, ukuran dibatasi sesuai kemampuan browser ===== */
+function svgPng(svg, w, h, nama) {
+  var img = new Image();
+  img.onload = function () {
+    var luas = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 16e6 : 60e6;
+    var k = Math.min(2, 14000 / Math.max(w, h), Math.sqrt(luas / (w * h))), cv = document.createElement('canvas');
+    cv.width = Math.floor(w * k); cv.height = Math.floor(h * k);
+    var g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+    cv.toBlob(function (b) { if (!b) { toast('Gambar terlalu besar untuk browser ini. Gunakan unduhan Excel.', 1); return; } dlBlob(b, nama + '.png'); toast('Gambar diunduh'); }, 'image/png');
+  };
+  img.onerror = function () { toast('Gagal membuat gambar', 1); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, ''));
 }
 
 /* ===== v8: filter capaian, tabel muat satu layar, kolektif sasaran/program, LHE AKIP, tahun bawaan ===== */
@@ -3556,10 +3687,10 @@ function czDasar() {
 }
 function vCascBody() {
   var y = czYear();
-  var h = '<div class="card"><div class="bar2"><div><h2 style="margin:0">Cascading Kinerja Bapenda · Renstra 2025–2030</h2><div class="mu">Penjenjangan kinerja dari tujuan, sasaran, program, kegiatan, hingga sub kegiatan beserta indikator, target, dan pagu (' + esc(CASC.pd.k) + ' · ' + esc(CASC.pd.n) + ')</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + (CZ === 0 ? '<button class="btn g" onclick="cascImage()">🖼 Unduh Gambar</button>' : '') + '<button class="btn" onclick="cascDownload()">⬇ Unduh Excel</button></div></div>' +
+  var h = '<div class="card"><div class="bar2"><div><h2 style="margin:0">Cascading Kinerja Bapenda · Renstra 2025–2030</h2><div class="mu">Penjenjangan kinerja dari tujuan, sasaran, program, kegiatan, hingga sub kegiatan beserta indikator, target, dan pagu (' + esc(CASC.pd.k) + ' · ' + esc(CASC.pd.n) + ')</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + '<button class="btn" onclick="cascDownload()">⬇ Unduh Excel</button></div></div>' +
     '<div class="chips" style="margin:8px 0">' + (CE() ? [0, 5, 1, 2, 3, 4] : [0, 5, 1, 2, 4]).map(function (i) { var t = CZT[i]; return '<button class="chip' + (CZ === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZ=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
   if (CZ === 0 || CZ === 1 || CZ === 5) h += '<div class="chips" style="margin:0 0 8px"><span class="mu" style="align-self:center">Tahun:</span>' + [2025, 2026, 2027, 2028, 2029, 2030].map(function (q) { return '<button class="chip' + (q === y ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZY=' + q + ';draw()">' + q + '</button>'; }).join('') + '</div>';
-  if (CZ === 0) h += czDiagram(y) + (y === 2025 ? '<p class="mu">Target dan pagu tingkat kegiatan dan sub kegiatan baru tersedia mulai 2026 pada Tabel Renstra.</p>' : '');
+  if (CZ === 0) h += '<div class="pctl"><button class="btn s" onclick="cascPdf()">⬇ Unduh PDF</button><button class="btn g s" onclick="czBuka(true)">Buka semua</button><button class="btn g s" onclick="czBuka(false)">Tutup semua</button></div>' + czDiagram(y) + (y === 2025 ? '<p class="mu">Target dan pagu tingkat kegiatan dan sub kegiatan baru tersedia mulai 2026 pada Tabel Renstra.</p>' : '');
   else if (CZ === 1) h += czMatriks(y);
   else if (CZ === 2) h += czRenstra();
   else if (CZ === 3) h += CE() ? czCek(y) : '<p class="mu">Silakan login untuk melihat Cek Kelengkapan.</p>';
@@ -3598,7 +3729,6 @@ function cascDownload() {
     } catch (e) { toast('Gagal menyusun file: ' + (e.message || e), 1); }
   });
 }
-function cascImage() { potret('czt', 'Cascading_Kinerja_Bapenda_' + czYear()); }
 /* ---------- impor Tabel Renstra (admin) ---------- */
 var CIMP = null;
 function cascImportBox() {
@@ -3770,7 +3900,7 @@ function czPohon(y) {
       }), true);
     }), true);
   }).join('');
-  return '<div class="pctl"><button class="btn s" onclick="potret(\'otree\',\'Struktur_Cascading_Bapenda\')">⬇ Unduh Gambar</button><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">100%</b><button class="btn g s" onclick="pZoom(.1)">+</button></div><div class="pscroll" id="pscroll"><div class="otree" id="otree"><ul>' + tree + '</ul></div></div>';
+  return '<div class="pctl"><button class="btn s" onclick="czUnduh()">⬇ Unduh Gambar</button><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">100%</b><button class="btn g s" onclick="pZoom(.1)">+</button></div><div class="pscroll" id="pscroll"><div class="otree" id="otree"><ul>' + tree + '</ul></div></div>';
 }
 
 /* ===== revisi 2 ===== */
@@ -3842,14 +3972,7 @@ function czUnduh() {
   });
   var tm = mid(sx), ty = y0; tj.forEach(function (b) { b.draw(tm - 210, ty); ty += b.h + 10; }); hub(tm, ty - 10, sx, y1);
   var lebar = Math.max(x, 500), svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + lebar + '" height="' + (H + 20) + '"><rect width="100%" height="100%" fill="#fff"/><text x="20" y="28" font-family="Arial" font-size="17" font-weight="700" fill="#0b2a6f">Struktur Cascading Kinerja Bapenda Kabupaten Brebes</text>' + garis + body + '</svg>';
-  var img = new Image();
-  img.onload = function () {
-    var k = Math.min(2, 14000 / Math.max(lebar, H)), cv = document.createElement('canvas'); cv.width = lebar * k; cv.height = (H + 20) * k;
-    var g = cv.getContext('2d'); g.scale(k, k); g.drawImage(img, 0, 0);
-    cv.toBlob(function (b) { if (!b) { toast('Gagal membuat gambar', 1); return; } dlBlob(b, 'Struktur_Cascading_Bapenda.png'); toast('Gambar diunduh'); }, 'image/png');
-  };
-  img.onerror = function () { toast('Gagal membuat gambar', 1); };
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  svgPng(svg, lebar, H + 20, 'Struktur_Cascading_Bapenda');
 }
 /* 4: semua menu, submenu, dan tab bisa dibuka di tab baru */
 function alamat(kode) {
