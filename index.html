@@ -1266,7 +1266,7 @@ function vPohon() {
   var tree = pLi('u', esc(P.t), P.i, '', P.c.map(function (m) {
     return pLi('m', esc(m.t), m.i, '', m.c.map(function (d) {
       cnt.d++; cnt.o++; cnt.x++;
-      var x = pLi('x', 'Crosscutting · ' + d.x.length + ' kegiatan terkait', null, '<ol class="pli">' + d.x.map(function (z) { var a = z.split('|'); return '<li>' + esc(a[0]) + ' <span class="xc">⇄ ' + esc(a[1]) + '</span></li>'; }).join('') + '</ol>', '', 0, true);
+      var x = pLi('x', 'Crosscutting · ' + (d.n.length + d.x.length) + ' kegiatan terkait', null, xHtml(d), '', 0, true);
       var o = pLi('o', 'Kegiatan operasional · ' + d.o.length, null, '<ul class="pli">' + d.o.map(function (z) { return '<li>' + esc(z) + '</li>'; }).join('') + '</ul>', x, 1, true);
       return pLi('d', esc(d.t), d.i, '', o, 1, false);
     }).join(''), m.c.length, true);
@@ -1503,7 +1503,7 @@ function pohonSvg() {
   var bu = mk('u', P.t, P.i, null, 420, 56, 66), bms = P.c.map(function (m) { return mk('m', m.t, m.i, null, 330, 42, 50); });
   var bds = cols.map(function (c) { return mk('d', c.d.t, c.d.i, null, BW, 31, 38); });
   var bos = cols.map(function (c) { return mk('o', 'Kegiatan operasional · ' + c.d.o.length, null, c.d.o.map(function (z) { return '• ' + z; }), BW, 31, 38); });
-  var bxs = cols.map(function (c) { return mk('x', 'Crosscutting · ' + c.d.x.length + ' kegiatan terkait', null, c.d.x.map(function (z) { var a = z.split('|'); return '• ' + a[0] + ' ⇄ ' + a[1]; }), BW, 31, 38); });
+  var bxs = cols.map(function (c) { return mk('x', 'Crosscutting · ' + (c.d.n.length + c.d.x.length) + ' kegiatan terkait', null, xLines(c.d), BW, 31, 38); });
   var W = Math.max(cols.length * (BW + GP) - GP + 2 * M, bu.w + 2 * M), hm = Math.max.apply(null, bms.map(function (b) { return b.h; })), hd = Math.max.apply(null, bds.map(function (b) { return b.h; }));
   var yT = 40, yu = yT + 18, ym = yu + bu.h + 40, yd = ym + hm + 40, yo = yd + hd + 28, tx0 = (W - (cols.length * (BW + GP) - GP)) / 2;
   var cx = cols.map(function (c, i) { return tx0 + i * (BW + GP) + BW / 2; }), svg = '', lines = '', maxY = 0;
@@ -1554,7 +1554,7 @@ function pohonExcel() {
         m.c.forEach(function (d) {
           R.push([TG.d, d.t, d.i.join('; '), m.t, '']);
           d.o.forEach(function (z) { R.push([TG.o, z, '', d.t, '']); });
-          d.x.forEach(function (z) { var a = z.split('|'); R.push([TG.x, a[0], '', d.t, a[1] || '']); });
+          [[d.n, 'Internal: '], [d.x, 'Eksternal: ']].forEach(function (g) { g[0].forEach(function (z) { var a = z.split('|'); R.push([TG.x, a[0], '', d.t, g[1] + (a[1] || '')]); }); });
         });
       });
       var wb = new ExcelJS.Workbook(); wb.creator = 'B-SMART Bapenda Kabupaten Brebes';
@@ -3275,7 +3275,7 @@ vRenaksi = function () { return cekNote() + vRenaksiOld2(); };
 vMonev = function () { return cekNote() + vMonevOld2(); };
 /* ===== v16: menu CASCADING (penjenjangan kinerja) berbasis Tabel Renstra PD ===== */
 var CZ = 0, CZY = 0;
-var CZT = ['🌳 Diagram Cascading', '📊 Matriks per Tahun', '📑 Tabel Renstra', '✅ Cek Kelengkapan', '⚙️ Dasar dan Database', '🌲 Struktur Pohon'];
+var CZT = ['🌳 Diagram Cascading', '📊 Matriks per Tahun', '📑 Tabel Renstra', '✅ Cek Kelengkapan', '⚙️ Dasar dan Database', '🌲 Struktur Cascading'];
 (function () { var st = document.createElement('style'); st.textContent = '.czt{margin-top:6px}.czn{--c:#1b84ff;border-left:6px solid var(--c);background:#fff;border-radius:12px;padding:10px 14px;margin:8px 0;box-shadow:0 2px 10px rgba(13,40,100,.09)}.czn summary{cursor:pointer;list-style:none;display:block}.czn summary::-webkit-details-marker{display:none}.czc{margin-left:20px;padding-left:16px;border-left:2px dashed #b7c6e6}.cz-t{--c:#0b2a6f}.cz-s{--c:#1b84ff}.cz-p{--c:#14a3b5}.cz-k{--c:#f59e0b}.cz-u{--c:#16a34a}.czb{display:inline-block;background:var(--c);color:#fff;font-size:.66rem;font-weight:800;letter-spacing:.06em;padding:2px 9px;border-radius:999px;margin-right:8px}.czx{font-weight:700;color:var(--navy)}.czi{font-size:.82rem;margin-top:5px;padding:5px 9px;background:#f4f8ff;border-radius:8px;line-height:1.45}.czi i{font-style:normal;color:#5b6b8c}.czs{font-size:.78rem;color:#5b6b8c;margin-top:4px}.czp{display:inline-block;font-weight:800;color:#0a7d54;background:#e8f7ef;border-radius:8px;padding:1px 8px;font-size:.76rem;margin-left:6px;white-space:nowrap}@media(max-width:640px){.czc{margin-left:5px;padding-left:8px}.czn{padding:9px 10px}}.czl{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.czl span{font-size:.74rem;font-weight:700;display:flex;align-items:center;gap:5px}.czl i{width:12px;height:12px;border-radius:4px;display:inline-block}.czrg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:8px 0}.czrg div{background:#f4f8ff;border-radius:12px;padding:10px 12px;font-size:.82rem;line-height:1.5}.czrg b{color:var(--navy)}'; document.head.appendChild(st); })();
 
 function czYear() { var YR = [2025, 2026, 2027, 2028, 2029, 2030]; if (YR.indexOf(CZY) < 0) CZY = YR.indexOf(TH) >= 0 ? TH : 2026; return CZY; }
@@ -3313,7 +3313,7 @@ function czDiagram(y) {
       S.progs.forEach(function (P) {
         h += '<details class="czn cz-p" open><summary><span class="czb">PROGRAM</span><span class="czx">' + esc(P.p.k) + ' · ' + esc(cTitle(P.p.n)) + '</span><span class="czp">' + czPagu(P.a, y) + '</span><div class="czs">Sasaran program: ' + esc(P.p.sas) + '</div></summary>' + P.p.ind.map(function (o) { return czIndHtml(o, y); }).join('') + '<div class="czc">';
         P.keg.forEach(function (K) {
-          h += '<details class="czn cz-k"><summary><span class="czb">KEGIATAN</span><span class="czx">' + esc(K.g.k) + ' · ' + esc(K.g.n) + '</span><span class="czp">' + czPagu(K.a, y) + '</span><div class="czs">Sasaran kegiatan: ' + esc(K.g.sas) + '</div></summary>' + K.g.ind.map(function (o) { return czIndHtml(o, y, true); }).join('') + '<div class="czc">';
+          h += '<details class="czn cz-k"><summary><span class="czb">KEGIATAN</span><span class="czx">' + esc(K.g.k) + ' · ' + esc(K.g.n) + '</span><span class="czp">' + czPagu(K.a, y) + '</span><div class="czs">Sasaran kegiatan: ' + esc(K.g.sas) + '</div></summary>' + '<div class="czc">';
           K.subs.forEach(function (U) {
             var u = (SUBK.filter(function (r) { return r[0] === U.k; })[0] || [])[6];
             h += '<div class="czn cz-u"><span class="czb">SUB KEGIATAN</span><span class="czx">' + esc(U.k) + ' · ' + esc(U.n) + '</span><span class="czp">' + czPagu(cP(U, y), y) + '</span><div class="czs">Sasaran sub kegiatan: ' + esc(U.sas) + (u ? ' · PJ: ' + esc(czUnit(u)) : '') + '</div>' + U.ind.map(function (o) { return czIndHtmlU(o, y); }).join('') + '</div>';
@@ -3430,7 +3430,7 @@ function czDasar() {
 function vCascBody() {
   var y = czYear();
   var h = '<div class="card"><div class="bar2"><div><h2 style="margin:0">Cascading Kinerja Bapenda · Renstra 2025–2030</h2><div class="mu">Penjenjangan kinerja dari tujuan, sasaran, program, kegiatan, hingga sub kegiatan beserta indikator, target, dan pagu (' + esc(CASC.pd.k) + ' · ' + esc(CASC.pd.n) + ')</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="cascImage()">🖼 Unduh Gambar</button><button class="btn" onclick="cascDownload()">⬇ Unduh Excel</button></div></div>' +
-    '<div class="chips" style="margin:8px 0">' + CZT.map(function (t, i) { return '<button class="chip' + (CZ === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZ=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
+    '<div class="chips" style="margin:8px 0">' + [0, 5, 1, 2, 3, 4].map(function (i) { var t = CZT[i]; return '<button class="chip' + (CZ === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZ=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
   if (CZ === 0 || CZ === 1 || CZ === 5) h += '<div class="chips" style="margin:0 0 8px"><span class="mu" style="align-self:center">Tahun:</span>' + [2025, 2026, 2027, 2028, 2029, 2030].map(function (q) { return '<button class="chip' + (q === y ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZY=' + q + ';draw()">' + q + '</button>'; }).join('') + '</div>';
   if (CZ === 0) h += czDiagram(y) + (y === 2025 ? '<p class="mu">Target dan pagu tingkat kegiatan dan sub kegiatan baru tersedia mulai 2026 pada Tabel Renstra.</p>' : '');
   else if (CZ === 1) h += czMatriks(y);
@@ -3636,10 +3636,6 @@ navH = function () {
     if (m) { e.preventDefault(); e.stopPropagation(); window.open(urlV(m[1]), '_blank'); }
   }, true);
 });
-setTimeout(function () {
-  var v = window.__V || (/[?&]v=(\w+)/.exec(location.search) || [])[1];
-  if (/^(plan|ukur|lap|eval)$/.test(v)) go(v);
-}, 0);
 /* 9: cascading berbentuk pohon */
 function czPohon(y) {
   var T = czTree(y);
@@ -3657,8 +3653,119 @@ function czPohon(y) {
       }), true);
     }), true);
   }).join('');
-  return '<div class="pctl"><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">100%</b><button class="btn g s" onclick="pZoom(.1)">+</button></div><div class="pscroll" id="pscroll"><div class="otree" id="otree"><ul>' + tree + '</ul></div></div>';
+  return '<div class="pctl"><button class="btn s" onclick="czUnduh()">⬇ Unduh Gambar</button><button class="btn g s" onclick="pAll(1)">Buka semua</button><button class="btn g s" onclick="pAll(0)">Tutup semua</button><button class="btn g s" onclick="pZoom(-.1)">−</button><b id="pzl">100%</b><button class="btn g s" onclick="pZoom(.1)">+</button></div><div class="pscroll" id="pscroll"><div class="otree" id="otree"><ul>' + tree + '</ul></div></div>';
 }
+
+/* ===== revisi 2 ===== */
+/* 3: crosscutting internal dan eksternal */
+(function () {
+  var S = 'Sekretariat', P = PJ.P, L = PJ.L, G = PJ.G;
+  var ganti = [[/OPD pemungut retribusi \([^)]*\)/i, 'OPD Pemungut Retribusi (BPKAD, Dinkopumdag, DP, Dindikpora, Dinperwaskim, DPKH)'], [/Bappeda/g, 'Bapperida'], [/Disbudpar/g, 'Dinbudpar'], [/Dinas PSDA dan Penataan Ruang/g, 'DPSDAPR'], [/DPMD/g, 'Dinpermades'], [/Diskominfo/g, 'Dinkominfotik'], [/BKPSDM\b/g, 'BKPSDMD'], [/Dishub/g, 'Dinhub'], [/Disdukcapil/g, 'Dindukcapil']];
+  var dalam = [
+    [/ekstensifikasi/i, ['Sinkronisasi target dan potensi pajak|' + P + ' dengan ' + G, 'Pemutakhiran data objek dan wajib pajak|' + P + ' dengan ' + L, 'Penyerahan data ketetapan dan piutang untuk penagihan|' + L + ' dengan ' + G]],
+    [/pengawasan/i, ['Verifikasi laporan dan tindak lanjut hasil pemeriksaan|' + G + ' dengan ' + L, 'Evaluasi realisasi pendapatan|' + G + ' dengan ' + P]],
+    [/layanan perpajakan/i, ['Data keberatan dan perubahan ketetapan|' + L + ' dengan ' + P + ' dan ' + G, 'Dukungan sarana layanan|' + L + ' dengan ' + S]],
+    [/administrasi/i, ['Penyusunan perencanaan, anggaran, dan laporan kinerja|' + S + ' dengan ' + [P, L, G].join(', '), 'Dukungan kepegawaian, keuangan, dan barang|' + S + ' dengan seluruh bidang']]
+  ];
+  POHON.c.forEach(function (m) {
+    m.c.forEach(function (d) {
+      d.x = d.x.map(function (z) { ganti.forEach(function (g) { z = z.replace(g[0], g[1]); }); return z; });
+      var q = dalam.filter(function (a) { return a[0].test(d.t); })[0]; d.n = q ? q[1] : [];
+    });
+  });
+})();
+function xHtml(d) {
+  function bag(j, L) { return '<div style="font-weight:700;margin:6px 0 2px;border-bottom:1px solid currentColor">' + j + '</div><ol class="pli">' + L.map(function (z) { var a = z.split('|'); return '<li>' + esc(a[0]) + ' <span class="xc">⇄ ' + esc(a[1]) + '</span></li>'; }).join('') + '</ol>'; }
+  return bag('Internal Bapenda', d.n) + bag('Eksternal', d.x);
+}
+function xLines(d) {
+  function f(z) { return '• ' + z.replace('|', ' ⇄ '); }
+  return ['INTERNAL BAPENDA'].concat(d.n.map(f), ['EKSTERNAL'], d.x.map(f));
+}
+/* 1: unduh struktur cascading (tanpa target) */
+function czUnduh() {
+  var y = czYear(), T = czTree(y), W = 250, GP = 24, body = '', garis = '', x = 20, H = 0, nama = { u: 'TUJUAN', m: 'SASARAN', d: 'PROGRAM', o: 'KEGIATAN', x: 'SUB KEGIATAN' }, warna = { u: '#0b2a6f', m: '#1b84ff', d: '#14a3b5', o: '#f59e0b', x: '#16a34a' };
+  function wrap(t, n) { var l = [], c = ''; String(t).split(/\s+/).forEach(function (w) { if (c && (c + ' ' + w).length > n) { l.push(c); c = w; } else c = c ? c + ' ' + w : w; }); l.push(c); return l; }
+  function box(tp, o, judul, w) {
+    var L = [{ t: nama[tp], b: 1, c: warna[tp] }], n = Math.floor(w / 6.4);
+    wrap(judul, n).forEach(function (t) { L.push({ t: t, b: 1 }); });
+    if (o.length) L.push({ t: 'Indikator:', c: '#64748b' });
+    o.forEach(function (i) { wrap('• ' + i.n + (i.u ? ' (' + i.u + ')' : ''), n).forEach(function (t) { L.push({ t: t }); }); });
+    return { h: L.length * 14 + 14, draw: function (bx, by) {
+      body += '<rect x="' + bx + '" y="' + by + '" width="' + w + '" height="' + this.h + '" rx="7" fill="#fff" stroke="' + warna[tp] + '" stroke-width="2"/>';
+      L.forEach(function (l, i) { body += '<text x="' + (bx + 9) + '" y="' + (by + 19 + i * 14) + '" font-family="Arial" font-size="11" font-weight="' + (l.b ? 700 : 400) + '" fill="' + (l.c || '#0f172a') + '">' + esc(l.t) + '</text>'; });
+    } };
+  }
+  function hub(px, py, xs, cy) { xs.forEach(function (cx) { garis += '<path d="M' + px + ' ' + py + 'V' + (cy - 14) + 'H' + cx + 'V' + cy + '" fill="none" stroke="#94a3b8" stroke-width="1.5"/>'; }); }
+  function mid(a) { return (a[0] + a[a.length - 1]) / 2; }
+  var tj = T.d.tujuan.map(function (t) { return box('u', t.ind, t.t, 420); });
+  var ss = T.sas.map(function (S) { return box('m', S.s.ind, S.s.t, W + 60); });
+  var pr = [], kg = []; T.sas.forEach(function (S) { S.progs.forEach(function (P) { pr.push(box('d', P.p.ind, cTitle(P.p.n), W)); P.keg.forEach(function (K) { kg.push(box('o', K.g.ind, K.g.n, W)); }); }); });
+  function tinggi(a) { return Math.max.apply(null, a.map(function (b) { return b.h; })); }
+  var y0 = 50, y1 = y0 + tj.reduce(function (a, b) { return a + b.h + 10; }, 0) + 24, y2 = y1 + tinggi(ss) + 30, y3 = y2 + tinggi(pr) + 30, hk = tinggi(kg), ip = 0, ik = 0, sx = [];
+  T.sas.forEach(function (S, si) {
+    var px = [];
+    S.progs.forEach(function (P) {
+      var kx = [];
+      P.keg.forEach(function (K) {
+        kg[ik++].draw(x, y3); kx.push(x + W / 2);
+        var yy = y3 + hk + 14;
+        K.subs.forEach(function (U) {
+          var b = box('x', U.ind, U.n, W - 22); b.draw(x + 22, yy);
+          garis += '<path d="M' + (x + 10) + ' ' + (y3 + kg[ik - 1].h) + 'V' + (yy + 20) + 'H' + (x + 22) + '" fill="none" stroke="#94a3b8" stroke-width="1.5"/>';
+          yy += b.h + 10;
+        });
+        H = Math.max(H, yy); x += W + GP;
+      });
+      var m = mid(kx), b = pr[ip++]; b.draw(m - W / 2, y2); hub(m, y2 + b.h, kx, y3); px.push(m);
+    });
+    if (!px.length) return;
+    var m = mid(px); ss[si].draw(m - (W + 60) / 2, y1); hub(m, y1 + ss[si].h, px, y2); sx.push(m);
+  });
+  var tm = mid(sx), ty = y0; tj.forEach(function (b) { b.draw(tm - 210, ty); ty += b.h + 10; }); hub(tm, ty - 10, sx, y1);
+  var lebar = Math.max(x, 500), svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + lebar + '" height="' + (H + 20) + '"><rect width="100%" height="100%" fill="#fff"/><text x="20" y="28" font-family="Arial" font-size="17" font-weight="700" fill="#0b2a6f">Struktur Cascading Kinerja Bapenda Kabupaten Brebes</text>' + garis + body + '</svg>';
+  var img = new Image();
+  img.onload = function () {
+    var k = Math.min(2, 14000 / Math.max(lebar, H)), cv = document.createElement('canvas'); cv.width = lebar * k; cv.height = (H + 20) * k;
+    var g = cv.getContext('2d'); g.scale(k, k); g.drawImage(img, 0, 0);
+    cv.toBlob(function (b) { if (!b) { toast('Gagal membuat gambar', 1); return; } dlBlob(b, 'Struktur_Cascading_Bapenda.png'); toast('Gambar diunduh'); }, 'image/png');
+  };
+  img.onerror = function () { toast('Gagal membuat gambar', 1); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+/* 4: semua menu, submenu, dan tab bisa dibuka di tab baru */
+function alamat(kode) {
+  var v = { t: VIEW.t, k: VIEW.k, val: VIEW.val, cz: CZ, cf: CF, af: AF, tab: DX.tab, th: TH }, m;
+  if ((m = /go\('(\w+)'(?:,\s*(?:null|'([^']*)')(?:,\s*'([^']*)')?)?\)/.exec(kode))) { v.t = m[1]; v.k = m[2]; v.val = m[3]; }
+  var z = /CZ=(\d+)/.exec(kode), c = /CF='([^']*)'/.exec(kode), a = /AF='([^']*)'/.exec(kode), d = /dpaTab\('(\w+)'\)/.exec(kode);
+  if (!(m || z || c || a || d)) return '';
+  if (z) v.cz = Number(z[1]); if (c) v.cf = c[1]; if (a) v.af = a[1]; if (d) v.tab = d[1];
+  return urlV(encodeURIComponent(JSON.stringify(v)));
+}
+function pasangTautan() {
+  document.querySelectorAll('[onclick]').forEach(function (el) {
+    if (el.closest('a') || el.querySelector(':scope > a.tb')) return;
+    var u = alamat(el.getAttribute('onclick')); if (!u) return;
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    var a = document.createElement('a'); a.className = 'tb'; a.href = u; a.target = '_blank'; a.tabIndex = -1;
+    a.style.cssText = 'position:absolute;inset:0;z-index:2';
+    a.onclick = function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) e.stopPropagation(); else e.preventDefault(); };
+    el.appendChild(a);
+  });
+}
+var drawAwal = draw;
+draw = function () { drawAwal(); pasangTautan(); };
+window.addEventListener('load', function () {
+  var q = /[?&]v=([^&#]+)/.exec(location.search), v = window.__V || (q ? decodeURIComponent(q[1]) : '');
+  if (!v) return;
+  if (/^(plan|ukur|lap|eval)$/.test(v)) { go(v); return; }
+  try {
+    var o = JSON.parse(v.charAt(0) === '%' ? decodeURIComponent(v) : v);
+    CZ = o.cz || 0; CF = o.cf || CF; AF = o.af || AF; DX.tab = o.tab || DX.tab;
+    go(o.t, o.k, o.val);
+    if (o.th) { TH = o.th; draw(); }
+  } catch (e) { toast('Halaman tidak dapat dibuka, silakan pilih menu', 1); }
+});
 
 try { call('apiVersion', [], function (v) { document.getElementById('ver').innerHTML += ' <small style="opacity:.6;font-weight:400">· server ' + esc(v) + '</small>'; }, function () { document.getElementById('ver').innerHTML += ' <small style="color:#ffd36a;font-weight:400">· server belum diperbarui</small>'; }); } catch (e) {}
 loadAll();
