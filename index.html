@@ -414,7 +414,7 @@ var FORM = {
   dokumen: [['kategori', 'Kategori', 'select', DOKCAT], ['tahun', 'Tahun', 'number'], ['judul', 'Judul dokumen', 'text'], ['url', 'Dokumen (unggah file atau tempel tautan)', 'url']],
   laporan: [['jenis', 'Jenis', 'select', LAPCAT], ['tahun', 'Tahun', 'number'], ['periode', 'Periode (mis. Tahunan, TW I)', 'text'], ['judul', 'Judul dokumen', 'text'], ['url', 'Dokumen (unggah file atau tempel tautan)', 'url']],
   capaian: [['tahun', 'Tahun', 'number'], ['level', 'Level / jabatan', 'select', LEVELS], ['indikator', 'Indikator kinerja', 'text'], ['satuan', 'Satuan', 'text'], ['target', 'Target tahunan (angka atau huruf)', 'mix'], ['tw1', 'Realisasi TW I', 'mix'], ['tw2', 'Realisasi TW II', 'mix'], ['tw3', 'Realisasi TW III', 'mix'], ['tw4', 'Realisasi TW IV', 'mix'], ['total', 'Total / realisasi akhir (isi manual: angka, rata-rata, atau huruf)', 'mix'], ['keterangan', 'Keterangan', 'text']],
-  lhe: [['tahun', 'Tahun', 'number'], ['nomor', 'Nomor / judul LHE', 'text'], ['temuan', 'Permasalahan', 'area'], ['rekomendasi', 'Rekomendasi perbaikan', 'area'], ['tindak_lanjut', 'Rencana aksi tindak lanjut', 'area'], ['progres', 'Progres (%)', 'number'], ['status', 'Status', 'select', ['Belum dimulai', 'Dalam proses', 'Selesai']], ['pj', 'Penanggung jawab', 'text'], ['url', 'Bukti dukung (unggah file atau tempel tautan)', 'url']],
+  lhe: [['tahun', 'Tahun', 'number'], ['nomor', 'Nomor / judul LHE', 'text'], ['temuan', 'Permasalahan', 'area'], ['rekomendasi', 'Rekomendasi perbaikan', 'area'], ['tindak_lanjut', 'Rencana aksi tindak lanjut', 'area'], ['progres', 'Progres (%)', 'number'], ['target_selesai', 'Target penyelesaian (bulan dan tahun)', 'month'], ['status', 'Status', 'select', ['Belum dimulai', 'Dalam proses', 'Selesai']], ['pj', 'Penanggung jawab', 'text'], ['url', 'Bukti dukung (unggah file atau tempel tautan)', 'url']],
   aksi: [['tahun', 'Tahun', 'number'], ['unit', 'Unit', 'select', UNITS], ['judul', 'Nama kegiatan / dokumen', 'text'], ['keterangan', 'Keterangan', 'area'], ['url', 'Berkas (unggah file atau tempel tautan)', 'url']]
 };
 
@@ -548,7 +548,7 @@ function openForm(k, id) {
     if (f[2] === 'select') h += '<select id="f_' + f[0] + '">' + selOpts(k, f).map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>';
     else if (f[2] === 'area') h += '<textarea id="f_' + f[0] + '" rows="3">' + esc(val) + '</textarea>';
     else if (f[2] === 'url') h += '<input id="f_' + f[0] + '" value="' + esc(val) + '" placeholder="https://..."><input type="file" style="margin-top:6px" onchange="upl(this,\'f_' + f[0] + '\')"><div class="mu">Maksimal 8 MB. Berkas tersimpan di Google Drive.</div>';
-    else h += '<input id="f_' + f[0] + '" type="' + (f[2] === 'number' ? 'number' : 'text') + '" step="any" value="' + esc(val) + '">';
+    else h += '<input id="f_' + f[0] + '" type="' + (f[2] === 'number' || f[2] === 'month' ? f[2] : 'text') + '" step="any" value="' + esc(val) + '">';
   });
   h += '<div style="margin-top:14px;display:flex;gap:8px"><button class="btn" onclick="saveForm(\'' + k + '\',\'' + (id || '') + '\')">Simpan</button><button class="btn g" onclick="closeM()">Batal</button></div>';
   $('box').innerHTML = h; $('modal').className = 'on'; fmFix(k);
@@ -580,6 +580,7 @@ var ICON = { 'Renstra': '📘', 'Cascading': '🧭', 'Pohon Kinerja': '🌳', 'I
 var PAL = [['#ff7e5f', '#d6336c'], ['#1fa2ff', '#1b4fd8'], ['#00b09b', '#00796b'], ['#f7971e', '#e65100'], ['#8e2de2', '#4a00e0'], ['#e52d27', '#b31217'], ['#2193b0', '#0a4d8c'], ['#43a047', '#1b5e20']];
 
 /* ---------- TL LHE ---------- */
+function blnThn(v) { var m = /^'?(\d{4})-(\d{2})/.exec(String(v || '')); return m ? ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'][m[2] - 1] + ' ' + m[1] : '–'; }
 function vLhe() {
   var all = (D.lhe || []).filter(function (r) { return Number(r.tahun) === TH; });
   function sx(r) { return r.status || 'Belum dimulai'; }
@@ -594,7 +595,7 @@ function vLhe() {
   L.forEach(function (r, i) {
     var p = Math.max(0, Math.min(100, Number(r.progres) || 0)), s = sx(r), sc = s === 'Selesai' ? 'sb' : s === 'Dalam proses' ? 'cu' : 'nn';
     var g = p >= 100 ? '#16a34a,#4ade80' : p >= 50 ? '#1b84ff,#5fe3ff' : p > 0 ? '#f59e0b,#fcd34d' : '#94a3b8,#cbd5e1';
-    h += '<tr class="rw" style="animation-delay:' + i * .06 + 's"><td>' + (i + 1) + '</td><td>' + (r.nomor ? '<b>' + esc(r.nomor) + '</b><br>' : '') + esc(r.temuan) + '</td><td>' + esc(r.rekomendasi) + '</td><td>' + esc(r.tindak_lanjut) + '</td><td style="min-width:120px"><b>' + p + '%</b><div class="pb"><i style="width:' + p + '%;background:linear-gradient(90deg,' + g + ')"></i></div></td><td><span class="tag ' + sc + '"><span class="dot"></span>' + esc(s) + '</span></td><td>' + esc(r.pj) + (isU() && mine('lhe', r) ? ' <span class="tag cu">Tugas unit Anda</span>' : '') + '</td><td>' + (su(r.url) ? '<a class="lk" href="' + esc(su(r.url)) + '" target="_blank" rel="noopener">📎 Buka</a>' : '–') + '</td>' + (CE() ? '<td style="white-space:nowrap">' + actBtns('lhe', r.id) + '</td>' : '') + '</tr>';
+    h += '<tr class="rw" style="animation-delay:' + i * .06 + 's"><td>' + (i + 1) + '</td><td>' + (r.nomor ? '<b>' + esc(r.nomor) + '</b><br>' : '') + esc(r.temuan) + '</td><td>' + esc(r.rekomendasi) + '</td><td>' + esc(r.tindak_lanjut) + '</td><td style="min-width:120px"><b>' + p + '%</b><div class="pb"><i style="width:' + p + '%;background:linear-gradient(90deg,' + g + ')"></i></div><div class="mu" style="font-size:.75rem;margin-top:4px">Target selesai: <b>' + esc(blnThn(r.target_selesai)) + '</b></div></td><td><span class="tag ' + sc + '"><span class="dot"></span>' + esc(s) + '</span></td><td>' + esc(r.pj) + (isU() && mine('lhe', r) ? ' <span class="tag cu">Tugas unit Anda</span>' : '') + '</td><td>' + (su(r.url) ? '<a class="lk" href="' + esc(su(r.url)) + '" target="_blank" rel="noopener">📎 Buka</a>' : '–') + '</td>' + (CE() ? '<td style="white-space:nowrap">' + actBtns('lhe', r.id) + '</td>' : '') + '</tr>';
   });
   if (!L.length) h += '<tr><td colspan="9" style="text-align:center;color:var(--mu)">Belum ada data tindak lanjut.</td></tr>';
   return h + '</table></div></div>';
@@ -2016,7 +2017,7 @@ function vRenaksi() {
   return '<div class="card"><div class="bar2"><div><h2>⚡ Generate Rencana Aksi ' + TH + '</h2><div class="mu">Terisi otomatis dari ' + (TH === 2027 ? 'DPA 2027 dan Cascading' : 'Cascading 2025–2029 (pagu indikatif)') + ' mengikuti template FORM RENAKSI: sasaran strategis, program, kegiatan, sub kegiatan, indikator, target per triwulan, pagu, dan penanggung jawab.</div></div>' +
     '<button class="btn" onclick="raDownload(\'plan\')">⬇ Unduh Excel Rencana Aksi ' + TH + '</button></div>' +
     '<div class="tls"><div class="tl rp"><span><i style="background:#1b84ff"></i>Program</span><b>' + pv.np + '</b></div><div class="tl rp"><span><i style="background:#14a3b5"></i>Kegiatan</span><b>' + pv.nk + '</b></div><div class="tl rp"><span><i style="background:#ffb20f"></i>Sub kegiatan</span><b>' + pv.ns + '</b></div></div>' +
-    pv.html + '<div class="anw">Target tahunan dibagi otomatis ke triwulan (sisa masuk ke triwulan akhir). Silakan sesuaikan di Excel bila jadwalnya berbeda.</div></div>';
+    pv.html + (ADMIN ? '<div class="anw">Target tahunan dibagi otomatis ke triwulan (sisa masuk ke triwulan akhir). Silakan sesuaikan di Excel bila jadwalnya berbeda.</div>' : '') + '</div>';
 }
 
 /* ---------- kartu bagian atas (Laporan Monev Triwulan) ---------- */
@@ -2027,7 +2028,7 @@ function vMonev() {
   return '<div class="card"><div class="bar2"><div><h2>⚡ Generate Laporan Monev Triwulan ' + TH + '</h2><div class="mu">Terisi otomatis mengikuti template REALISASI RENAKSI. Realisasi kinerja diambil dari Capaian Kinerja (' + nCap + ' indikator) dan realisasi anggaran dari Capaian Anggaran (' + nAng + ' sub kegiatan) pada menu Pengukuran Kinerja.</div></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' + sel + '<button class="btn" onclick="raDownload(\'monev\')">⬇ Unduh Excel Monev ' + TH + ' (s.d. TW ' + ['', 'I', 'II', 'III', 'IV'][M.cut] + ')</button></div></div>' +
     '<div class="tls"><div class="tl rp"><span><i style="background:#1b84ff"></i>Pagu program</span><b>' + rp(pv.pag) + '</b></div><div class="tl rp"><span><i style="background:#16a34a"></i>Realisasi anggaran</span><b style="color:#16a34a">' + rp(Math.round(pv.rea)) + '</b></div><div class="tl rp"><span><i style="background:#ffb20f"></i>Sub kegiatan</span><b>' + pv.ns + '</b></div></div>' +
-    pv.html + '<div class="anw">Realisasi di aplikasi diisi kumulatif, sedangkan template menjumlahkan kolom triwulan. Karena itu angka dikonversi menjadi realisasi per triwulan (selisih kumulatif), kecuali indikator berupa persentase/indeks/capaian tahunan yang ditampilkan apa adanya dengan TOTAL = nilai triwulan terakhir. Indikator yang belum diisi pada Capaian Kinerja akan kosong di Excel.</div></div>';
+    pv.html + (ADMIN ? '<div class="anw">Realisasi sub kegiatan diisi per triwulan dan dijumlahkan pada TOTAL. Indikator yang belum diisi pada Capaian Kinerja akan kosong di Excel.</div>' : '') + '</div>';
 }
 
 /* ---------- Excel ---------- */
@@ -2808,8 +2809,8 @@ function lheExcel() {
       var wb = new ExcelJS.Workbook(); wb.creator = 'B-SMART Bapenda Kabupaten Brebes'; wb.created = new Date();
       var c = { 'Belum dimulai': 0, 'Dalam proses': 0, 'Selesai': 0 }, sum = 0;
       all.forEach(function (r) { var s = r.status || 'Belum dimulai'; c[s] = (c[s] || 0) + 1; sum += Number(r.progres) || 0; });
-      xlsxSheet(wb, 'TL LHE AKIP ' + y, ['No', 'Nomor / Judul LHE', 'Permasalahan', 'Rekomendasi Perbaikan', 'Rencana Aksi Tindak Lanjut', 'Progres (%)', 'Status', 'Penanggung Jawab', 'Link Bukti Dukung', 'Diperbarui'],
-        all.map(function (r, i) { return [i + 1, r.nomor || '', r.temuan || '', r.rekomendasi || '', r.tindak_lanjut || '', Number(r.progres) || 0, r.status || 'Belum dimulai', r.pj || '', lkx(r.url), r.diperbarui || '']; }), [6, 26, 50, 44, 50, 12, 16, 24, 30, 18], [1, 6]);
+      xlsxSheet(wb, 'TL LHE AKIP ' + y, ['No', 'Nomor / Judul LHE', 'Permasalahan', 'Rekomendasi Perbaikan', 'Rencana Aksi Tindak Lanjut', 'Progres (%)', 'Target Penyelesaian', 'Status', 'Penanggung Jawab', 'Link Bukti Dukung', 'Diperbarui'],
+        all.map(function (r, i) { return [i + 1, r.nomor || '', r.temuan || '', r.rekomendasi || '', r.tindak_lanjut || '', Number(r.progres) || 0, blnThn(r.target_selesai), r.status || 'Belum dimulai', r.pj || '', lkx(r.url), r.diperbarui || '']; }), [6, 26, 50, 44, 50, 12, 20, 16, 24, 30, 18], [1, 6]);
       xlsxSheet(wb, 'Ringkasan', ['Keterangan', 'Jumlah'], [['Total tindak lanjut', all.length], ['Selesai', c['Selesai'] || 0], ['Dalam proses', c['Dalam proses'] || 0], ['Belum dimulai', c['Belum dimulai'] || 0], ['Rata-rata progres (%)', Math.round(sum / all.length * 10) / 10]], [30, 16], [2]);
       xlsxSave(wb, 'TL_LHE_AKIP_Internal_' + y + '.xlsx');
     } catch (e) { toast('Gagal membuat Excel: ' + (e && e.message || e), 1); }
@@ -2939,7 +2940,7 @@ function fmFix(k) {
   if (k !== 'lhe') return;
   if (isU()) {
     ['f_tahun', 'f_nomor', 'f_temuan', 'f_rekomendasi', 'f_pj'].forEach(function (i) { if ($(i)) { $(i).disabled = true; $(i).style.opacity = .6; } });
-    var h2 = document.querySelector('#box h2'); if (h2) h2.insertAdjacentHTML('afterend', '<div class="mu" style="margin-bottom:6px">Anda dapat memperbarui rencana aksi, progres, status, dan bukti dukung. Permasalahan, rekomendasi, dan penanggung jawab diatur admin.</div>');
+    var h2 = document.querySelector('#box h2'); if (h2) h2.insertAdjacentHTML('afterend', '<div class="mu" style="margin-bottom:6px">Anda dapat memperbarui rencana aksi, progres, target penyelesaian, status, dan bukti dukung. Permasalahan, rekomendasi, dan penanggung jawab diatur admin.</div>');
   } else if (ADMIN && $('f_pj')) {
     $('f_pj').insertAdjacentHTML('afterend', '<div class="chips" style="margin:6px 0 2px">' + ['Bidang Perencanaan', 'Bidang Pelayanan', 'Bidang Penagihan', 'Sekretariat'].map(function (n) { return '<button type="button" class="chip" style="border:1px solid var(--bd)" onclick="pjTag(\'' + n + '\')">+ ' + n + '</button>'; }).join('') + '</div><div class="mu">Klik untuk menandai unit penanggung jawab (klik lagi untuk melepas). Akun bidang yang ditandai dapat memperbarui tindak lanjut ini.</div>');
   }
@@ -3685,9 +3686,10 @@ function xLines(d) {
 /* 1: unduh struktur cascading (tanpa target) */
 function czUnduh() {
   var y = czYear(), T = czTree(y), W = 250, GP = 24, body = '', garis = '', x = 20, H = 0, nama = { u: 'TUJUAN', m: 'SASARAN', d: 'PROGRAM', o: 'KEGIATAN', x: 'SUB KEGIATAN' }, warna = { u: '#0b2a6f', m: '#1b84ff', d: '#14a3b5', o: '#f59e0b', x: '#16a34a' };
-  function wrap(t, n) { var l = [], c = ''; String(t).split(/\s+/).forEach(function (w) { if (c && (c + ' ' + w).length > n) { l.push(c); c = w; } else c = c ? c + ' ' + w : w; }); l.push(c); return l; }
+  var ukur = document.createElement('canvas').getContext('2d');
+  function wrap(t, n) { var l = [], c = ''; ukur.font = 'bold 11px Arial'; String(t).replace(/\//g, '/ ').split(/\s+/).forEach(function (w) { if (c && ukur.measureText(c + ' ' + w).width > n) { l.push(c); c = w; } else c = c ? c + ' ' + w : w; }); l.push(c); return l; }
   function box(tp, o, judul, w) {
-    var L = [{ t: nama[tp], b: 1, c: warna[tp] }], n = Math.floor(w / 6.4);
+    var L = [{ t: nama[tp], b: 1, c: warna[tp] }], n = w - 24;
     wrap(judul, n).forEach(function (t) { L.push({ t: t, b: 1 }); });
     if (o.length) L.push({ t: 'Indikator:', c: '#64748b' });
     o.forEach(function (i) { wrap('• ' + i.n + (i.u ? ' (' + i.u + ')' : ''), n).forEach(function (t) { L.push({ t: t }); }); });
@@ -3699,7 +3701,7 @@ function czUnduh() {
   function hub(px, py, xs, cy) { xs.forEach(function (cx) { garis += '<path d="M' + px + ' ' + py + 'V' + (cy - 14) + 'H' + cx + 'V' + cy + '" fill="none" stroke="#94a3b8" stroke-width="1.5"/>'; }); }
   function mid(a) { return (a[0] + a[a.length - 1]) / 2; }
   var tj = T.d.tujuan.map(function (t) { return box('u', t.ind, t.t, 420); });
-  var ss = T.sas.map(function (S) { return box('m', S.s.ind, S.s.t, W + 60); });
+  var ss = T.sas.map(function (S) { return box('m', S.s.ind, S.s.t, W); });
   var pr = [], kg = []; T.sas.forEach(function (S) { S.progs.forEach(function (P) { pr.push(box('d', P.p.ind, cTitle(P.p.n), W)); P.keg.forEach(function (K) { kg.push(box('o', K.g.ind, K.g.n, W)); }); }); });
   function tinggi(a) { return Math.max.apply(null, a.map(function (b) { return b.h; })); }
   var y0 = 50, y1 = y0 + tj.reduce(function (a, b) { return a + b.h + 10; }, 0) + 24, y2 = y1 + tinggi(ss) + 30, y3 = y2 + tinggi(pr) + 30, hk = tinggi(kg), ip = 0, ik = 0, sx = [];
@@ -3720,7 +3722,7 @@ function czUnduh() {
       var m = mid(kx), b = pr[ip++]; b.draw(m - W / 2, y2); hub(m, y2 + b.h, kx, y3); px.push(m);
     });
     if (!px.length) return;
-    var m = mid(px); ss[si].draw(m - (W + 60) / 2, y1); hub(m, y1 + ss[si].h, px, y2); sx.push(m);
+    var m = mid(px); ss[si].draw(m - W / 2, y1); hub(m, y1 + ss[si].h, px, y2); sx.push(m);
   });
   var tm = mid(sx), ty = y0; tj.forEach(function (b) { b.draw(tm - 210, ty); ty += b.h + 10; }); hub(tm, ty - 10, sx, y1);
   var lebar = Math.max(x, 500), svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + lebar + '" height="' + (H + 20) + '"><rect width="100%" height="100%" fill="#fff"/><text x="20" y="28" font-family="Arial" font-size="17" font-weight="700" fill="#0b2a6f">Struktur Cascading Kinerja Bapenda Kabupaten Brebes</text>' + garis + body + '</svg>';
@@ -3744,10 +3746,10 @@ function alamat(kode) {
 }
 function pasangTautan() {
   document.querySelectorAll('[onclick]').forEach(function (el) {
-    if (el.closest('a') || el.querySelector(':scope > a.tb')) return;
+    if (el.closest('a') || el.querySelector('a.bsnt')) return;
     var u = alamat(el.getAttribute('onclick')); if (!u) return;
     if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-    var a = document.createElement('a'); a.className = 'tb'; a.href = u; a.target = '_blank'; a.tabIndex = -1;
+    var a = document.createElement('a'); a.className = 'bsnt'; a.href = u; a.target = '_blank'; a.tabIndex = -1;
     a.style.cssText = 'position:absolute;inset:0;z-index:2';
     a.onclick = function (e) { if (e.ctrlKey || e.metaKey || e.shiftKey) e.stopPropagation(); else e.preventDefault(); };
     el.appendChild(a);
