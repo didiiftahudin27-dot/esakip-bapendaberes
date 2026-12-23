@@ -1342,7 +1342,7 @@ function xlsxSheet(wb, name, head, rows, widths, numCols) {
 function vDpa() {
   var y = TH, vs = dpaVers(y), d = dpaSrc(y, DSEL.y === y ? DSEL.v : '');
   var h = '<div class="card"><div class="bar2"><div><h2>Database DPA ' + y + '</h2><div class="mu">Data DPA per tahun dan versi (murni, pergeseran, perubahan). Versi terbaru dipakai otomatis oleh Cascading, Perjanjian Kinerja, Rencana Aksi, dan Capaian Anggaran.</div></div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
-    (d ? '<button class="btn g" onclick="dpaExcel()">⬇ Unduh Excel</button>' : '') + (ADMIN ? '<button class="btn" onclick="dpaNew()">+ Versi baru</button>' + (d && d.db ? '<button class="btn g" onclick="openForm(\'dpa\')">+ Tambah sub kegiatan</button><button class="btn g" onclick="dpaDelVer()">Hapus versi ini</button>' : '') : '') + '</div></div>';
+    (d && CE() ? '<button class="btn g" onclick="dpaExcel()">⬇ Unduh Excel</button>' : '') + (ADMIN ? '<button class="btn" onclick="dpaNew()">+ Versi baru</button>' + (d && d.db ? '<button class="btn g" onclick="openForm(\'dpa\')">+ Tambah sub kegiatan</button><button class="btn g" onclick="dpaDelVer()">Hapus versi ini</button>' : '') : '') + '</div></div>';
   if (!d) return h + '<p class="mu">Belum ada data DPA untuk tahun ' + y + '.' + (ADMIN ? ' Klik "+ Versi baru", lalu impor dari file Excel.' : '') + '</p></div>';
   var idx = vs.map(function (x) { return x.v; }).indexOf(d.v), prev = idx > 0 ? dpaRows(y, vs[idx - 1].v) : null, pm = {}, sum = function (L) { return L.reduce(function (a, r) { return a + r.a; }, 0); };
   if (prev) prev.forEach(function (r) { pm[r.k] = r; });
@@ -2514,7 +2514,7 @@ function dpaAll(open) {
 }
 function vDpaTabs(n) {
   var cz = cekData(TH), nb = cz ? cz.beda.length : 0;
-  return '<div class="card" style="padding:10px 14px"><div class="chips"><button class="chip' + (DX.tab === 'list' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'list\')">📋 Daftar Sub Kegiatan</button><button class="chip' + (DX.tab === 'rekap' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'rekap\')">🧾 Rekap Rinci per Rekening</button><button class="chip' + (DX.tab === 'cek' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'cek\')">⚖️ Cek Kesesuaian' + (nb ? ' <span class="tag nn">' + nb + ' beda</span>' : '') + '</button></div></div>' + (nb && DX.tab !== 'cek' ? cekNote() : '');
+  return !CE() ? '' : '<div class="card" style="padding:10px 14px"><div class="chips"><button class="chip' + (DX.tab === 'list' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'list\')">📋 Daftar Sub Kegiatan</button><button class="chip' + (DX.tab === 'rekap' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'rekap\')">🧾 Rekap Rinci per Rekening</button><button class="chip' + (DX.tab === 'cek' ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="dpaTab(\'cek\')">⚖️ Cek Kesesuaian' + (nb ? ' <span class="tag nn">' + nb + ' beda</span>' : '') + '</button></div></div>' + (nb && DX.tab !== 'cek' ? cekNote() : '');
 }
 function vDpaRekap() {
   var y = TH, vs = dpaVers(y), uf = DX.unit, T = dpaTree(y, DSEL.y === y ? DSEL.v : '', uf), d = T.d, nrek = 0, bad = 0, h;
@@ -2544,6 +2544,7 @@ var vDpaOld = vDpa;
 vDpa = function () {
   var d = dpaSrc(TH, DSEL.y === TH ? DSEL.v : '');
   if (!d) return vDpaOld();
+  if (!CE()) DX.tab = 'list';
   return vDpaTabs() + (DX.tab === 'rekap' ? vDpaRekap() : DX.tab === 'cek' ? vDpaCek() : vDpaOld());
 };
 
@@ -2984,7 +2985,10 @@ function gantiBox(first) {
 function gantiSimpan() {
   var l = $('gp_l').value, b = $('gp_b').value, c = $('gp_c').value;
   if (b !== c) { toast('Ulangi password baru dengan benar', 1); return; }
-  call('apiGantiSandi', [PIN, l, b], function () { PIN = ME.username + '|' + b; ME.def = false; closeM(); toast('Password berhasil diganti'); });
+  call('apiGantiSandi', [PIN, l, b], function () {
+    PIN = ME.username + '|' + b; ME.def = false; closeM(); $('box').innerHTML = ''; toast('Password berhasil diganti'); simpanSandi(ME.username, b);
+    if (simpan('bs_sesi')) call('apiLogin', [PIN, true], function (i) { if (i.sesi) { PIN = 'sesi:' + i.sesi; simpan('bs_sesi', PIN); } });
+  });
 }
 
 /* ---------- kelola akun (admin) ---------- */
@@ -3197,6 +3201,7 @@ function cekData(y) {
     sama: all.length - beda.length, nDpa: all.filter(function (x) { return x.pil === 'dpa'; }).length, nMan: all.filter(function (x) { return x.pil === 'manual'; }).length };
 }
 function cekNote() {
+  if (!CE()) return '';
   var c = cekData(TH); if (!c || (!c.beda.length && !c.nMan)) return '';
   return '<div class="anw" style="margin:0 0 12px">⚠️ ' + (c.beda.length ? '<b>' + c.beda.length + ' sub kegiatan</b> memiliki target DPA yang berbeda dari cascading. ' : '') + 'Sumber target saat ini: cascading ' + (c.all.length - c.nDpa - c.nMan) + ', DPA ' + c.nDpa + ', isian sendiri ' + c.nMan + '. <a href="#" onclick="cekGo();return false" style="font-weight:700">Cek dan pilih target →</a></div>';
 }
@@ -3431,12 +3436,12 @@ function czDasar() {
 function vCascBody() {
   var y = czYear();
   var h = '<div class="card"><div class="bar2"><div><h2 style="margin:0">Cascading Kinerja Bapenda · Renstra 2025–2030</h2><div class="mu">Penjenjangan kinerja dari tujuan, sasaran, program, kegiatan, hingga sub kegiatan beserta indikator, target, dan pagu (' + esc(CASC.pd.k) + ' · ' + esc(CASC.pd.n) + ')</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g" onclick="cascImage()">🖼 Unduh Gambar</button><button class="btn" onclick="cascDownload()">⬇ Unduh Excel</button></div></div>' +
-    '<div class="chips" style="margin:8px 0">' + [0, 5, 1, 2, 3, 4].map(function (i) { var t = CZT[i]; return '<button class="chip' + (CZ === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZ=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
+    '<div class="chips" style="margin:8px 0">' + (CE() ? [0, 5, 1, 2, 3, 4] : [0, 5, 1, 2, 4]).map(function (i) { var t = CZT[i]; return '<button class="chip' + (CZ === i ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZ=' + i + ';draw()">' + t + '</button>'; }).join('') + '</div>';
   if (CZ === 0 || CZ === 1 || CZ === 5) h += '<div class="chips" style="margin:0 0 8px"><span class="mu" style="align-self:center">Tahun:</span>' + [2025, 2026, 2027, 2028, 2029, 2030].map(function (q) { return '<button class="chip' + (q === y ? ' on' : '') + '" style="border:1px solid var(--bd)" onclick="CZY=' + q + ';draw()">' + q + '</button>'; }).join('') + '</div>';
   if (CZ === 0) h += czDiagram(y) + (y === 2025 ? '<p class="mu">Target dan pagu tingkat kegiatan dan sub kegiatan baru tersedia mulai 2026 pada Tabel Renstra.</p>' : '');
   else if (CZ === 1) h += czMatriks(y);
   else if (CZ === 2) h += czRenstra();
-  else if (CZ === 3) h += czCek(y);
+  else if (CZ === 3) h += CE() ? czCek(y) : '<p class="mu">Silakan login untuk melihat Cek Kelengkapan.</p>';
   else if (CZ === 5) h += czPohon(y);
   else h += czDasar();
   return h + '</div>';
@@ -3588,6 +3593,8 @@ fixD = function () {
     if (v.length) r.total = /\/\s*bulan/i.test(r.satuan) ? v[v.length - 1] : raR(v.reduce(function (a, b) { return a + b; }, 0));
   });
 };
+/* simpan / perbarui password di pengelola sandi browser (bila didukung) */
+function simpanSandi(u, p) { try { if (window.PasswordCredential) navigator.credentials.store(new PasswordCredential({ id: u, password: p })).catch(function () {}); } catch (e) {} }
 /* 7: ingat akun (sesi 30 hari, password tidak disimpan di halaman) */
 function simpan(k, v) { try { if (v === null) localStorage.removeItem(k); else if (v !== undefined) localStorage.setItem(k, v); return localStorage.getItem(k); } catch (e) { return null; } }
 var loginAwal = loginBox;
@@ -3597,18 +3604,21 @@ loginBox = function () {
   f.onsubmit = function (e) { e.preventDefault(); doLogin(); };
   while (b.firstChild) f.appendChild(b.firstChild);
   b.appendChild(f);
+  var inp = document.createElement('input'); inp.id = 'lg_u'; inp.type = 'text'; inp.value = simpan('bs_akun') || ''; inp.placeholder = 'admin / perencanaan / pelayanan / penagihan'; inp.setAttribute('autocapitalize', 'none'); $('lg_u').replaceWith(inp);
+  var ket = b.querySelector('.mu'); if (ket) ket.textContent = 'Ketik nama akun, lalu masukkan password.';
   $('lg_u').name = 'username'; $('lg_u').autocomplete = 'username'; $('lg_p').name = 'password'; $('lg_p').onkeydown = null;
   var btn = f.querySelectorAll('button'); btn[0].type = 'submit'; btn[1].type = 'button';
   btn[0].onclick = null;
   $('lg_p').insertAdjacentHTML('afterend', '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lg_i" checked style="width:auto"> Ingat saya di perangkat ini</label>');
 };
 doLogin = function () {
-  var u = $('lg_u').value, p = $('lg_p').value, ingat = $('lg_i').checked;
+  var u = $('lg_u').value.trim().toLowerCase(), p = $('lg_p').value, ingat = $('lg_i').checked;
   if (!p) { toast('Password wajib diisi', 1); return; }
   call('apiLogin', [u + '|' + p, ingat], function (i) {
     ME = i; ADMIN = i.peran === 'admin'; PIN = i.sesi ? 'sesi:' + i.sesi : u + '|' + p;
     simpan('bs_sesi', i.sesi ? PIN : null);
-    closeM(); toast('Masuk sebagai ' + i.nama); draw();
+    simpan('bs_akun', u); simpanSandi(u, p);
+    closeM(); $('box').innerHTML = ''; toast('Masuk sebagai ' + i.nama); draw();
     if (i.def) setTimeout(function () { gantiBox(true); }, 350);
   });
 };
