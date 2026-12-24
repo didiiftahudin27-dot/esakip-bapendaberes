@@ -409,7 +409,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbwHQCbO-2OoBhoX789LdU-DtL
 var HASIL = { tahun: 2025, predikat: 'BB', nilai: '77,85' };
 
 var KEYS = ['dokumen', 'capaian', 'laporan', 'lhe', 'aksi', 'pk', 'anggaran', 'iku', 'nilai', 'pejabat', 'dpa', 'dparinci', 'pilihan', 'cascading'];
-var DOKCAT = ['Renstra', 'Cascading', 'Pohon Kinerja', 'IKU', 'Manajemen Risiko', 'Perjanjian Kinerja', 'Renja', 'DPA', 'Rencana Aksi', 'Dokumen Lainnya'];
+var DOKCAT = ['Renstra', 'Cascading', 'Pohon Kinerja', 'IKU', 'Manajemen Risiko', 'Perjanjian Kinerja', 'Renja/RKT', 'DPA', 'Rencana Aksi', 'Dokumen Lainnya'];
 var LAPCAT = ['LKjIP', 'Laporan Monev Triwulan'];
 var UNITS = ['Sekretariat', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah', 'Bidang Pelayanan, Penetapan dan Keberatan', 'Bidang Penagihan, Penindakan dan Pelaporan'];
 var LEVELS = ['Kepala Bapenda', 'Sekretaris', 'Kepala Bidang Perencanaan', 'Kepala Bidang Pelayanan', 'Kepala Bidang Penagihan', 'Kasubbag Progkeu', 'Kasubbag Umpeg'];
@@ -453,7 +453,7 @@ function draw() {
   $('adm').textContent = ME ? '👤 ' + ME.username : 'Login';
   var t = VIEW.t;
   $('main').innerHTML = t === 'home' ? vHome() : t === 'plan' ? vPlan() : t === 'lap' ? vOct('Pelaporan Kinerja', LAPMENU, 'laporan', 'Pilih laporan, atau lihat capaian kinerja dan anggaran') :
-    t === 'aksi' ? vOct('Aksi Akuntabilitas', UNITS, 'aksiu', null, 'eval') : t === 'dok' ? vDokX() : t === 'cap' ? ckTabs('cap') + vCap() : t === 'angg' ? ckTabs('angg') + vAngg() : t === 'eval' ? vOct('Evaluasi Akuntabilitas Kinerja Internal', ['LHE AKIP Internal', 'TL LHE AKIP Internal', 'Aksi Akuntabilitas'], 'nav', 'Pilih menu evaluasi') : t === 'lheak' ? vLheAk() : t === 'lhe' ? vLhe() : t === 'ukur' ? vOct('Pengukuran Kinerja', ['Capaian Kinerja', 'Capaian Anggaran'], 'nav', 'Pilih jenis pengukuran kinerja') : t === 'lapcap' ? vLapCap() : t === 'pkview' ? vPkView() : t === 'pkform' ? vPkForm() : t === 'pejabat' ? vPejabat() : vAksi();
+    t === 'aksi' ? vOct('Aksi Akuntabilitas', UNITS, 'aksiu', null, 'eval') : t === 'dok' ? vDokX() : t === 'cap' ? ckTabs('cap') + vCap() : t === 'angg' ? ckTabs('angg') + vAngg() : t === 'eval' ? vOct('Evaluasi Akuntabilitas Kinerja Internal', ['LHE AKIP Internal', 'TL LHE AKIP Internal', 'Aksi Akuntabilitas'], 'nav', 'Pilih menu evaluasi') : t === 'lheak' ? vLheAk() : t === 'lhe' ? vLhe() : t === 'ukur' ? vOct('Pengukuran Kinerja', ['Capaian Kinerja', 'Capaian Anggaran'], 'nav', 'Pilih jenis pengukuran kinerja') : t === 'lapcap' ? vLapCap() : t === 'rktview' ? vRktView() : t === 'pkview' ? vPkView() : t === 'pkform' ? vPkForm() : t === 'pejabat' ? vPejabat() : vAksi();
   if (ERR) $('main').insertAdjacentHTML('afterbegin', '<div style="max-width:1180px;margin:12px auto 0;padding:10px 16px;background:#fff3cd;border-radius:10px;color:#7a5200;font-size:.85rem">⚠️ Sebagian data gagal dimuat. Pastikan Apps Script sudah di-Deploy dengan versi terbaru (Deploy → Manage deployments → New version), lalu muat ulang halaman.<br><b>Rincian:</b> ' + esc(ERRM.join(' · ')) + '</div>');
   fx();
 }
@@ -581,7 +581,7 @@ function adminBtn() {
 function doLogin() { var p = $('pin').value; call('apiLogin', [p], function () { ADMIN = true; PIN = p; closeM(); toast('Mode admin aktif'); draw(); }); }
 /* ===== v3: halaman pilihan, LHE, pohon kinerja, cascading, dashboard ===== */
 var ERR = 0, ERRM = [], LST = 'Semua', CT = 0, CPJ = 'Semua', CY = 2026, CVV = '';
-var ICON = { 'Renstra': '📘', 'Cascading': '🧭', 'Pohon Kinerja': '🌳', 'IKU': '🎯', 'DPA': '💰', 'Renja': '🗓️', 'Perjanjian Kinerja': '🤝', 'Lainnya': '📂', 'LKjIP': '📑', 'Renaksi': '🚀', 'Monev Renaksi': '📡', 'Sekretariat': '🏛️', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah': '📐', 'Bidang Pelayanan, Penetapan dan Keberatan': '🧾', 'Bidang Penagihan, Penindakan dan Pelaporan': '⚖️' };
+var ICON = { 'Renstra': '📘', 'Cascading': '🧭', 'Pohon Kinerja': '🌳', 'IKU': '🎯', 'DPA': '💰', 'Renja': '🗓️', 'Renja/RKT': '🗓️', 'Perjanjian Kinerja': '🤝', 'Lainnya': '📂', 'LKjIP': '📑', 'Renaksi': '🚀', 'Monev Renaksi': '📡', 'Sekretariat': '🏛️', 'Bidang Perencanaan dan Pengembangan Pendapatan Daerah': '📐', 'Bidang Pelayanan, Penetapan dan Keberatan': '🧾', 'Bidang Penagihan, Penindakan dan Pelaporan': '⚖️' };
 var PAL = [['#ff7e5f', '#d6336c'], ['#1fa2ff', '#1b4fd8'], ['#00b09b', '#00796b'], ['#f7971e', '#e65100'], ['#8e2de2', '#4a00e0'], ['#e52d27', '#b31217'], ['#2193b0', '#0a4d8c'], ['#43a047', '#1b5e20']];
 
 /* ---------- TL LHE ---------- */
@@ -1179,9 +1179,9 @@ function capDelLevel(nm) {
 }
 
 /* ===== v5: perencanaan 2 bagian, IKU, pelaporan, bagan pohon kinerja ===== */
-var PLAN5 = ['Renstra', 'Cascading', 'Pohon Kinerja', 'IKU', 'Manajemen Risiko'], PLANY = ['Perjanjian Kinerja', 'Renja', 'DPA', 'Rencana Aksi', 'Dokumen Lainnya'];
+var PLAN5 = ['Renstra', 'Cascading', 'Pohon Kinerja', 'IKU', 'Manajemen Risiko'], PLANY = ['Perjanjian Kinerja', 'Renja/RKT', 'DPA', 'Rencana Aksi', 'Dokumen Lainnya'];
 var LAPMENU = ['LKjIP', 'Laporan Monev Triwulan', 'Capaian Kinerja dan Anggaran'];
-var ALIAS = { 'PK': 'Perjanjian Kinerja', 'Lainnya': 'Dokumen Lainnya', 'Monev Renaksi': 'Laporan Monev Triwulan' };
+var ALIAS = { 'Renja': 'Renja/RKT', 'PK': 'Perjanjian Kinerja', 'Lainnya': 'Dokumen Lainnya', 'Monev Renaksi': 'Laporan Monev Triwulan' };
 NAVMAP['Capaian Kinerja dan Anggaran'] = 'cap';
 ICON['Manajemen Risiko'] = '🛡️'; ICON['Rencana Aksi'] = '🚀'; ICON['Dokumen Lainnya'] = '📂'; ICON['Laporan Monev Triwulan'] = '📡'; ICON['Capaian Kinerja dan Anggaran'] = '📊';
 FORM.iku = [['sasaran', 'Tujuan/Sasaran', 'area'], ['indikator', 'Indikator', 'area'], ['definisi', 'Definisi operasional', 'area'], ['formulasi', 'Formulasi penghitungan', 'area'], ['tipe', 'Tipe', 'text'], ['pj', 'Penanggung jawab', 'text'], ['sumber', 'Sumber data', 'text']];
@@ -1221,7 +1221,7 @@ function vDok5() {
 }
 function vDokX() {
   var v = VIEW, five = v.k === 'dokumen' && PLAN5.indexOf(v.val) >= 0, h = five ? vDok5() : vDok(), ins = '';
-  if (v.k === 'dokumen') ins = v.val === 'Pohon Kinerja' ? vPohon() : v.val === 'Cascading' ? vCascBody() : v.val === 'IKU' ? vIku() : v.val === 'Perjanjian Kinerja' ? vPkList() : v.val === 'Rencana Aksi' ? vRenaksi() : v.val === 'DPA' ? vDpa() : '';
+  if (v.k === 'dokumen') ins = v.val === 'Pohon Kinerja' ? vPohon() : v.val === 'Cascading' ? vCascBody() : v.val === 'IKU' ? vIku() : v.val === 'Perjanjian Kinerja' ? vPkList() : v.val === 'Rencana Aksi' ? vRenaksi() : v.val === 'DPA' ? vDpa() : v.val === 'Renja/RKT' ? vRkt() : '';
   else if (v.k === 'laporan' && v.val === 'Laporan Monev Triwulan') ins = vMonev();
   if (ins) return h.replace('<div class="card">', function () { return ins + '<div class="card">'; });
   return h;
@@ -1564,7 +1564,7 @@ function pohonExcel() {
 
 /* ===== v6: Pengukuran dikembalikan; bagan capaian ada di Pelaporan ===== */
 NAVMAP['Capaian Kinerja dan Anggaran'] = 'lapcap';
-function grp() { var t = VIEW.t; return t === 'home' ? 0 : (t === 'plan' || t === 'pkview' || t === 'pkform' || t === 'pejabat' || (t === 'dok' && VIEW.k === 'dokumen')) ? 1 : (t === 'ukur' || t === 'cap' || t === 'angg') ? 2 : (t === 'lap' || t === 'lapcap' || (t === 'dok' && VIEW.k === 'laporan')) ? 3 : 4; }
+function grp() { var t = VIEW.t; return t === 'home' ? 0 : (t === 'plan' || t === 'rktview' || t === 'pkview' || t === 'pkform' || t === 'pejabat' || (t === 'dok' && VIEW.k === 'dokumen')) ? 1 : (t === 'ukur' || t === 'cap' || t === 'angg') ? 2 : (t === 'lap' || t === 'lapcap' || (t === 'dok' && VIEW.k === 'laporan')) ? 3 : 4; }
 function navH() {
   var g = grp();
   function b(i, t, a) { return '<div class="mi"><button class="' + (g === i ? 'on' : '') + '" onclick="' + a + '">' + t + '</button></div>'; }
@@ -1734,7 +1734,7 @@ function pdfCapaian(J, R, label) {
     y = doc.lastAutoTable.finalY + 6;
   }
   G.forEach(function (g) {
-    if (y > 225) { doc.addPage(); y = 10; }
+    if (G.length > 1) { doc.addPage(); y = 10; }
     y = pdfBand(doc, y, 'Tahun ' + TH, g[0], rata(g[1]), 'rata-rata capaian');
     g[1].forEach(function (r) {
       var p = capP(r), col = pcol(p), z = realz(r), a = anj(r);
@@ -2082,6 +2082,90 @@ function vPejabat() {
 function pejImport() {
   var rows2 = PEJ_DEFAULT.map(function (p) { return { nama: p[0], jabatan: p[1], pangkat: p[2], nip: p[3] }; });
   call('apiSaveMany', ['pejabat', rows2, PIN], function (n) { toast(n + ' pejabat disimpan ke database'); reload('pejabat'); });
+}
+
+/* ===== Generator RKT (format TEMPLATE_RKT): dibuat pada tahun n-1 untuk tahun n ===== */
+var RKF = null, RY = null, RYTH = null, RKT_ADA = true, RKT_MUAT = false;
+function rktY() { if (RYTH !== TH) { RYTH = TH; RY = null; RKF = null; } return RY || Math.min(2030, Math.max(2026, TH + 1)); }
+function rktLoad() { RKT_MUAT = true; call('apiList', ['rkt'], function (v) { D.rkt = v; RKT_ADA = true; draw(); }, function () { D.rkt = []; RKT_ADA = false; draw(); }); }
+function rktSaved(y) { return (D.rkt || []).filter(function (r) { return Number(r.tahun) === y; })[0]; }
+function rktData(y) {
+  if (RKF && RKF.y === y) return RKF;
+  var r = rktSaved(y);
+  if (r) return { y: y, id: r.id, tempat: r.tempat || 'Brebes', tanggal: r.tanggal || '', rows: pj(r.isi).map(function (x) { var u = pkIU(x); return { s: x.s, i: u.i, t: u.t }; }) };
+  return { y: y, tempat: 'Brebes', tanggal: '', rows: rktRows(y) };
+}
+/* indikator ditulis beserta satuannya, kolom target hanya angka */
+function rktRows(y) {
+  var last = '';
+  return C12.filter(function (r) { return r[0] === 'Badan'; }).map(function (r) {
+    var m = /^(?:TUJUAN|SASARAN \d+):\s*(.*)$/.exec(r[1]); if (m) last = m[1];
+    return { s: last, i: r[2] + (r[3] ? ' (' + r[3] + ')' : ''), t: r[5].split(';')[y - 2025] || '' };
+  });
+}
+function rktKaban() { var p = pejFind('Kepala Bapenda') || {}; return { nama: p.nama || '', pangkat: p.pangkat && p.pangkat !== '-' ? p.pangkat : '', nip: p.nip || '' }; }
+function rktTgl(f) { var t = fmtTgl(f.tanggal); return (f.tempat || 'Brebes') + ', ' + (t || '\u00a0\u00a0\u00a0\u00a0\u00a0Januari ' + (f.y - 1)); }
+/* baris dengan sasaran yang sama digabung */
+function rktGrup(rows) { var G = []; rows.forEach(function (x) { var g = G[G.length - 1]; if (g && g.s === x.s) g.L.push(x); else G.push({ s: x.s, L: [x] }); }); return G; }
+function vRkt() {
+  if (!RKT_MUAT) rktLoad();
+  var y = rktY(), f = rktData(y), k = rktKaban(), E = !!(RKF && RKF.y === y), ada = rktSaved(y);
+  var h = '<div class="card"><div class="bar2"><div><h2>⚡ Generate RKT ' + y + '</h2><div class="mu">Rencana Kinerja Tahunan ' + y + ' disusun pada tahun ' + (y - 1) + '. ' + (ada ? 'Memakai data yang sudah disimpan.' : 'Terisi otomatis dari Cascading 2025–2029.') + '</div></div>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="mu">Tahun RKT <select onchange="RY=Number(this.value);RKF=null;draw()">' + [2026, 2027, 2028, 2029, 2030].map(function (a) { return '<option' + (a === y ? ' selected' : '') + '>' + a + '</option>'; }).join('') + '</select></label>' +
+    '<button class="btn" onclick="go(\'rktview\')">Lihat / Cetak</button><button class="btn g" onclick="rktWord()">📄 Unduh Word</button>' + (ADMIN && !E ? '<button class="btn g" onclick="rktEdit()">Ubah</button>' : '') + '</div></div>';
+  h += '<p class="mu">Penanda tangan (Data Pejabat): <b>' + (esc(k.nama) || 'Kepala Badan belum ada di Data Pejabat') + '</b>' + (k.nip ? ' · NIP. ' + esc(k.nip) : '') + (ADMIN ? ' <button class="btn g s" onclick="go(\'pejabat\')">👥 Data Pejabat</button>' : '') + '</p>';
+  if (E) h += '<div class="pkg"><div><label>Tempat</label><input value="' + esc(f.tempat) + '" oninput="RKF.tempat=this.value"></div><div><label>Tanggal (boleh kosong)</label><input type="date" value="' + esc(f.tanggal) + '" oninput="RKF.tanggal=this.value"></div></div>';
+  h += '<div class="tw"><table><tr><th>No</th><th>Sasaran Strategis</th><th>Indikator Kinerja (Satuan)</th><th>Target</th>' + (E ? '<th></th>' : '') + '</tr>';
+  if (E) h += f.rows.map(function (x, i) { function c(a) { return '<td><input value="' + esc(x[a]) + '" oninput="RKF.rows[' + i + '].' + a + '=this.value"></td>'; } return '<tr><td>' + (i + 1) + '</td>' + c('s') + c('i') + c('t') + '<td><button class="btn g s" onclick="RKF.rows.splice(' + i + ',1);draw()">✕</button></td></tr>'; }).join('');
+  else rktGrup(f.rows).forEach(function (g, n) { g.L.forEach(function (x, i) { h += '<tr>' + (i ? '' : '<td rowspan="' + g.L.length + '">' + (n + 1) + '</td><td rowspan="' + g.L.length + '">' + esc(g.s) + '</td>') + '<td>' + esc(x.i) + '</td><td>' + esc(x.t) + '</td></tr>'; }); });
+  if (!f.rows.length) h += '<tr><td colspan="5" class="mu">Belum ada baris.</td></tr>';
+  h += '</table></div>';
+  if (E) h += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn g s" onclick="RKF.rows.push({s:\'\',i:\'\',t:\'\'});draw()">+ Baris</button><button class="btn g s" onclick="rktAuto()">⚡ Isi otomatis ulang</button><button class="btn s" onclick="rktSave()">Simpan RKT ' + y + '</button><button class="btn g s" onclick="RKF=null;draw()">Batal</button></div>';
+  if (ADMIN && !RKT_ADA) h += '<div class="anw" style="margin-top:8px">Server belum mendukung penyimpanan RKT. Ganti Code.gs lalu Deploy versi baru.</div>';
+  return h + '</div>';
+}
+function rktEdit() { var y = rktY(); RKF = JSON.parse(JSON.stringify(rktData(y))); draw(); }
+function rktAuto() { RKF.rows = rktRows(RKF.y); draw(); }
+function rktSave() {
+  var f = RKF, row = { tahun: f.y, tempat: f.tempat, tanggal: f.tanggal, isi: JSON.stringify(f.rows.filter(function (x) { return String(x.s + x.i + x.t).trim(); })) };
+  if (f.id) row.id = f.id;
+  call('apiSave', ['rkt', row, PIN], function () { toast('RKT ' + row.tahun + ' tersimpan'); RKF = null; rktLoad(); });
+}
+function rktDoc() {
+  var y = rktY(), f = rktData(y), k = rktKaban(), F = 'font-family:Tahoma,Verdana,sans-serif;font-size:11pt;color:#000;';
+  var B = 'border:1px solid #000;padding:4px 6px;vertical-align:top;';
+  function td(t, a, c) { return '<td style="' + B + (c || '') + '"' + (a || '') + '>' + t + '</td>'; }
+  var h = '<table width="100%" style="width:100%;border-collapse:collapse;border-bottom:3px double #000"><tr><td width="95" style="text-align:left"><img src="data:image/png;base64,' + LOGO_B64 + '" width="84" height="79" alt=""></td><td style="text-align:center;font-family:Arial,sans-serif;color:#000;line-height:1.25;padding-bottom:6px"><span style="font-size:14pt">PEMERINTAH KABUPATEN BREBES</span><br><b style="font-size:18pt">BADAN PENDAPATAN DAERAH</b><br><span style="font-size:11pt">Jalan Veteran Nomor 11 Telepon (0283) 672545 Brebes 52211<br>Pos-el: bapenda.brebeskab@gmail.go.id</span></td><td width="95"></td></tr></table>' +
+    '<p style="' + F + 'text-align:center;line-height:2;margin:36px 0 18px"><b>RENCANA KINERJA TAHUNAN<br>BADAN PENDAPATAN DAERAH KABUPATEN BREBES</b></p><p style="' + F + 'margin:0 0 6px"><b>Tahun : ' + y + '</b></p>' +
+    '<table style="' + F + 'width:100%;border-collapse:collapse"><colgroup><col style="width:7%"><col style="width:34%"><col style="width:36%"><col style="width:23%"></colgroup><tr>' +
+    ['No', 'SASARAN STRATEGIS', 'INDIKATOR KINERJA (SATUAN)', 'TARGET'].map(function (t) { return '<th style="' + B + 'height:48px;vertical-align:middle;text-align:center">' + t + '</th>'; }).join('') + '</tr><tr>' + ['(1)', '(2)', '(3)', '(4)'].map(function (t) { return td(t, '', 'text-align:center;'); }).join('') + '</tr>';
+  rktGrup(f.rows).forEach(function (g, n) { g.L.forEach(function (x, i) { var sp = ' rowspan="' + g.L.length + '"'; h += '<tr>' + (i ? '' : td(n + 1, sp, 'text-align:center;') + td(esc(g.s), sp)) + td(esc(x.i)) + td(esc(x.t), '', 'text-align:center;') + '</tr>'; }); });
+  return h + '</table><table style="' + F + 'width:100%;border-collapse:collapse;margin-top:36px;break-inside:avoid"><tr><td width="49%"></td><td style="text-align:center">' + esc(rktTgl(f)) + '<br><br>Kepala Badan Pendapatan Daerah<br>Kabupaten Brebes<br><br><br><br><br><b>' + esc(k.nama || 'Nama') + '</b><br>' + esc(k.pangkat || 'Pangkat') + '<br>NIP. ' + esc(k.nip) + '</td></tr></table>';
+}
+function vRktView() {
+  return '<div class="wrap noprint"><div class="bar2"><button class="btn g" onclick="go(\'dok\',\'dokumen\',\'Renja/RKT\')">← Kembali</button><div style="display:flex;gap:8px"><button class="btn" onclick="window.print()">🖨️ Cetak / Simpan PDF</button><button class="btn g" onclick="rktWord()">📄 Unduh Word</button></div></div></div><div class="paper">' + rktDoc() + '</div>';
+}
+function rktWord() {
+  var d = window.docx; if (!d || !d.Document) { toast('Pustaka Word belum termuat. Periksa koneksi internet.', 1); return; }
+  var y = rktY(), f = rktData(y), k = rktKaban(), W = [720, 3330, 3510, 2245];
+  var no = { style: 'none', size: 0, color: 'FFFFFF' }, ln = { style: 'single', size: 6, color: '000000' };
+  var NB = { top: no, bottom: no, left: no, right: no }, LB = { top: ln, bottom: ln, left: ln, right: ln };
+  function P(t, o) { o = o || {}; return new d.Paragraph({ alignment: o.c ? 'center' : 'left', spacing: { after: o.af || 0, line: 240, lineRule: 'auto' }, children: [new d.TextRun({ text: String(t), bold: !!o.b, size: o.sz || 22, font: o.font || 'Tahoma' })] }); }
+  function C(ch, w, o) { o = o || {}; return new d.TableCell({ children: ch, width: { size: w, type: 'dxa' }, borders: o.nb ? NB : LB, rowSpan: o.rs, verticalAlign: o.mid ? 'center' : 'top', margins: { left: 100, right: 100, top: 40, bottom: 40 } }); }
+  function T(widths, rows) { return new d.Table({ columnWidths: widths, width: { size: widths.reduce(function (a, b) { return a + b; }, 0), type: 'dxa' }, borders: { top: no, bottom: no, left: no, right: no, insideHorizontal: no, insideVertical: no }, rows: rows }); }
+  var A = { c: 1, font: 'Arial' };
+  var kop = T([1300, 7205, 1300], [new d.TableRow({ children: [
+    C([new d.Paragraph({ children: [new d.ImageRun({ data: Uint8Array.from(atob(LOGO_B64), function (c) { return c.charCodeAt(0); }), transformation: { width: 84, height: 79 } })] })], 1300, { nb: 1 }),
+    C([P('PEMERINTAH KABUPATEN BREBES', { c: 1, font: 'Arial', sz: 28 }), P('BADAN PENDAPATAN DAERAH', { c: 1, font: 'Arial', sz: 36, b: 1 }), P('Jalan Veteran Nomor 11 Telepon (0283) 672545 Brebes 52211', A), P('Pos-el: bapenda.brebeskab@gmail.go.id', A)], 7205, { nb: 1 }), C([P('')], 1300, { nb: 1 })] })]);
+  var rows = [new d.TableRow({ tableHeader: true, height: { value: 1080, rule: 'atLeast' }, children: ['No', 'SASARAN STRATEGIS', 'INDIKATOR KINERJA (SATUAN)', 'TARGET'].map(function (t, i) { return C([P(t, { c: 1, b: 1 })], W[i], { mid: 1 }); }) }),
+    new d.TableRow({ tableHeader: true, children: ['(1)', '(2)', '(3)', '(4)'].map(function (t, i) { return C([P(t, { c: 1 })], W[i]); }) })];
+  rktGrup(f.rows).forEach(function (g, n) { g.L.forEach(function (x, i) { var c = i ? [] : [C([P(n + 1, { c: 1 })], W[0], { rs: g.L.length }), C([P(g.s)], W[1], { rs: g.L.length })]; rows.push(new d.TableRow({ cantSplit: true, children: c.concat([C([P(x.i)], W[2]), C([P(x.t, { c: 1 })], W[3])]) })); }); });
+  var sig = [P(rktTgl(f), { c: 1, af: 280 }), P('Kepala Badan Pendapatan Daerah', { c: 1 }), P('Kabupaten Brebes', { c: 1, af: 1100 }), P(k.nama || 'Nama', { c: 1, b: 1 }), P(k.pangkat || 'Pangkat', { c: 1 }), P('NIP. ' + k.nip, { c: 1 })];
+  var body = [kop, new d.Paragraph({ border: { bottom: { style: 'double', size: 12, color: '000000', space: 1 } }, spacing: { after: 600 }, children: [] }),
+    P('RENCANA KINERJA TAHUNAN', { c: 1, b: 1, af: 160 }), P('BADAN PENDAPATAN DAERAH KABUPATEN BREBES', { c: 1, b: 1, af: 360 }), P('Tahun : ' + y, { b: 1, af: 120 }),
+    T(W, rows), P('', { af: 480 }), T([4205, 5600], [new d.TableRow({ cantSplit: true, children: [C([P('')], 4205, { nb: 1 }), C(sig, 5600, { nb: 1 })] })])];
+  var doc = new d.Document({ sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 426, right: 851, bottom: 567, left: 1134, header: 0, footer: 0 } } }, children: body }] });
+  d.Packer.toBlob(doc).then(function (b) { dlBlob(b, 'RKT_Bapenda_' + y + '.docx'); toast('Word diunduh'); }, function () { toast('Gagal membuat Word', 1); });
 }
 
 /* ===== v10: Generator Rencana Aksi (Perencanaan) dan Laporan Monev Triwulan (Pelaporan) → Excel ===== */
