@@ -1626,6 +1626,19 @@ var TWN = ['I', 'II', 'III', 'IV'], JBF = [['d', 'Faktor pendukung'], ['h', 'Fak
 function anj(r) { try { return JSON.parse(r.analisis || '{}') || {}; } catch (e) { return {}; } }
 function jbRows(l) { return (D.capaian || []).filter(function (r) { return Number(r.tahun) === TH && lvn(r) === l; }); }
 function jbModal(h) { $('box').classList.remove('jbx'); $('box').style.maxWidth = '860px'; $('box').innerHTML = h + '<div style="margin-top:14px"><button class="btn g" onclick="closeM()">Tutup</button></div>'; $('modal').className = 'on'; }
+/* analisa yang ditulis Kasubbag ikut tampil di Sekretaris (otomatis, tidak disalin) */
+var BAWAHAN = { 'Sekretaris': ['Kasubbag Progkeu', 'Kasubbag Umpeg'] };
+function anaAda(r) { var a = anj(r); return !!String(r.analisa || '').trim() || [1, 2, 3, 4].some(function (q) { return a[q] && JBF.some(function (f) { return String(a[q][f[0]] || '').trim(); }); }); }
+function anaBawahan(lv) { return (BAWAHAN[lv] || []).map(function (l) { return [l, jbRows(l).filter(anaAda)]; }).filter(function (g) { return g[1].length; }); }
+function anaHtml(r) {
+  var a = anj(r), h = '';
+  [1, 2, 3, 4].forEach(function (q) {
+    var o = a[q]; if (!o) return;
+    h += '<div style="margin-top:8px"><b>Triwulan ' + TWN[q - 1] + '</b>' + JBF.map(function (f) { return '<div class="mu" style="margin-top:4px">' + f[1] + '</div><div class="anat">' + (esc(o[f[0]] || '') || '–') + '</div>'; }).join('') + '</div>';
+  });
+  if (String(r.analisa || '').trim()) h += '<div class="mu" style="margin-top:8px">Catatan analisa</div><div class="anat">' + esc(r.analisa) + '</div>';
+  return h;
+}
 function jbShow(lv, mode) {
   var rt = avgOf(jbRows(lv).map(capP));
   var h = '<div class="jbh"><div><span>Tahun ' + TH + '</span><h2>' + esc(lv) + '</h2><span>' + (mode ? 'Capaian per indikator beserta penjelasan dan analisis' : 'Rincian capaian indikator kinerja') + '</span></div><div class="jbr"><b>' + pc1(rt) + '</b><span>rata-rata capaian</span></div></div>';
@@ -1648,6 +1661,10 @@ function jbShow(lv, mode) {
       if (edRow('capaian', r)) h += '<button class="btn s" style="margin-top:8px" onclick="jbEdit(\'' + r.id + '\')">✍️ Isi analisis</button>';
     }
     h += '</div>';
+  });
+  if (mode) anaBawahan(lv).forEach(function (g) {
+    h += '<h3 style="margin:16px 0 8px;color:var(--navy)">Analisa dari ' + esc(g[0]) + '</h3>';
+    g[1].forEach(function (r) { var p = capP(r); h += '<div class="anac" style="border-left:5px solid ' + pcol(p) + '"><div class="anh"><div><b>' + esc(r.indikator) + '</b></div><b style="color:' + pcol(p) + '">' + pc1(p) + '</b></div>' + anaHtml(r) + '</div>'; });
   });
   jbModal(h);
   $('box').classList.add('jbx');
@@ -1764,6 +1781,20 @@ function pdfCapaian(J, R, label) {
       if (String(r.analisa || '').trim()) y = pdfKartu(doc, y, 15, '#1b84ff', [['Catatan analisa', 8, true, '#667386'], [r.analisa, 9, false]]);
       else if (!ada) y = pdfKartu(doc, y, 15, '#cbd5e1', [['Belum ada analisis.', 9, false, '#667386']]);
       y += 3;
+    });
+    anaBawahan(g[0]).forEach(function (b) {
+      if (y > 250) { doc.addPage(); y = 10; }
+      pdfFont(doc, 12, true, '#0a2a6b'); doc.text(pdfTx('Analisa dari ' + b[0]), 10, y + 5); y += 9;
+      b[1].forEach(function (r) {
+        var a = anj(r), L = [[r.indikator + ' (capaian ' + pc1(capP(r)) + ')', 9.5, true, '#0a2a6b']];
+        [1, 2, 3, 4].forEach(function (q) {
+          var o = a[q]; if (!o) return;
+          L.push(['Triwulan ' + TWN[q - 1], 9, true, '#0a2a6b']);
+          JBF.forEach(function (f) { L.push([f[1], 8, true, '#667386'], [o[f[0]] || '-', 9, false]); });
+        });
+        if (String(r.analisa || '').trim()) L.push(['Catatan analisa', 8, true, '#667386'], [r.analisa, 9, false]);
+        y = pdfKartu(doc, y, 10, pcol(capP(r)), L);
+      });
     });
   });
   return doc;
